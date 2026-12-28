@@ -138,7 +138,8 @@
 .sheetFormula { font-family: var(--font-mono); color: var(--test-ink); white-space: nowrap; }
 
 /* ── Grid-in (student-produced response) ──────────────────── */
-.gridIn { margin-top: 24px; max-width: 320px; }
+.gridIn { margin-top: 24px; max-width: 360px; }
+.gridInRow { display: flex; align-items: center; gap: 10px; }
 .fieldLabel { display: block; margin-bottom: 8px; font: var(--role-label); color: var(--text-secondary); }
 .answerBox {
   width: 100%;
@@ -159,6 +160,7 @@
   background: color-mix(in srgb, var(--success) 8%, transparent);
   border-color: var(--success);
 }
+.answerBoxWrong { border-color: var(--error); }
 .fieldHint { margin: 8px 0 0; font: var(--role-caption); color: var(--text-tertiary); }
 .muted { color: var(--text-tertiary); }
 

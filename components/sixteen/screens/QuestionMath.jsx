@@ -36,7 +36,8 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   // live session broadcast. Faster rates thrash Realtime under math practice.
   const reportCalc = React.useMemo(() => throttle((state) => report({ calc: { state } }), 800), [report]);
   const q = session.current;
-  const isDrill = session.mode === 'drill';
+  // Review answers like a drill: checked right away, retried until correct.
+  const isDrill = session.mode === 'drill' || session.mode === 'review';
 
   const [seconds, setSeconds] = React.useState(moduleTimerSeconds('math'));
   const [hidden, setHidden] = React.useState(false);
@@ -71,7 +72,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
         });
       } catch { /* MathML renders natively; ignore KaTeX failures */ }
     }
-  }, [q?.id, calcOpen, formulaOpen, marks]);
+  }, [q?.id, q?.rationaleHtml, calcOpen, formulaOpen, marks]);
 
   // Stream this screen's genuinely-local UI state (highlights, strikethroughs,
   // annotate mode, timer) to a watching tutor. Selection/flag/palette/section
@@ -102,12 +103,12 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   const resp = session.responses[q.id] || {};
   const ans = resp.value || null;
   const marked = !!resp.flagged;
-  // General practice: no skipping. MCQs retry until correct; SPR (grid-in) just
-  // needs a non-empty answer (single attempt) before you can move on.
+  // General practice: no skipping. Every question retries until correct; a missed
+  // SPR (grid-in) can also be moved past by showing its answer.
   const solved = !!resp.solved;
-  const hasAnswer = !!(resp.value && String(resp.value).trim());
+  const revealed = !!resp.revealed;
   const triedWrong = new Set(resp.tried || []);
-  const blocked = isDrill && (q.type === 'spr' ? !hasAnswer : !solved);
+  const blocked = isDrill && !solved && !revealed;
   // General practice stays no-skip; scored modules can be submitted with blanks,
   // which count wrong in the section score.
   const isLast = session.index >= total - 1;
@@ -223,7 +224,18 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
 
             {q.type === 'spr' ? (
               <TeachRegion id={regionId(q.id, 'spr')}>
-                <GridIn value={ans || ''} onChange={(v) => session.setValue(v)} />
+                {isDrill ? (
+                  <GridIn
+                    key={q.id}
+                    value={resp.draft ?? ans ?? ''}
+                    onChange={session.setDraft}
+                    onCheck={session.answerDrill}
+                    result={solved ? 'correct' : triedWrong.size > 0 ? 'wrong' : null}
+                    locked={solved || revealed}
+                  />
+                ) : (
+                  <GridIn value={ans || ''} onChange={(v) => session.setValue(v)} />
+                )}
               </TeachRegion>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
@@ -236,7 +248,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
                     locked={isDrill && solved}
                     eliminated={!isDrill && elimSet.has(o.letter)}
                     showEliminator={!isDrill && eliminator}
-                    onSelect={() => (isDrill ? session.answerDrillMCQ(o.letter) : session.setValue(o.letter))}
+                    onSelect={() => (isDrill ? session.answerDrill(o.letter) : session.setValue(o.letter))}
                     onToggleEliminate={() => tog(o.letter)}
                   >
                     <span className="cb-choice" dangerouslySetInnerHTML={{ __html: o.html }} />
@@ -245,7 +257,16 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
                 ))}
               </div>
             )}
-            {isDrill && q.type !== 'spr' && <DrillFeedback solved={solved} triedAny={triedWrong.size > 0} rationaleHtml={q.rationaleHtml} />}
+            {isDrill && (
+              <DrillFeedback
+                key={q.id}
+                solved={solved}
+                triedAny={triedWrong.size > 0}
+                rationaleHtml={q.rationaleHtml}
+                answer={revealed ? (q.correct || []).join(' or ') : null}
+                onShowAnswer={q.type === 'spr' ? session.showDrillAnswer : null}
+              />
+            )}
             {canDismiss && (
               <DoneAlreadyButton
                 busy={dismissing}

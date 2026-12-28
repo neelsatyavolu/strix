@@ -6,7 +6,9 @@ import {
   allDomainCodes,
 } from "./domains";
 import { normalizeQbank, normalizeDisclosed, stubFrom } from "./normalize";
+import { drawRank } from "./drawRank.mjs";
 import { storedQuestion } from "./storedQuestions";
+import { TEST_QUESTION_IDS } from "./testQuestionIds";
 import { readCachedQuestion, writeCachedQuestion } from "./questionCache";
 
 const BASE =
@@ -192,6 +194,8 @@ export interface DrawOptions {
   section: Section;
   /** CB domain codes; omit for all domains in the section. */
   domains?: string[];
+  /** CB skill code; omit for every skill in those domains. */
+  skill?: string;
   difficulty?: Difficulty | null;
   /**
    * Target difficulty distribution (relative weights per E/M/H) used when
@@ -204,22 +208,20 @@ export interface DrawOptions {
   preferQbank?: boolean;
   /** Hard exclusion — these ids are never drawn (e.g. items already in this test). */
   exclude?: Set<string>;
-  /** Soft exclusion — drawn only once all unseen items are exhausted (cross-session history). */
+  /** Soft exclusion — repeats, drawn only after new items outside the official tests run out. */
   seen?: Set<string>;
 }
 
-// Prefer never-seen items; fall back to previously-seen ones only once the
-// unseen pool is exhausted (so a student doesn't repeat a question until the
-// whole bank has been worked through).
-function unseenFirst(stubs: QuestionStub[], seen?: Set<string>): QuestionStub[] {
-  const unseen = seen?.size ? stubs.filter((s) => !seen.has(stubId(s))) : stubs;
-  const seenStubs = seen?.size ? stubs.filter((s) => seen.has(stubId(s))) : [];
-  return [...shuffle(unseen), ...shuffle(seenStubs)];
+// Random order within each draw rank: new questions before repeats, and the
+// practice tests' own questions saved for last (see drawRank.mjs).
+function practiceOrder(stubs: QuestionStub[], seen?: Set<string>): QuestionStub[] {
+  const rank = (s: QuestionStub) => drawRank(s, TEST_QUESTION_IDS, seen);
+  return shuffle(stubs).sort((a, b) => rank(a) - rank(b));
 }
 
 // Order stubs so the first `limit` hit the target E/M/H distribution, with the
 // remaining stubs appended as backfill (covers fetch failures and difficulties
-// the bank is short on). Each bucket is unseen-first before being apportioned.
+// the bank is short on). Each bucket is in practice order before being apportioned.
 function mixedOrder(
   stubs: QuestionStub[],
   mix: Partial<Record<Difficulty, number>>,
@@ -227,31 +229,32 @@ function mixedOrder(
   seen?: Set<string>,
 ): QuestionStub[] {
   const total = (mix.E ?? 0) + (mix.M ?? 0) + (mix.H ?? 0);
-  if (total <= 0) return unseenFirst(stubs, seen);
+  if (total <= 0) return practiceOrder(stubs, seen);
 
   const picked: QuestionStub[] = [];
   const rest: QuestionStub[] = [];
   for (const d of ["E", "M", "H"] as const) {
-    const bucket = unseenFirst(stubs.filter((s) => s.difficulty === d), seen);
+    const bucket = practiceOrder(stubs.filter((s) => s.difficulty === d), seen);
     const target = Math.round((limit * (mix[d] ?? 0)) / total);
     picked.push(...bucket.slice(0, target));
     rest.push(...bucket.slice(target));
   }
   // Randomize within the test so difficulties aren't grouped; `rest` backfills
   // any shortfall (e.g. a bucket too small to meet its target).
-  return [...shuffle(picked), ...shuffle(rest)];
+  return [...shuffle(picked), ...practiceOrder(rest, seen)];
 }
 
 /** Draw a normalized set of questions matching the given filters. */
 export async function drawQuestions(opts: DrawOptions): Promise<Question[]> {
-  const { section, domains, difficulty, mix, limit, preferQbank = true, exclude, seen } = opts;
+  const { section, domains, skill, difficulty, mix, limit, preferQbank = true, exclude, seen } = opts;
   let stubs = await listStubs(section, domains);
+  if (skill) stubs = stubs.filter((s) => s.skill === skill);
   if (difficulty) stubs = stubs.filter((s) => s.difficulty === difficulty);
   if (preferQbank) stubs = stubs.filter((s) => s.externalId);
   if (exclude?.size) stubs = stubs.filter((s) => !exclude.has(stubId(s)));
 
   const ordered =
-    !difficulty && mix ? mixedOrder(stubs, mix, limit, seen) : unseenFirst(stubs, seen);
+    !difficulty && mix ? mixedOrder(stubs, mix, limit, seen) : practiceOrder(stubs, seen);
 
   // Overdraw a buffer to tolerate the odd failed detail fetch, then fetch
   // details concurrently (much faster for full 22–27 question modules).

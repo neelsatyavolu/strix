@@ -17,7 +17,7 @@ const TABS = [
 ];
 
 const SUBTITLE = {
-  drill: 'Pick a skill and work through a short set of questions.',
+  drill: 'Pick a topic or a single skill and work through a short set of questions.',
   full: 'Timed practice in the real SAT format — one module, a section, or the whole test.',
   bank: 'Look up any real College Board question and check the answer.',
 };

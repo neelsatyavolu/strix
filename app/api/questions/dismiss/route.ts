@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { drawQuestions } from "@/lib/cb/client";
 import { loadDismissed, recordDismissed } from "@/lib/cb/dismissed";
+import { domainForSkill } from "@/lib/cb/skills";
 import { sanitizeQuestion } from "@/lib/cb/sanitize";
 import type { Difficulty, Question, QuestionType, Section } from "@/lib/cb/types";
 
@@ -17,6 +18,8 @@ const Body = z.object({
   id: z.string().min(1),
   section: z.enum(["rw", "math"]),
   domain: z.string().optional(),
+  // Set in a single-skill drill: the replacement must stay on that skill.
+  skill: z.string().refine((s) => domainForSkill(s) !== null, "Unknown skill").optional(),
   difficulty: z.enum(["E", "M", "H"]).optional(),
   type: z.enum(["mcq", "spr"]).optional(),
   // Other ids already in this session (including the dismissed one).
@@ -36,12 +39,13 @@ type DrawTry = {
 async function findReplacement(opts: {
   section: Section;
   domain?: string;
+  skill?: string;
   difficulty?: Difficulty;
   type?: QuestionType;
   exclude: Set<string>;
   seen: Set<string>;
 }): Promise<Question | null> {
-  const { section, domain, difficulty, type, exclude, seen } = opts;
+  const { section, domain, skill, difficulty, type, exclude, seen } = opts;
 
   const tries: DrawTry[] = [];
   if (domain && difficulty) tries.push({ domains: [domain], difficulty });
@@ -60,6 +64,7 @@ async function findReplacement(opts: {
     const batch = await drawQuestions({
       section,
       domains: t.domains,
+      skill,
       difficulty: t.difficulty ?? null,
       limit: 8,
       exclude,
@@ -89,7 +94,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-  const { id, section, domain, difficulty, type, exclude } = parsed.data;
+  const { id, section, domain, skill, difficulty, type, exclude } = parsed.data;
 
   try {
     // Permanent ban first so a concurrent draw never re-serves this id.
@@ -103,6 +108,7 @@ export async function POST(req: NextRequest) {
     const replacement = await findReplacement({
       section,
       domain: domain || undefined,
+      skill,
       difficulty,
       type,
       exclude: hardExclude,

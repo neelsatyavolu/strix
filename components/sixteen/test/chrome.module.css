@@ -259,6 +259,7 @@
 .feedbackMsg { margin: 0; font: var(--role-label); font-weight: 600; }
 .feedbackOk { color: var(--success); }
 .feedbackBad { color: var(--error); }
+.showAnswer { margin-top: 6px; }
 .rationale {
   margin-top: 12px;
   padding-top: 12px;

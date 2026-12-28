@@ -6,8 +6,8 @@ import { useReviewQueue } from '@/lib/data/hooks';
 import { MATH_DOMAINS, RW_DOMAINS } from '@/lib/cb/domains';
 import s from './Review.module.css';
 
-// Review — spaced-repetition practice. Questions you've missed resurface here on
-// a schedule; getting one right twice retires it. Runs one section at a time
+// Review — spaced-repetition practice. Each question you've missed comes back on
+// a schedule as a new question on the same skill. Runs one section at a time
 // because the practice surface is section-specific.
 
 const SECTIONS = [
@@ -28,13 +28,13 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
 
   const startReview = (section) => {
     if (readOnly) return;
-    session.start({ mode: 'review', section });
+    session.start({ mode: 'review', section, timing: 'untimed' });
     go(section === 'math' ? 'math-question' : 'rw-question', { kind: 'drill' });
   };
 
   const subtitle = firstName
-    ? `Questions ${firstName} missed come back on a schedule until they get them right.`
-    : 'Questions you missed come back on a schedule until you get them right.';
+    ? `Skills ${firstName} missed come back on a schedule, usually as a new question.`
+    : 'Skills you missed come back on a schedule, usually as a new question.';
 
   let body;
   if (loading && !queue) {

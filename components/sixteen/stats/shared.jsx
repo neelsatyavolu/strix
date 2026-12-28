@@ -1,6 +1,7 @@
 'use client';
 import * as SixteenNS from '@/components/sixteen';
 import { CATEGORY_TO_DOMAIN, domainLabel } from '@/lib/cb/domains';
+import { skillLabel } from '@/lib/cb/skills';
 
 // Shared formatting + small presentational pieces for the stats / practice
 // analysis screens. Kept here so Stats, Sessions and the Practice* screens
@@ -61,7 +62,7 @@ export function sessionTitle(s) {
   const sec = SECTION_LABEL[s.section] ?? s.section;
   if (s.mode === 'drill') {
     const code = CATEGORY_TO_DOMAIN[s.config?.category];
-    const cat = code ? domainLabel(s.section, code) : null;
+    const cat = skillLabel(s.config?.skill) || (code ? domainLabel(s.section, code) : null);
     if (cat) return `${sec} · ${cat}`;
   }
   return sec;

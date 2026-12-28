@@ -10,11 +10,9 @@ import { CATEGORY_TO_DOMAIN } from "@/lib/cb/domains";
 import { createClient } from "@/lib/supabase/server";
 import { difficultyMix, recentAccuracy } from "@/lib/cb/adaptive";
 import { loadDismissed } from "@/lib/cb/dismissed";
+import { loadSeen } from "@/lib/cb/seen";
+import { domainForSkill } from "@/lib/cb/skills";
 import type { Difficulty, Section } from "@/lib/cb/types";
-
-// Cap on how many historical ids we load — large enough to cover a full bank,
-// bounded so a power user's history can't blow up the query.
-const SEEN_LIMIT = 5000;
 
 // How many recent answers to weigh when picking an adaptive difficulty mix.
 // Recent attempts dominate via decay, so a few hundred is plenty.
@@ -22,13 +20,14 @@ const RECENT_LIMIT = 300;
 
 /**
  * Recency-weighted accuracy + attempt count for the signed-in user in a section
- * (optionally a single domain), used to choose an adaptive difficulty mix for a
+ * (optionally a single domain or skill), used to choose an adaptive difficulty mix for a
  * drill. Best-effort: anonymous users / any failure yield no signal, which falls
  * back to a balanced mix rather than breaking question loading.
  */
 async function loadPerformance(
   section: Section,
   domainCode?: string,
+  skill?: string,
 ): Promise<{ accuracy: number | null; attempts: number }> {
   try {
     const supabase = await createClient();
@@ -36,43 +35,20 @@ async function loadPerformance(
     if (!user) return { accuracy: null, attempts: 0 };
     let query = supabase
       .from("answers")
-      .select("is_correct, value, session_questions!inner(section, domain)")
+      .select("is_correct, value, session_questions!inner(section, domain, skill)")
       .eq("user_id", user.id)
       .eq("session_questions.section", section)
       .not("value", "is", null)
       .order("created_at", { ascending: false })
       .limit(RECENT_LIMIT);
     if (domainCode) query = query.eq("session_questions.domain", domainCode);
+    if (skill) query = query.eq("session_questions.skill", skill);
     const { data } = await query;
     // Drop skipped answers (no value) so they don't dilute the signal.
     const rows = (data ?? []).filter((r) => String((r as { value: unknown }).value ?? "").trim());
     return { accuracy: recentAccuracy(rows), attempts: rows.length };
   } catch {
     return { accuracy: null, attempts: 0 };
-  }
-}
-
-/**
- * Ids the signed-in user has already been served in this section, so we can
- * avoid repeating a question until the whole bank has been worked through.
- * Best-effort: anonymous users (or any failure) get an empty set, which simply
- * disables cross-session dedup rather than breaking question loading.
- */
-async function loadSeen(section: Section): Promise<Set<string>> {
-  try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return new Set();
-    // RLS scopes session_questions to the current user.
-    const { data } = await supabase
-      .from("session_questions")
-      .select("external_id")
-      .eq("section", section)
-      .not("external_id", "is", null)
-      .limit(SEEN_LIMIT);
-    return new Set((data ?? []).map((r) => r.external_id as string).filter(Boolean));
-  } catch {
-    return new Set();
   }
 }
 
@@ -108,6 +84,8 @@ const QuerySchema = z.object({
   // design category id (info/craft/.../alg/...) OR raw CB domain code
   category: z.string().optional(),
   domain: z.string().optional(),
+  // CB skill code (e.g. "INF", "Q.B."): narrows a drill to one skill.
+  skill: z.string().refine((s) => domainForSkill(s) !== null, "Unknown skill").optional(),
   difficulty: z.string().optional().default("all"),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
@@ -132,7 +110,7 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
-  const { id, section, mode, profile, test, strixTest, moduleKey, exclude, category, domain, difficulty, limit } = parsed.data;
+  const { id, section, mode, profile, test, strixTest, moduleKey, exclude, category, domain, skill, difficulty, limit } = parsed.data;
 
   const lookupId = id?.trim();
   if (lookupId) {
@@ -162,7 +140,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const domainCode = domain || (category ? CATEGORY_TO_DOMAIN[category] : undefined);
+  const domainCode = (skill && domainForSkill(skill)) || domain || (category ? CATEGORY_TO_DOMAIN[category] : undefined);
   const diff = DIFF_MAP[difficulty] ?? null;
 
   // Official Bluebook form: serve the exact real-form module, in order. No
@@ -218,7 +196,7 @@ export async function GET(req: NextRequest) {
     // their recent accuracy in this domain (balanced mix if there's no history).
     const mix =
       mode === "drill" && diff === null
-        ? await loadPerformance(section, domainCode).then(({ accuracy, attempts }) =>
+        ? await loadPerformance(section, domainCode, skill).then(({ accuracy, attempts }) =>
             difficultyMix(accuracy, attempts),
           )
         : undefined;
@@ -233,6 +211,7 @@ export async function GET(req: NextRequest) {
         : await drawQuestions({
             section,
             domains: domainCode ? [domainCode] : undefined,
+            skill,
             difficulty: diff,
             mix,
             limit,

@@ -6,6 +6,8 @@ import {
 import { AccuracyRing } from '@/components/sixteen/stats/AccuracyRing';
 import { InsightCard } from '@/components/sixteen/stats/InsightCard';
 import { SECTION_LABEL } from '@/components/sixteen/stats/shared';
+import { DOMAIN_TO_CATEGORY } from '@/lib/cb/domains';
+import { skillLabel } from '@/lib/cb/skills';
 import { useInsight } from '@/lib/ai/insights';
 import { AccuracyMeta, sectionColor } from './progress/DomainList';
 import { AttemptRow, DIFF_LABEL } from './progress/QuestionHistory';
@@ -164,6 +166,16 @@ function CategoryDetail({ go, section = 'rw', domain, label, studentId = null, r
                   }
                   subtitle={`${sk.correct} of ${sk.done} correct`}
                   meta={<AccuracyMeta pct={sk.done > 0 ? sk.accuracy : null} color={accent} />}
+                  trailing={readOnly || !skillLabel(sk.skill) ? null : (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={`Practice ${sk.label}`}
+                      onClick={() => go('practice', { tab: 'drill', domain: section, category: DOMAIN_TO_CATEGORY[domain], skill: sk.skill })}
+                    >
+                      Practice
+                    </Button>
+                  )}
                 />
               ))}
             </List>

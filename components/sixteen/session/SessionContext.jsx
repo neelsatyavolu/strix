@@ -4,6 +4,7 @@ import React from 'react';
 import { scaledSectionScore, sectionScoreRange, routeModule2, compositeScore } from '@/lib/scoring/curve';
 import { isSectionEstimateMode, modulePretestIds, moduleRoutingStats, questionViewForSection } from '@/lib/practice/sessionLogic.mjs';
 import { isValueCorrect, questionHasKey } from '@/lib/practice/grading.mjs';
+import { recordDrillAttempt, revealDrillAnswer } from '@/lib/practice/drillAttempt.mjs';
 import { enqueuePendingSession, flushPendingSessions } from '@/lib/practice/persistQueue.mjs';
 
 // Client-side practice session. Shapes:
@@ -26,7 +27,7 @@ function isFullSection(mode) {
 }
 
 // General practice ('drill') and spaced-repetition review ('review') share the
-// same shape: a single set of questions with retry-until-correct MCQs where the
+// same shape: a single set of questions with retry-until-correct answers where the
 // first attempt is what counts toward stats and review scheduling.
 function usesDrillSemantics(mode) {
   return mode === 'drill' || mode === 'review';
@@ -52,14 +53,10 @@ function isResponseCorrect(question, response) {
   return isValueCorrect(question, response?.value);
 }
 
-// General practice ('drill') lets students retry MCQs until correct, but only the
-// FIRST attempt counts. For MCQs (firstValue recorded) use firstCorrect; for SPR
-// and unanswered items there is a single attempt, so fall back to the final value.
+// General practice ('drill') lets students retry until correct, but only the
+// FIRST attempt counts. Unanswered items fall back to the stored value.
 function drillResponseCorrect(question, response) {
   if (response?.firstValue != null) return !!response.firstCorrect;
-  // Sanitized questions carry no answer key; fall back to the server-graded
-  // verdict (drill SPR items are checked in the background between questions).
-  if (!questionHasKey(question)) return !!response?.checkedCorrect;
   return isResponseCorrect(question, response);
 }
 
@@ -130,15 +127,16 @@ async function withAnswerKeys(modules, responses, mode, section) {
   }));
 }
 
-// Drill: a flat, filtered set (category + difficulty).
-async function fetchQuestions({ section, category, difficulty, limit }) {
+// Drill: a flat, filtered set (category or single skill + difficulty).
+async function fetchQuestions({ section, category, skill, difficulty, limit }) {
   const params = new URLSearchParams({ section, difficulty: difficulty ?? 'all', limit: String(limit) });
   if (category) params.set('category', category);
+  if (skill) params.set('skill', skill);
   return requestQuestions(params);
 }
 
-// Review: spaced-repetition items due now for one section, served from the
-// stored snapshots (no College Board round-trip).
+// Review: spaced-repetition items due now for one section, each served as a new
+// question on the same skill (or the original when none is left).
 async function fetchReviewQuestions({ section }) {
   const res = await fetch(`/api/review/queue?section=${section}`);
   const json = await res.json();
@@ -260,6 +258,7 @@ async function persistSession(state, times = {}) {
       const r = state.responses[q.id];
       return {
         external_id: q.id,
+        review_of: q.reviewOf ?? null,
         section: q.section,
         domain: q.domain,
         skill: q.skill,
@@ -267,7 +266,7 @@ async function persistSession(state, times = {}) {
         ordinal: i,
         module: moduleKey,
         // Strip any legacy pretest flag so persisted reviews never show Unscored.
-        snapshot: { ...q, pretest: false },
+        snapshot: { ...q, pretest: false, reviewOf: undefined },
         value: storedValue(state.mode, r),
         is_correct: responseCorrect(state.mode, q, r),
         time_ms: times[q.id] != null ? Math.round(times[q.id]) : null,
@@ -416,6 +415,7 @@ export function PracticeSessionProvider({ children }) {
         questions = await fetchQuestions({
           section,
           category: config.category,
+          skill: config.skill,
           difficulty: config.difficulty,
           limit: config.count ?? 10,
         });
@@ -453,63 +453,66 @@ export function PracticeSessionProvider({ children }) {
       return { ...s, responses: { ...s.responses, [q.id]: { ...prev, ...patch } } };
     });
 
-  // Changing the answer invalidates any server-graded verdict for it.
-  const setValue = React.useCallback((value) => updateResponse({ value, checkedCorrect: undefined }), []);
+  const setValue = React.useCallback((value) => updateResponse({ value }), []);
+  // Drill grid-in: typed but not checked yet, so it isn't an answer.
+  const setDraft = React.useCallback((draft) => updateResponse({ draft }), []);
 
-  // Drill MCQ: immediate-check, retry-until-correct. Records the first attempt's
+  // Drill answers: immediate-check, retry-until-correct. Records the first attempt's
   // correctness (stats), tracks wrong picks so they lock out, and only sets
-  // `solved` (which ungates Next) when the correct option is chosen. Served
+  // `solved` (which ungates Next) when the answer is right. Served
   // questions carry no answer key, so correctness comes from the grading API;
   // review snapshots still carry their key and check locally.
   const checkingRef = React.useRef(new Set());
 
-  const applyDrillPick = React.useCallback((qid, letter, isCorrect, key) => {
-    setState((s) => {
-      const prev = s.responses[qid] || {};
-      if (prev.solved) return s; // locked once correct
-      const firstAttempt = prev.firstValue == null;
-      const next = {
-        ...prev,
-        firstValue: prev.firstValue ?? letter,
-        firstCorrect: firstAttempt ? isCorrect : prev.firstCorrect,
-      };
-      if (isCorrect) {
-        next.value = letter;
-        next.solved = true;
-      } else {
-        next.tried = [...new Set([...(prev.tried || []), letter])];
-      }
-      // Solving reveals the key (rationale) — fold it into the question.
-      const modules = key ? mergeKeyIntoModules(s.modules, qid, key) : s.modules;
-      return { ...s, modules, responses: { ...s.responses, [qid]: next } };
-    });
+  const patchDrillResponse = React.useCallback((qid, change, key) => {
+    setState((s) => ({
+      ...s,
+      // Solving or revealing discloses the key (rationale) — fold it into the question.
+      modules: key ? mergeKeyIntoModules(s.modules, qid, key) : s.modules,
+      responses: { ...s.responses, [qid]: change(s.responses[qid] || {}) },
+    }));
   }, []);
 
-  const answerDrillMCQ = React.useCallback(async (letter) => {
-    const cur = stateRef.current;
-    const q = cur.modules[cur.activeModuleIndex]?.questions[cur.index];
-    if (!q) return;
-    const r = cur.responses[q.id] || {};
-    if (r.solved || checkingRef.current.has(q.id)) return;
-    // Freeze time-to-first-answer on the first click.
-    if (r.firstValue == null) freezeTiming(q.id);
+  // Grade one drill value. `change(isCorrect)` returns the response update.
+  // Resolves false when the server couldn't grade, so the student can retry.
+  const gradeDrill = React.useCallback(async (q, value, reveal, change) => {
     if (questionHasKey(q)) {
-      applyDrillPick(q.id, letter, (q.correct || []).includes(letter), null);
-      return;
+      patchDrillResponse(q.id, change(isValueCorrect(q, value)), null);
+      return true;
     }
+    if (checkingRef.current.has(q.id)) return true;
     checkingRef.current.add(q.id);
     try {
-      const graded = await gradeAttempts([{ id: q.id, section: q.section || cur.section, value: letter }], false);
-      const res = graded.get(q.id);
-      // correct=null means the server couldn't grade — clicking again retries.
-      if (res?.correct == null) return;
-      applyDrillPick(q.id, letter, !!res.correct, res.key || null);
+      const section = q.section || stateRef.current.section;
+      const res = (await gradeAttempts([{ id: q.id, section, value }], reveal)).get(q.id);
+      if (res?.correct == null || (reveal && !res.key)) return false;
+      patchDrillResponse(q.id, change(!!res.correct), res.key || null);
+      return true;
     } catch {
-      /* transient failure — the next click retries the check */
+      return false;
     } finally {
       checkingRef.current.delete(q.id);
     }
-  }, [applyDrillPick]);
+  }, [patchDrillResponse]);
+
+  const answerDrill = React.useCallback(async (value) => {
+    const cur = stateRef.current;
+    const q = cur.modules[cur.activeModuleIndex]?.questions[cur.index];
+    const r = cur.responses[q?.id] || {};
+    if (!q || r.solved || r.revealed) return true;
+    // Freeze time-to-first-answer on the first try.
+    if (r.firstValue == null) freezeTiming(q.id);
+    return gradeDrill(q, value, false, (isCorrect) => (prev) => recordDrillAttempt(prev, value, isCorrect));
+  }, [gradeDrill]);
+
+  // Grid-ins can't be solved by elimination, so a missed one can be given up on.
+  const showDrillAnswer = React.useCallback(async () => {
+    const cur = stateRef.current;
+    const q = cur.modules[cur.activeModuleIndex]?.questions[cur.index];
+    const r = cur.responses[q?.id] || {};
+    if (!q || r.firstValue == null) return true;
+    return gradeDrill(q, r.firstValue, true, () => revealDrillAnswer);
+  }, [gradeDrill]);
 
   const toggleFlag = React.useCallback(() =>
     setState((s) => {
@@ -542,6 +545,7 @@ export function PracticeSessionProvider({ children }) {
           id: q.id,
           section: q.section || s.section,
           domain: q.domain || undefined,
+          skill: s.config?.skill || undefined,
           difficulty: q.difficulty || undefined,
           type: q.type || undefined,
           exclude: sessionIds,
@@ -627,7 +631,7 @@ export function PracticeSessionProvider({ children }) {
     };
     try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap)); } catch { /* quota / unavailable */ }
     const answered = questions.filter((q) => hasAnswer(s.mode, s.responses[q.id])).length;
-    setResumable({ mode: s.mode, section: s.section, category: s.config?.category ?? null, label: snap.label, answered, total: questions.length });
+    setResumable({ mode: s.mode, section: s.section, category: s.config?.category ?? null, skill: s.config?.skill ?? null, label: snap.label, answered, total: questions.length });
   }, []);
 
   const clearSnapshot = React.useCallback(() => {
@@ -650,7 +654,7 @@ export function PracticeSessionProvider({ children }) {
     const snap = loadSnapshot();
     if (!snap?.questions?.length) return;
     const answered = snap.questions.filter((q) => hasAnswer(snap.mode, snap.responses?.[q.id])).length;
-    setResumable({ mode: snap.mode, section: snap.section, category: snap.config?.category ?? null, label: snap.label, answered, total: snap.questions.length });
+    setResumable({ mode: snap.mode, section: snap.section, category: snap.config?.category ?? null, skill: snap.config?.skill ?? null, label: snap.label, answered, total: snap.questions.length });
   }, []);
 
   // Keep the snapshot current while an eligible session is in progress, so it's
@@ -841,35 +845,6 @@ export function PracticeSessionProvider({ children }) {
     }
   }, [current?.id]);
 
-  // Drill SPR (grid-in) answers are single-attempt and the client holds no
-  // answer key, so once the student moves off one, ask the server for its
-  // correctness — keeps the live stats panel honest before submit.
-  // Best-effort: submit re-grades everything anyway.
-  const prevQidRef = React.useRef(null);
-  React.useEffect(() => {
-    const prevId = prevQidRef.current;
-    prevQidRef.current = current?.id ?? null;
-    const s = stateRef.current;
-    if (!prevId || prevId === current?.id) return;
-    if (!usesDrillSemantics(s.mode) || s.status !== 'active') return;
-    const q = s.modules[s.activeModuleIndex]?.questions.find((x) => x.id === prevId);
-    const r = s.responses[prevId];
-    if (!q || q.type !== 'spr' || questionHasKey(q)) return;
-    if (!r?.value || !String(r.value).trim() || r.checkedCorrect != null) return;
-    gradeAttempts([{ id: q.id, section: q.section || s.section, value: r.value }], false)
-      .then((graded) => {
-        const res = graded.get(q.id);
-        if (res?.correct == null) return;
-        setState((prev) => {
-          const pr = prev.responses[q.id];
-          if (!pr || pr.value !== r.value) return prev; // edited since the check
-          const modules = res.key ? mergeKeyIntoModules(prev.modules, q.id, res.key) : prev.modules;
-          return { ...prev, modules, responses: { ...prev.responses, [q.id]: { ...pr, checkedCorrect: !!res.correct } } };
-        });
-      })
-      .catch(() => { /* best-effort */ });
-  }, [current?.id]);
-
   const buildResult = (qs) => buildReview(qs, state.responses, state.pretestIds, state.mode);
 
   const moduleResult = React.useCallback((i) => {
@@ -920,7 +895,9 @@ export function PracticeSessionProvider({ children }) {
     moduleResult,
     start,
     setValue,
-    answerDrillMCQ,
+    setDraft,
+    answerDrill,
+    showDrillAnswer,
     toggleFlag,
     dismissAndReplace,
     goTo,

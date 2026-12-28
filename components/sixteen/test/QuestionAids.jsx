@@ -23,15 +23,30 @@ export function EliminatorToggle({ on, onClick }) {
   );
 }
 
-/** DrillFeedback — general-practice inline feedback under the answer choices. */
-export function DrillFeedback({ solved, triedAny, rationaleHtml }) {
+/**
+ * DrillFeedback — general-practice inline feedback under the answer.
+ * `answer` is set once the student gives up; `onShowAnswer` offers that after a miss.
+ */
+export function DrillFeedback({ solved, triedAny, rationaleHtml, answer = null, onShowAnswer = null }) {
+  const [state, setState] = React.useState('idle'); // 'idle' | 'loading' | 'failed'
   if (!solved && !triedAny) return null;
+  const done = solved || answer != null;
+  const message = solved ? 'Correct.' : answer != null ? `Answer: ${answer}` : 'Not quite — try again.';
+  const show = async () => {
+    setState('loading');
+    setState((await onShowAnswer()) ? 'idle' : 'failed');
+  };
   return (
     <div className={c.feedback}>
-      <p role="status" className={cx(c.feedbackMsg, solved ? c.feedbackOk : c.feedbackBad)}>
-        {solved ? 'Correct.' : 'Not quite — try again.'}
+      <p role="status" className={cx(c.feedbackMsg, solved ? c.feedbackOk : answer == null && c.feedbackBad)}>
+        {message}
       </p>
-      {solved && rationaleHtml && (
+      {!done && onShowAnswer && (
+        <button type="button" onClick={show} disabled={state === 'loading'} className={cx(c.linkBtn, c.showAnswer)}>
+          {state === 'failed' ? 'Couldn’t load the answer. Try again' : 'Show answer'}
+        </button>
+      )}
+      {done && rationaleHtml && (
         <div
           className={cx('cb-stem', c.rationale)}
           // Inline so it beats the global .cb-stem size/color regardless of CSS order.

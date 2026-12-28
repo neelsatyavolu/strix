@@ -1,14 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { nextBox, dueAt, MAX_BOX } from "./schedule";
+import { dueAt } from "./schedule";
+import { planReviews } from "./plan.mjs";
 
 // Update a student's spaced-repetition queue from a just-submitted session.
 // Runs for every session (not just review sessions): a miss in any practice
 // enrolls/ resets the question to box 1, and a correct answer on an already-
 // enrolled question advances it (or graduates it). Questions answered correctly
 // that were never enrolled are left alone — we only ever schedule actual misses.
+// A fresh question served in review (`review_of`) updates the item it stood in for.
 
 type GradedQuestion = {
   external_id?: string | null;
+  review_of?: string | null;
   section: "rw" | "math";
   domain?: string;
   skill?: string;
@@ -24,67 +27,48 @@ export async function enrollReviews(
   testDate: string | null,
 ): Promise<void> {
   // Any answered item with a stable CB id can enter the review queue.
-  const graded = questions.filter((q) => q.external_id);
-  if (!graded.length) return;
+  const ids = [...new Set(questions.flatMap((q) => [q.external_id, q.review_of]))].filter(
+    (id): id is string => !!id,
+  );
+  if (!ids.length) return;
 
-  // Last attempt wins per question within this submit.
-  const latest = new Map<string, GradedQuestion>();
-  for (const q of graded) latest.set(q.external_id as string, q);
-  const ids = [...latest.keys()];
-
-  const { data: existingRows } = await supabase
+  const { data: existingRows, error } = await supabase
     .from("review_items")
-    .select("external_id, box, times_seen")
+    .select("external_id, section, domain, skill, difficulty, snapshot, box, times_seen")
     .eq("user_id", userId)
     .in("external_id", ids);
-  const existing = new Map(
-    (existingRows ?? []).map((r) => [
-      r.external_id as string,
-      { box: r.box as number, timesSeen: (r.times_seen as number) ?? 0 },
-    ]),
-  );
+  // Without the current boxes a miss or pass would land on the wrong item.
+  if (error) throw error;
+  const existing = new Map((existingRows ?? []).map((r) => [r.external_id as string, r]));
 
   const now = new Date();
   const test = testDate ? new Date(testDate) : null;
-  const nowIso = now.toISOString();
-  const toUpsert: Record<string, unknown>[] = [];
-  const toDelete: string[] = [];
+  const { save, graduate } = planReviews(questions, existing);
 
-  const row = (q: GradedQuestion, box: number, correct: boolean, timesSeen: number) => ({
-    user_id: userId,
-    external_id: q.external_id,
-    section: q.section,
-    domain: q.domain ?? null,
-    skill: q.skill ?? null,
-    difficulty: q.difficulty ?? null,
-    snapshot: q.snapshot,
-    box,
-    due_at: dueAt(box, now, test).toISOString(),
-    last_result: correct,
-    times_seen: timesSeen + 1,
-    updated_at: nowIso,
-  });
-
-  for (const [id, q] of latest) {
+  const toUpsert = save.map(({ id, question, box, correct }) => {
     const prev = existing.get(id);
-    if (q.is_correct) {
-      if (!prev) continue; // never enrolled → a clean first-pass, nothing to do
-      const box = nextBox(prev.box, true);
-      if (box > MAX_BOX) {
-        toDelete.push(id); // graduated — mastered, stop resurfacing
-        continue;
-      }
-      toUpsert.push(row(q, box, true, prev.timesSeen));
-    } else {
-      // Wrong → (re)enter box 1, due tomorrow.
-      toUpsert.push(row(q, 1, false, prev?.timesSeen ?? 0));
-    }
-  }
+    // A stand-in's result must not overwrite the question that was missed.
+    const source = prev && id !== question.external_id ? prev : question;
+    return {
+      user_id: userId,
+      external_id: id,
+      section: source.section,
+      domain: source.domain ?? null,
+      skill: source.skill ?? null,
+      difficulty: source.difficulty ?? null,
+      snapshot: source.snapshot,
+      box,
+      due_at: dueAt(box, now, test).toISOString(),
+      last_result: correct,
+      times_seen: (prev?.times_seen ?? 0) + 1,
+      updated_at: now.toISOString(),
+    };
+  });
 
   if (toUpsert.length) {
     await supabase.from("review_items").upsert(toUpsert, { onConflict: "user_id,external_id" });
   }
-  if (toDelete.length) {
-    await supabase.from("review_items").delete().eq("user_id", userId).in("external_id", toDelete);
+  if (graduate.length) {
+    await supabase.from("review_items").delete().eq("user_id", userId).in("external_id", graduate);
   }
 }

@@ -12,6 +12,8 @@ export const dynamic = "force-dynamic";
 
 const QuestionResult = z.object({
   external_id: z.string().nullable().optional(),
+  // Review only: the missed question this fresh one stood in for.
+  review_of: z.string().max(200).nullable().optional(),
   section: z.enum(["rw", "math"]),
   domain: z.string().optional().default(""),
   skill: z.string().optional().default(""),

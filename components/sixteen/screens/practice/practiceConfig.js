@@ -1,6 +1,7 @@
 // Practice hub — static options and pure helpers shared by the Drill and
 // Full-length tabs. No React here.
 import { RW_DOMAINS, MATH_DOMAINS, DOMAIN_TO_CATEGORY } from '@/lib/cb/domains';
+import { SKILLS } from '@/lib/cb/skills';
 
 export const SECTION_OPTIONS = [
   { value: 'rw', label: 'Reading & Writing' },
@@ -9,10 +10,14 @@ export const SECTION_OPTIONS = [
 
 export const SECTION_LABEL = { rw: 'Reading & Writing', math: 'Math' };
 
+const baseCats = (domains) => Object.entries(domains).map(([code, label]) => ({
+  id: DOMAIN_TO_CATEGORY[code], label, done: 0, accuracy: 0, skills: SKILLS[code].map((sk) => ({ ...sk, done: 0, accuracy: 0 })),
+}));
+
 // Categories before stats load (or for a brand-new student).
 export const BASE_CATS = {
-  rw: Object.entries(RW_DOMAINS).map(([code, label]) => ({ id: DOMAIN_TO_CATEGORY[code], label, done: 0, accuracy: 0 })),
-  math: Object.entries(MATH_DOMAINS).map(([code, label]) => ({ id: DOMAIN_TO_CATEGORY[code], label, done: 0, accuracy: 0 })),
+  rw: baseCats(RW_DOMAINS),
+  math: baseCats(MATH_DOMAINS),
 };
 
 export const DIFFICULTY_OPTIONS = [

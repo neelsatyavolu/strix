@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { resolveTargetUser } from "@/lib/tutor/scope";
 import { RW_DOMAINS, MATH_DOMAINS, DOMAIN_TO_CATEGORY } from "@/lib/cb/domains";
+import { SKILLS } from "@/lib/cb/skills";
 import { rescoreSessions } from "@/lib/scoring/rescore";
 import type { Section } from "@/lib/cb/types";
 
@@ -17,6 +18,8 @@ interface CatAgg {
   // rank 0 is the most recent attempt. Recent attempts dominate the average.
   wDone: number;
   wCorrect: number;
+  // Raw tallies per CB skill code, for picking a single-skill drill.
+  skills: Map<string, { done: number; correct: number }>;
 }
 
 // Recency weight decays per practice SESSION, not per answer. A whole section is
@@ -49,7 +52,7 @@ const FOCUS_COUNT = 2;
 function emptyCats(domains: Record<string, string>): Map<string, CatAgg> {
   const m = new Map<string, CatAgg>();
   for (const [code, label] of Object.entries(domains)) {
-    m.set(code, { id: DOMAIN_TO_CATEGORY[code] ?? code, label, done: 0, correct: 0, wDone: 0, wCorrect: 0 });
+    m.set(code, { id: DOMAIN_TO_CATEGORY[code] ?? code, label, done: 0, correct: 0, wDone: 0, wCorrect: 0, skills: new Map() });
   }
   return m;
 }
@@ -85,7 +88,7 @@ export async function GET(req: NextRequest) {
   // down accuracy — only attempts where the student actually answered count.
   const { data: answers, error: aErr } = await supabase
     .from("answers")
-    .select("session_id, is_correct, value, created_at, session_questions!inner(section, domain, difficulty), practice_sessions!inner(mode, config)")
+    .select("session_id, is_correct, value, created_at, session_questions!inner(section, domain, skill, difficulty), practice_sessions!inner(mode, config)")
     .eq("user_id", targetId)
     .not("value", "is", null)
     .order("created_at", { ascending: false })
@@ -108,7 +111,7 @@ export async function GET(req: NextRequest) {
   const sessionTier = new Map<string, number>();
   for (const row of answers ?? []) {
     if (!String((row as { value: unknown }).value ?? "").trim()) continue; // skipped
-    const sq = (row as { session_questions: { section: Section; domain: string; difficulty?: string } | { section: Section; domain: string; difficulty?: string }[] }).session_questions;
+    const sq = (row as { session_questions: { section: Section; domain: string; skill?: string; difficulty?: string } | { section: Section; domain: string; skill?: string; difficulty?: string }[] }).session_questions;
     const meta = Array.isArray(sq) ? sq[0] : sq;
     if (!meta) continue;
     const psRaw = (row as { practice_sessions: { mode: string; config: Record<string, unknown> | null } | { mode: string; config: Record<string, unknown> | null }[] | null }).practice_sessions;
@@ -128,6 +131,8 @@ export async function GET(req: NextRequest) {
     if (c) {
       c.done += 1;
       c.wDone += w;
+      const sk = c.skills.get(meta.skill ?? "") ?? { done: 0, correct: 0 };
+      c.skills.set(meta.skill ?? "", { done: sk.done + 1, correct: sk.correct + (row.is_correct ? 1 : 0) });
       if (row.is_correct) {
         c.correct += 1;
         c.wCorrect += w;
@@ -178,6 +183,10 @@ export async function GET(req: NextRequest) {
           c.wDone > 0
             ? Math.round(((c.wCorrect + RECENT_SHRINK_K * rawRate) / (c.wDone + RECENT_SHRINK_K)) * 100)
             : null,
+        skills: (SKILLS[code] ?? []).map(({ code: skill, label }) => {
+          const t = c.skills.get(skill) ?? { done: 0, correct: 0 };
+          return { code: skill, label, done: t.done, accuracy: t.done ? Math.round((t.correct / t.done) * 100) : 0 };
+        }),
       };
     });
 

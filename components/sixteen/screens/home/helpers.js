@@ -1,4 +1,5 @@
 import { CATEGORY_TO_DOMAIN, domainLabel } from '@/lib/cb/domains';
+import { skillLabel } from '@/lib/cb/skills';
 
 // Pure formatting helpers for the Home screen.
 
@@ -30,7 +31,7 @@ function categoryLabel(section, category) {
 
 // What a past session was, without the section (the row's mark shows that).
 export function sessionTitle(s) {
-  if (s.mode === 'drill') return categoryLabel(s.section, s.config?.category) || 'Drill';
+  if (s.mode === 'drill') return skillLabel(s.config?.skill) || categoryLabel(s.section, s.config?.category) || 'Drill';
   if (s.mode === 'review') return 'Review';
   if (s.mode === 'mock-m1') return 'Module 1';
   return s.config?.exam ? 'Full SAT' : 'Full section';
@@ -40,7 +41,7 @@ export function sessionTitle(s) {
 export function resumableLabel(r) {
   const sec = SECTION_LABEL[r.section] || r.section;
   if (r.mode === 'review') return `${sec} · Review`;
-  const cat = categoryLabel(r.section, r.category);
+  const cat = skillLabel(r.skill) || categoryLabel(r.section, r.category);
   return cat ? `${sec} · ${cat}` : `${sec} · Drill`;
 }
 

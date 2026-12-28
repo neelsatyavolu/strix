@@ -231,7 +231,7 @@ function App() {
       stemHtml: q.stemHtml,
       stimulusHtml: q.stimulusHtml,
       choices: q.choices,
-      selected: resp.value || null,
+      selected: resp.draft || resp.value || null,
       flagged: !!resp.flagged,
       type: q.type === 'spr' ? 'spr' : 'mcq',
       sectionLabel,

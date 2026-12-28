@@ -26,7 +26,8 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
   const session = usePracticeSession();
   const report = useLiveBroadcast();
   const q = session.current;
-  const isDrill = session.mode === 'drill';
+  // Review answers like a drill: checked right away, retried until correct.
+  const isDrill = session.mode === 'drill' || session.mode === 'review';
 
   const [seconds, setSeconds] = React.useState(moduleTimerSeconds('rw'));
   const [hidden, setHidden] = React.useState(false);
@@ -200,7 +201,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
                   locked={isDrill && solved}
                   eliminated={!isDrill && elimSet.has(o.letter)}
                   showEliminator={!isDrill && eliminator}
-                  onSelect={() => (isDrill ? session.answerDrillMCQ(o.letter) : session.setValue(o.letter))}
+                  onSelect={() => (isDrill ? session.answerDrill(o.letter) : session.setValue(o.letter))}
                   onToggleEliminate={() => tog(o.letter)}
                 >
                   <span className="cb-choice" dangerouslySetInnerHTML={{ __html: o.html }} />
