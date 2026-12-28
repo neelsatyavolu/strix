@@ -33,6 +33,7 @@ Create a free [Supabase](https://supabase.com) project and add a `.env.local`:
 | `NEXT_PUBLIC_DESMOS_API_KEY` | Optional — Desmos calculator |
 | `NEXT_PUBLIC_DOWNLOAD_URL`, `DOWNLOADS_BLOB_BASE` | Optional — Mac app download links |
 | `NEXT_PUBLIC_DEV_SEED_EMAILS` | Optional — accounts allowed to use the Developer tab |
+| `XANOM_ISSUER`, `XANOM_CLIENT_ID`, `XANOM_CLIENT_SECRET` | Optional — "Continue with Xanom" sign-in |
 | `CODEX_MODEL`, `GROK_MODEL` | Optional — AI tutor model overrides |
 
 Then apply the schema:
