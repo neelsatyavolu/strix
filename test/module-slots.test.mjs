@@ -42,3 +42,16 @@ test('fillSlots keeps the domain mix even when that means a repeat', () => {
 test('fillSlots leaves a gap as null when the pool runs out', () => {
   assert.deepEqual(fillSlots([slot(), slot()], [cand('only')]).filter(Boolean).length, 1);
 });
+
+test('fillSlots leaves the fixed tests alone when an equal match is free', () => {
+  const pool = [cand('strix', { tier: 1 }), cand('free', { band: 1 })];
+  assert.deepEqual(fillSlots([slot()], pool).map((c) => c.id), ['free']);
+  // Matching the real module's shape still matters more than avoiding a Strix test.
+  const looser = [cand('strix', { tier: 1 }), cand('free', { difficulty: 'H' })];
+  assert.deepEqual(fillSlots([slot()], looser).map((c) => c.id), ['strix']);
+});
+
+test('fillSlots repeats a question before spoiling an official test', () => {
+  const pool = [cand('official', { tier: 2 }), cand('repeat')];
+  assert.deepEqual(fillSlots([slot()], pool, { seen: new Set(['repeat']) }).map((c) => c.id), ['repeat']);
+});

@@ -1,6 +1,8 @@
 import "server-only";
 import type { Difficulty, Question, QuestionStub, QuestionType, Section } from "./types";
 import { getQuestion, listStubs, stubId } from "./client";
+import { testTier } from "./drawRank.mjs";
+import { TEST_QUESTION_IDS } from "./testQuestionIds";
 import { fillSlots } from "../practice/moduleSlots.mjs";
 import blueprintsJson from "./module-blueprints.json";
 import mathSprIds from "./math-spr-ids.json";
@@ -31,6 +33,7 @@ interface Slot {
 
 interface Candidate extends Slot {
   id: string;
+  tier: number;
   stub: QuestionStub;
 }
 
@@ -54,6 +57,7 @@ function toCandidate(stub: QuestionStub): Candidate {
   const id = stubId(stub);
   return {
     id,
+    tier: testTier(stub, TEST_QUESTION_IDS),
     stub,
     skill: stub.skill,
     domain: stub.domain,
