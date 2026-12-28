@@ -13,7 +13,9 @@ const FRESH_MS = 30 * 24 * 60 * 60 * 1000;
 
 // Bump when normalize shape changes so pre-fix rows re-fetch once.
 // v2: disclosed SAIC `body` → stimulusHtml (tables/figures above the stem).
-const CACHE_SCHEMA = 2;
+// v3: graphs keep their dashes, markers and viewBox. Only rows with a graph need it.
+const CACHE_SCHEMA = 3;
+const CACHE_SCHEMA_NO_GRAPH = 2;
 
 type CachedPayload = Question & { __schema?: number };
 
@@ -46,8 +48,8 @@ function toCached(row: { payload: unknown; updated_at: string } | null): CachedQ
   if (!payload?.id || !payload.stemHtml || !payload.correct?.length) return null;
   const age = Date.now() - new Date(row!.updated_at).getTime();
   const schema = payload.__schema ?? 1;
-  const fresh =
-    Number.isFinite(age) && age < FRESH_MS && schema >= CACHE_SCHEMA;
+  const needed = JSON.stringify(payload).includes("<svg") ? CACHE_SCHEMA : CACHE_SCHEMA_NO_GRAPH;
+  const fresh = Number.isFinite(age) && age < FRESH_MS && schema >= needed;
   return { question: stripSchema(payload), fresh };
 }
 

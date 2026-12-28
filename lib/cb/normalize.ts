@@ -3,6 +3,7 @@ import type { Choice, Question, QuestionStub, Section } from "./types";
 import { domainLabel } from "./domains";
 import { expandMfenced } from "./mfenced";
 import { olderAnswers } from "./olderQuestions";
+import { SVG_ATTRIBUTES, SVG_TAGS } from "./svgAllowlist";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -10,7 +11,6 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 // disclosed items render math as <img>). sanitize-html is pure-JS (no jsdom),
 // so it loads in the Vercel serverless runtime — unlike DOMPurify+jsdom.
 const MATHML_TAGS = ["math","semantics","annotation","annotation-xml","mrow","mi","mn","mo","ms","mtext","mspace","mglyph","msup","msub","msubsup","mfrac","msqrt","mroot","mfenced","mtable","mtr","mtd","mlabeledtr","munder","mover","munderover","mmultiscripts","mprescripts","none","mstyle","mpadded","mphantom","menclose","maction"];
-const SVG_TAGS = ["svg","g","path","rect","circle","ellipse","line","polygon","polyline","text","tspan","defs","use","symbol","marker","title","desc","clipPath","linearGradient","radialGradient","stop"];
 
 const SANITIZE_OPTS: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -24,23 +24,9 @@ const SANITIZE_OPTS: sanitizeHtml.IOptions = {
   allowedAttributes: {
     "*": ["class","style","id","dir","lang",
       "alttext","displaystyle","mathvariant","scriptlevel","columnalign","rowalign","columnspacing","rowspacing","columnlines","rowlines","columnspan","rowspan","colspan","align","fence","separator","stretchy","symmetric","largeop","movablelimits","accent","accentunder","open","close","notation","linethickness","width","height","depth","mathsize","mathcolor","mathbackground","form","lspace","rspace","display"],
+    ...SVG_ATTRIBUTES,
     a: ["href","name","target","rel"],
     img: ["src","alt","width","height","title","role","align","class"],
-    svg: ["xmlns","xmlns:xlink","version","viewBox","width","height","fill","preserveAspectRatio","role","aria-label"],
-    path: ["d","fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","transform","opacity"],
-    g: ["fill","stroke","stroke-width","transform","opacity"],
-    rect: ["x","y","width","height","rx","ry","fill","stroke","stroke-width","transform","opacity"],
-    circle: ["cx","cy","r","fill","stroke","stroke-width","opacity"],
-    ellipse: ["cx","cy","rx","ry","fill","stroke","stroke-width"],
-    line: ["x1","y1","x2","y2","stroke","stroke-width","stroke-linecap","stroke-linejoin","stroke-miterlimit"],
-    polygon: ["points","fill","stroke","stroke-width","stroke-linejoin","stroke-miterlimit"],
-    polyline: ["points","fill","stroke","stroke-width","stroke-linejoin","stroke-miterlimit"],
-    text: ["x","y","fill","font-size","font-family","font-weight","text-anchor","transform"],
-    tspan: ["x","y","dx","dy","fill"],
-    use: ["href","xlink:href","x","y","width","height","transform"],
-    stop: ["offset","stop-color","stop-opacity"],
-    linearGradient: ["id","x1","y1","x2","y2","gradientUnits","gradientTransform"],
-    radialGradient: ["id","cx","cy","r","fx","fy","gradientUnits"],
   },
   allowedSchemes: ["http","https","data","mailto"],
   allowedSchemesByTag: { img: ["http","https","data"] },
