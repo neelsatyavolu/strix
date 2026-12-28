@@ -7,6 +7,7 @@ import {
 } from "./domains";
 import { normalizeQbank, normalizeDisclosed, stubFrom } from "./normalize";
 import { drawRank } from "./drawRank.mjs";
+import { isUsable } from "./olderQuestions";
 import { storedQuestion } from "./storedQuestions";
 import { TEST_QUESTION_IDS } from "./testQuestionIds";
 import { readCachedQuestion, writeCachedQuestion } from "./questionCache";
@@ -113,7 +114,7 @@ export async function getQuestion(stub: QuestionStub): Promise<Question | null> 
     } else {
       return null;
     }
-    if (!q.stemHtml) return null;
+    if (!q.stemHtml || !q.correct.length) return null; // can't be shown or graded
     qCache.set(id, { at: Date.now(), data: q });
     await writeCachedQuestion(q);
     return q;
@@ -204,12 +205,12 @@ export interface DrawOptions {
    */
   mix?: Partial<Record<Difficulty, number>>;
   limit: number;
-  /** Prefer qbank (external_id) items; disclosed items render math as images. */
-  preferQbank?: boolean;
   /** Hard exclusion — these ids are never drawn (e.g. items already in this test). */
   exclude?: Set<string>;
   /** Soft exclusion — repeats, drawn only after new items outside the official tests run out. */
   seen?: Set<string>;
+  /** Leave out older questions (math as images), e.g. inside a practice test. */
+  newerOnly?: boolean;
 }
 
 // Random order within each draw rank: new questions before repeats, and the
@@ -246,11 +247,11 @@ function mixedOrder(
 
 /** Draw a normalized set of questions matching the given filters. */
 export async function drawQuestions(opts: DrawOptions): Promise<Question[]> {
-  const { section, domains, skill, difficulty, mix, limit, preferQbank = true, exclude, seen } = opts;
-  let stubs = await listStubs(section, domains);
+  const { section, domains, skill, difficulty, mix, limit, exclude, seen, newerOnly } = opts;
+  let stubs = (await listStubs(section, domains)).filter(isUsable);
+  if (newerOnly) stubs = stubs.filter((s) => s.externalId);
   if (skill) stubs = stubs.filter((s) => s.skill === skill);
   if (difficulty) stubs = stubs.filter((s) => s.difficulty === difficulty);
-  if (preferQbank) stubs = stubs.filter((s) => s.externalId);
   if (exclude?.size) stubs = stubs.filter((s) => !exclude.has(stubId(s)));
 
   const ordered =

@@ -42,7 +42,8 @@ function stripSchema(payload: CachedPayload): Question {
 
 function toCached(row: { payload: unknown; updated_at: string } | null): CachedQuestion | null {
   const payload = row?.payload as CachedPayload | undefined;
-  if (!payload?.id || !payload.stemHtml) return null;
+  // Some older questions were once cached without an answer key: never use those.
+  if (!payload?.id || !payload.stemHtml || !payload.correct?.length) return null;
   const age = Date.now() - new Date(row!.updated_at).getTime();
   const schema = payload.__schema ?? 1;
   const fresh =

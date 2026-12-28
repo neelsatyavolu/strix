@@ -25,6 +25,8 @@ const Body = z.object({
   // Other ids already in this session (including the dismissed one).
   exclude: z.array(z.string()).max(120).optional().default([]),
   pretest: z.boolean().optional().default(false),
+  // Only drills may swap in an older question; tests keep the current format.
+  drill: z.boolean().optional().default(false),
 });
 
 type DrawTry = {
@@ -44,8 +46,9 @@ async function findReplacement(opts: {
   type?: QuestionType;
   exclude: Set<string>;
   seen: Set<string>;
+  newerOnly: boolean;
 }): Promise<Question | null> {
-  const { section, domain, skill, difficulty, type, exclude, seen } = opts;
+  const { section, domain, skill, difficulty, type, exclude, seen, newerOnly } = opts;
 
   const tries: DrawTry[] = [];
   if (domain && difficulty) tries.push({ domains: [domain], difficulty });
@@ -69,6 +72,7 @@ async function findReplacement(opts: {
       limit: 8,
       exclude,
       seen,
+      newerOnly,
     });
     const match = type
       ? batch.find((q) => q.type === type) || batch[0]
@@ -94,7 +98,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-  const { id, section, domain, skill, difficulty, type, exclude } = parsed.data;
+  const { id, section, domain, skill, difficulty, type, exclude, drill } = parsed.data;
 
   try {
     // Permanent ban first so a concurrent draw never re-serves this id.
@@ -113,6 +117,7 @@ export async function POST(req: NextRequest) {
       type,
       exclude: hardExclude,
       seen: hardExclude, // treat banned + session as "seen" so leftovers prefer fresh bank items
+      newerOnly: !drill,
     });
 
     if (!replacement) {

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getQuestion, listStubs } from "@/lib/cb/client";
 import { loadDismissed } from "@/lib/cb/dismissed";
 import { testTier } from "@/lib/cb/drawRank.mjs";
+import { isUsable } from "@/lib/cb/olderQuestions";
 import { sanitizeQuestion } from "@/lib/cb/sanitize";
 import { loadSeen } from "@/lib/cb/seen";
 import { TEST_QUESTION_IDS } from "@/lib/cb/testQuestionIds";
@@ -42,7 +43,7 @@ export async function freshReviewQuestions(
       ...dismissed,
       ...(enrolled.data ?? []).map((r) => r.external_id as string),
     ]);
-    const picks = pickFreshStubs(due, stubs, blocked, (s) => testTier(s, TEST_QUESTION_IDS));
+    const picks = pickFreshStubs(due, stubs.filter(isUsable), blocked, (s) => testTier(s, TEST_QUESTION_IDS));
     return await Promise.all(
       picks.map(async (stub, i) => {
         const question = stub ? await getQuestion(stub) : null;

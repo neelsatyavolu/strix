@@ -2,6 +2,7 @@ import sanitizeHtml from "sanitize-html";
 import type { Choice, Question, QuestionStub, Section } from "./types";
 import { domainLabel } from "./domains";
 import { expandMfenced } from "./mfenced";
+import { olderAnswers } from "./olderQuestions";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -134,8 +135,6 @@ interface RawDisclosed {
     style?: string;
     choices?: Record<string, { body?: string }>;
     correct_choice?: string;
-    /** Some SPR disclosed items list accepted answers here. */
-    correct_answer?: string[] | string;
     rationale?: string;
   };
 }
@@ -149,15 +148,11 @@ export function normalizeDisclosed(
   const style = String(raw.answer?.style ?? "").toLowerCase();
   const isSpr = style === "spr" || style.includes("student");
   // SAIC: body = table/figure/equation stimulus; prompt = stem.
-  const stimulusHtml = raw.body ? clean(raw.body) : null;
+  // A few items have no prompt and keep the whole question in body.
+  const stemHtml = clean(raw.prompt || raw.body);
+  const stimulusHtml = raw.prompt && raw.body ? clean(raw.body) : null;
 
   if (isSpr) {
-    const rawCorrect = raw.answer?.correct_answer;
-    const correct = Array.isArray(rawCorrect)
-      ? rawCorrect.map(String).filter(Boolean)
-      : typeof rawCorrect === "string" && rawCorrect.trim()
-        ? [rawCorrect.trim()]
-        : [];
     return {
       id: stub.ibn ?? stub.questionId,
       source: "disclosed",
@@ -168,10 +163,10 @@ export function normalizeDisclosed(
       skillLabel: stub.skillLabel,
       difficulty: stub.difficulty,
       type: "spr",
-      stemHtml: clean(raw.prompt),
+      stemHtml,
       stimulusHtml,
       choices: [],
-      correct,
+      correct: olderAnswers(stub.ibn),
       correctIds: [],
       rationaleHtml: clean(raw.answer?.rationale),
     };
@@ -186,7 +181,7 @@ export function normalizeDisclosed(
       letter: LETTERS[i] ?? k.toUpperCase(),
       html: clean(choicesObj[k]?.body),
     }));
-  const correctKey = (raw.answer?.correct_choice ?? "").toLowerCase();
+  const correctKey = (raw.answer?.correct_choice ?? olderAnswers(stub.ibn)[0] ?? "").toLowerCase();
   const correctLetter = LETTERS[order.indexOf(correctKey)] ?? correctKey.toUpperCase();
 
   return {
@@ -199,7 +194,7 @@ export function normalizeDisclosed(
     skillLabel: stub.skillLabel,
     difficulty: stub.difficulty,
     type: "mcq",
-    stemHtml: clean(raw.prompt),
+    stemHtml,
     stimulusHtml,
     choices,
     correct: correctKey ? [correctLetter] : [],

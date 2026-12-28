@@ -73,6 +73,11 @@ body {
   height: auto;
   vertical-align: middle;
 }
+/* Older items number statements I, II, III through this class. */
+.cb-stem ol.list_upper_roman,
+.cb-passage ol.list_upper_roman {
+  list-style-type: upper-roman;
+}
 /* Disclosed (ibn) items render math as black-on-transparent PNGs
    (class="math-img"). Invert in dark mode so equations stay legible.
    Do not invert other figures/diagrams — only CB math image embeds. */
@@ -86,7 +91,8 @@ body {
 }
 /* Graphs and diagrams are drawn in black, grey and white for a white page.
    Give them that page in dark mode; inverting would garble the mixed colours. */
-[data-theme="dark"] :is(.cb-passage, .cb-stem, .cb-choice) :is(figure svg, svg[version]) {
+[data-theme="dark"] :is(.cb-passage, .cb-stem, .cb-choice)
+  :is(figure svg, svg[version], img:not(.math-img, [role="math"])) {
   box-sizing: content-box;
   padding: 12px;
   border-radius: 6px;

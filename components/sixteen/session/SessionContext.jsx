@@ -550,6 +550,7 @@ export function PracticeSessionProvider({ children }) {
           type: q.type || undefined,
           exclude: sessionIds,
           pretest: wasPretest,
+          drill: s.mode === 'drill',
         }),
       });
       const json = await res.json().catch(() => null);
