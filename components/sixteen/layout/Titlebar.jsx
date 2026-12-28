@@ -7,12 +7,13 @@ import { cx } from '../core/cx';
 /**
  * Titlebar — unified toolbar over the content pane. Drag handle for the desktop
  * window. Leading: optional back button + title (with an optional `crumb` before
- * it). `inset` reserves room for the traffic lights when there's no sidebar.
+ * it). `onMenu` adds the phone-only button that opens the sidebar. `inset` reserves room for the traffic lights when there's no sidebar.
  */
 export function Titlebar({
   title = '',
   crumb = null,
   onBack = null,
+  onMenu = null,
   inset = false,
   trailing = null,
   style,
@@ -20,6 +21,11 @@ export function Titlebar({
   return (
     <div className={cx(s.titlebar, inset && s.inset)} style={style}>
       <div className={s.leading}>
+        {onMenu && (
+          <IconButton size="sm" label="Open menu" onClick={onMenu} className={s.menuBtn}>
+            <Icon name="menu" size={18} />
+          </IconButton>
+        )}
         {onBack && (
           <IconButton size="sm" label="Back" onClick={onBack}>
             <Icon name="chevron-left" size={16} />

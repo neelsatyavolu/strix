@@ -44,3 +44,9 @@
 
 .section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-hairline); }
 .label { font: var(--role-caption); color: var(--text-secondary); }
+
+/* Phones: sit after the question instead of floating over its text. */
+@media (max-width: 720px) {
+  .dock { position: static; width: auto; margin: 4px 16px 24px; }
+  .fab { width: 44px; height: 44px; }
+}

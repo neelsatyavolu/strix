@@ -6,6 +6,7 @@
   position: absolute;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* keeps dialogs inside narrow screens */
   place-items: center;
   padding: 16px;
   background: rgba(0, 0, 0, 0.45);
@@ -179,3 +180,22 @@
 }
 .desmosClose:hover { background: rgba(255, 255, 255, 0.30); }
 .desmosClose:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* ── Phones: calculator and reference sheet dock above the footer ── */
+@media (max-width: 720px) {
+  .calc, .sheet {
+    left: 8px !important; /* the calculator's desktop position is set inline */
+    right: 8px;
+    top: auto !important;
+    bottom: calc(var(--test-footer-height) + 8px);
+    width: auto !important;
+    max-width: none;
+    z-index: 9 !important; /* under the question palette and its backdrop */
+  }
+  .calc { height: 50dvh !important; }
+  .sheet { max-height: 50dvh; }
+  .sheetRow { flex-wrap: wrap; }
+  .close, .desmosClose { width: 40px; height: 40px; }
+  .reviewInner { padding: 24px 16px 40px; }
+  .reviewGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

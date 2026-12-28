@@ -279,3 +279,50 @@
 .linkBtn:hover { color: var(--text-secondary); }
 .linkBtn:focus-visible { outline: 2px solid var(--test-button); outline-offset: 2px; border-radius: 2px; }
 .linkBtn:disabled { opacity: 0.6; cursor: wait; }
+
+/* ── Question layout ──────────────────────────────────────── */
+.split { flex: 1; display: grid; grid-template-columns: 1fr; overflow: hidden; }
+.splitTwo { grid-template-columns: 1fr 1px 1fr; }
+.passagePane { overflow: auto; padding: 36px 56px 48px; }
+.questionPane { overflow: auto; padding: 24px 56px 48px; position: relative; }
+.splitRule { background: var(--test-divider); }
+.mathPane { max-width: 760px; margin: 0 auto; padding: 32px 24px 48px; }
+
+/* ── Phones: one column, tools on their own row ───────────── */
+@media (max-width: 720px) {
+  .header {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 8px 12px 4px;
+  }
+  .headerRight { grid-column: 1 / -1; justify-content: space-between; gap: 0; }
+  .tool { flex: 1; min-width: 0; min-height: 44px; padding: 5px 2px 4px; }
+  .timer { flex-direction: row; gap: 4px; }
+  .timerToggle { margin-top: 0; min-height: 32px; }
+
+  .footer {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .footerName { display: none; }
+  .paletteToggle { min-height: 44px; padding: 0 12px 0 14px; white-space: nowrap; }
+  .pill { min-height: 44px; padding: 0 16px; }
+  .pillPrimary, .pillDanger { min-width: 76px; }
+
+  .split, .splitTwo { display: block; overflow: auto; }
+  .passagePane, .questionPane { overflow: visible; padding: 20px 16px; }
+  .splitRule { height: 1px; margin: 0 16px; }
+  .mathPane { padding: 20px 16px; }
+  .mathPaneDocked { padding-bottom: 56dvh; } /* scroll the question clear of the calculator or reference sheet */
+  .badgeRow { align-items: flex-end; }
+  .badgeRule { padding-bottom: 6px; }
+  .flag, .elimToggle { min-height: 36px; }
+}
+
+/* Smallest phones: six Math tools share the row. */
+@media (max-width: 380px) {
+  .header { padding-inline: 6px; }
+  .tool { font-size: 10px; letter-spacing: 0; }
+}

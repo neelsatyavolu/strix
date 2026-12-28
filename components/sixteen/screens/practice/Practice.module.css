@@ -190,3 +190,7 @@
   font: var(--role-label);
   color: var(--error);
 }
+
+@media (max-width: 720px) {
+  .optionTitle, .startTitle { white-space: normal; }
+}

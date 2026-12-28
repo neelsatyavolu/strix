@@ -99,7 +99,10 @@ function App() {
       : false
   ));
   const [tutorOn, setTutorOn] = React.useState(false);
-  const [statsOn, setStatsOn] = React.useState(true);
+  // The stats card would cover the question on a phone, so it starts collapsed there.
+  const [statsOn, setStatsOn] = React.useState(() => typeof window === 'undefined' || window.innerWidth > 720);
+  const [navOpen, setNavOpen] = React.useState(false); // phone-only slide-out sidebar
+  const closeNav = React.useCallback(() => setNavOpen(false), []);
   const [role, setRole] = React.useState('student');   // 'student' | 'tutor'
   const [students, setStudents] = React.useState([]);  // [{ id, name }] who added me as tutor
   const [watchedStudentId, setWatchedStudentId] = React.useState(null);
@@ -303,6 +306,7 @@ function App() {
   // we auto-select them, otherwise the sidebar switcher decides. Switching
   // perspective starts from Home, since every screen's data changes.
   const switchRole = (r) => {
+    closeNav();
     setRole(r);
     setTutorOn(r === 'tutor');
     if (r === 'tutor') {
@@ -315,6 +319,7 @@ function App() {
 
   // Join a live student from the banner — switches into tutor view watching them.
   const joinStudent = (id) => {
+    closeNav();
     setWatchedStudentId(id);
     setRole('tutor');
     setTutorOn(true);
@@ -415,7 +420,7 @@ function App() {
       onSwitchRole={switchRole}
       theme={theme}
       onTheme={setTheme}
-      onSettings={() => go('settings')}
+      onSettings={() => { closeNav(); go('settings'); }}
     />
   );
 
@@ -423,12 +428,12 @@ function App() {
     <Sidebar
       items={allSidebarItems}
       activeId={sidebarId}
-      onSelect={(id) => navReset(id)}
+      onSelect={(id) => { closeNav(); navReset(id); }}
       header={isTutor ? (
         <StudentSwitcher
           students={students}
           value={watchedStudentId}
-          onChange={(id) => { setWatchedStudentId(id); navReset('dashboard'); }}
+          onChange={(id) => { closeNav(); setWatchedStudentId(id); navReset('dashboard'); }}
           live={tutorWatch.liveStudents}
         />
       ) : (
@@ -450,6 +455,7 @@ function App() {
       inset={onboarding || inModule}
       title={titleFor(view, viewProps)}
       crumb={isTutor && watchedStudentId ? watchedName : (isDrillIn ? titleFor(PARENT[view], {}) : null)}
+      onMenu={onboarding || inModule ? null : () => setNavOpen(true)}
       onBack={showBack ? () => nav.back(PARENT[view] || 'dashboard') : null}
       trailing={!onboarding && (
         <span style={{ position: 'relative', display: 'inline-flex' }}>
@@ -540,16 +546,20 @@ function App() {
   return (
     <NavProvider value={navValue}>
       {canTutor && (
-        <LiveStudentsBanner
-          students={students}
-          liveStudents={tutorWatch.liveStudents}
-          watchedStudentId={watching ? watchedStudentId : null}
-          onJoin={joinStudent}
-        />
+        <div style={{ display: navOpen ? 'none' : 'contents' }}>
+          <LiveStudentsBanner
+            students={students}
+            liveStudents={tutorWatch.liveStudents}
+            watchedStudentId={watching ? watchedStudentId : null}
+            onJoin={joinStudent}
+          />
+        </div>
       )}
       <AppShell
         titlebar={titlebar}
         sidebar={inModule ? null : sidebar}
+        navOpen={navOpen && !inModule}
+        onCloseNav={closeNav}
         tutorPane={tutorOn ? (
           <TutorPanel
             onClose={() => setTutorOn(false)}

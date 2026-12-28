@@ -15,6 +15,7 @@ import { useLiveBroadcast } from '@/components/sixteen/session/LiveBroadcastCont
 import { throttle } from '@/lib/tutor/throttle';
 import TeachRegion from '@/components/tutor/TeachRegion';
 import { regionId } from '@/lib/tutor/anchors';
+import chrome from '@/components/sixteen/test/chrome.module.css';
 import { TestLoading, TestMessage } from '@/components/sixteen/screens/TestStates';
 import { moduleReviewAction, moduleSubmitDisabled, moduleTimerIsRunning, moduleTimerResetKey, moduleTimerSeconds } from '@/lib/practice/sessionLogic.mjs';
 
@@ -191,8 +192,8 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
           submitDisabled={submitDisabled}
         />
       ) : (
-        <div id="math-q-area" style={{ flex: 1, overflow: 'auto', position: 'relative' }}>
-          <div style={{ maxWidth: 760, margin: '0 auto', padding: '32px 24px 48px' }}>
+        <div key={q.id} id="math-q-area" style={{ flex: 1, overflow: 'auto', position: 'relative' }}>
+          <div className={`${chrome.mathPane} ${calcOpen || formulaOpen ? chrome.mathPaneDocked : ''}`}>
             <QuestionNumberBadge
               n={session.index + 1}
               flag={<>

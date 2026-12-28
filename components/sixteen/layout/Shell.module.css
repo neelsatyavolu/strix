@@ -277,3 +277,51 @@
 }
 .switcher:hover { border-color: var(--border-2); }
 .switcherEyebrow { font: var(--role-caption); color: var(--text-tertiary); }
+
+/* ── Phones ───────────────────────────────────────────────── */
+.menuBtn { display: none; }
+.navScrim { display: none; }
+@media (max-width: 720px) {
+  .menuBtn { display: inline-flex; }
+  .titlebar { height: 52px; padding: 0 8px; }
+  .titlebar button { width: 44px; height: 44px; }
+  .leading { gap: 2px; }
+  .title { font: var(--role-title-sm); }
+  .inset { display: none; } /* only holds space for desktop window buttons */
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-sidebar);
+    width: min(300px, 84vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--dur-base) var(--ease-out), visibility 0s var(--dur-base);
+  }
+  .navOpen .sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: var(--shadow-xl);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .navScrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-titlebar);
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .dragZone { height: 16px; }
+  .item, .menuItem { height: 44px; }
+  .sideFooter { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+  /* The tutor chat takes the whole screen; its own close button leaves it. */
+  .pane {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    width: auto;
+    border-left: 0;
+    outline: none;
+  }
+}

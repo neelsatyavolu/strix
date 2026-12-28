@@ -59,6 +59,7 @@
   border: 0;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
   transition: var(--xn-color);
 }
 .pill:hover { color: var(--text-primary); }

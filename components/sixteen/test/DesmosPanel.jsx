@@ -103,7 +103,7 @@ export default function DesmosPanel({ onClose, readOnly = false, state = null, o
   };
 
   return (
-    <div style={{
+    <div className={s.calc} style={{
       position: 'absolute', left: pos.x, top: pos.y, width: size.w, height: size.h,
       background: 'var(--paper)', borderRadius: 8, boxShadow: 'var(--shadow-lg)',
       zIndex: 25, display: 'flex', flexDirection: 'column', overflow: 'hidden',

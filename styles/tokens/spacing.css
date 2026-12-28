@@ -56,3 +56,11 @@
     --page-pad-top: 22px;
   }
 }
+
+@media (max-width: 720px) {
+  :root {
+    --page-pad-x: 16px;
+    --page-pad-top: 20px;
+    --test-footer-height: 64px;
+  }
+}

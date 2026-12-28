@@ -31,4 +31,5 @@
 
 @media (max-width: 760px) {
   .row { grid-template-columns: minmax(0, 1fr) 96px 96px; gap: 12px; }
+  .label { white-space: normal; }
 }

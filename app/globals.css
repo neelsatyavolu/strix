@@ -7,6 +7,7 @@ body {
   margin: 0;
   padding: 0;
   height: 100vh;
+  height: 100dvh; /* excludes the phone browser's address bar */
   background: var(--surface-app);
   overflow: hidden;
   font-family: var(--font-sans);
@@ -17,6 +18,11 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+}
+/* iPhones zoom the page when a field's text is smaller than 16px. */
+@media (max-width: 720px) {
+  #window :is(input, textarea, select) { font-size: 16px; }
 }
 /* Full-bleed: the SPA fills the viewport edge-to-edge, no floating-card chrome. */
 #window > div {
@@ -66,12 +72,21 @@ body {
   border: 1px solid var(--border-2);
   padding: 4px 10px;
 }
-.cb-passage img,
-.cb-stem img,
-.cb-choice img {
+.cb-passage :is(img, svg),
+.cb-stem :is(img, svg),
+.cb-choice :is(img, svg) {
   max-width: 100%;
   height: auto;
   vertical-align: middle;
+}
+/* Wide data tables scroll sideways on phones instead of being cut off. */
+@media (max-width: 720px) {
+  .cb-passage table,
+  .cb-stem table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 /* Older items number statements I, II, III through this class. */
 .cb-stem ol.list_upper_roman,

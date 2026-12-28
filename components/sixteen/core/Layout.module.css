@@ -199,3 +199,8 @@
 .select:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--brand-blue), 0 0 0 3px var(--focus-ring); }
 .selectSm { height: 26px; font: var(--role-label); padding-left: 8px; }
 .selectFull { width: 100%; }
+
+/* Phones: rows are narrow, so text wraps instead of being cut off. */
+@media (max-width: 720px) {
+  .rowTitle, .rowSub { white-space: normal; }
+}
