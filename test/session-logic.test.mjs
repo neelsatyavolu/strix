@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  arrangeMathQuestions,
   modulePretestIds,
   moduleReviewAction,
   moduleRoutingStats,
@@ -57,20 +56,6 @@ test('modulePretestIds is always empty (all items scored)', () => {
   ];
 
   assert.deepEqual(modulePretestIds(questions), []);
-});
-
-test('arrangeMathQuestions keeps one easiest-to-hardest ramp across MCQ and SPR', () => {
-  const questions = [
-    { id: 'hard-mcq', difficulty: 'H', type: 'mcq' },
-    { id: 'easy-spr', difficulty: 'E', type: 'spr' },
-    { id: 'medium-mcq', difficulty: 'M', type: 'mcq' },
-    { id: 'easy-mcq', difficulty: 'E', type: 'mcq' },
-  ];
-
-  const arranged = arrangeMathQuestions(questions);
-
-  assert.deepEqual(arranged.map((q) => q.difficulty), ['E', 'E', 'M', 'H']);
-  assert.equal(arranged.findIndex((q) => q.id === 'easy-spr') < arranged.findIndex((q) => q.id === 'hard-mcq'), true);
 });
 
 test('moduleSubmitDisabled allows blanks in scored modules', () => {

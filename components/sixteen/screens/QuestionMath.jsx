@@ -95,7 +95,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   React.useEffect(() => { report({ calc: { open: calcOpen } }); }, [calcOpen, report]);
 
   if (session.status === 'loading') return <TestLoading label="Loading Math questions…" />;
-  if (session.status === 'error') return <TestMessage title="Couldn't load questions" body={session.error} onHome={() => go('practice-setup', { domain: 'math' })} />;
+  if (session.status === 'error') return <TestMessage title="Couldn't load questions" body={session.error} onRetry={session.canRetryModule2 ? () => session.finishModule(go) : undefined} onHome={() => go('practice-setup', { domain: 'math' })} />;
   if (!q) return <TestMessage icon="circle-play" title="No active session" body="Start a practice session to begin." onHome={() => go('practice-setup', { domain: 'math' })} />;
 
   const total = session.questions.length;

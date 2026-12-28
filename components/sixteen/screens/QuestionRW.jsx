@@ -64,7 +64,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
   }, [report, session.status, session.current, marks, elim, annotate, seconds, timerRunning]);
 
   if (session.status === 'loading') return <TestLoading label="Loading Reading & Writing questions…" />;
-  if (session.status === 'error') return <TestMessage title="Couldn't load questions" body={session.error} onHome={() => go('practice-setup', { domain: 'rw' })} />;
+  if (session.status === 'error') return <TestMessage title="Couldn't load questions" body={session.error} onRetry={session.canRetryModule2 ? () => session.finishModule(go) : undefined} onHome={() => go('practice-setup', { domain: 'rw' })} />;
   if (!q) return <TestMessage icon="circle-play" title="No active session" body="Start a practice session to begin." onHome={() => go('practice-setup', { domain: 'rw' })} />;
 
   const total = session.questions.length;

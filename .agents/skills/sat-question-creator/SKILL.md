@@ -80,4 +80,4 @@ R&W passages are one short text per item (about 25–150 words). No multi-questi
 
 ## Serving later
 
-Output must match `lib/cb/types.ts` (`section` is `rw` | `math`, `source: "strix"`). Store verified items in `lib/cb/strix-originals.json`; `getStrixModule` serves them when a form id is in that map.
+Output must match `lib/cb/types.ts` (`section` is `rw` | `math`, `source: "strix"`). Store verified items in `lib/cb/stored-questions.json`; `findQuestionById` serves and grades them by id. Strix test forms use College Board bank questions only (`test/strix-forms-manifest.test.mjs` enforces it).

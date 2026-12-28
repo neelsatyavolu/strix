@@ -21,15 +21,15 @@ const lookupSource = fs.readFileSync(
 const officialForms = JSON.parse(
   fs.readFileSync(new URL('../lib/cb/official-forms.json', import.meta.url), 'utf8'),
 );
-const screenUrl = new URL('../components/sixteen/screens/QuestionBank.jsx', import.meta.url);
-const screenExists = fs.existsSync(screenUrl);
-const screenSource = screenExists ? fs.readFileSync(screenUrl, 'utf8') : '';
+const practiceDir = new URL('../components/sixteen/screens/practice/', import.meta.url);
+const hubSource = fs.readFileSync(new URL('PracticeHub.jsx', practiceDir), 'utf8');
+const screenSource = fs.readFileSync(new URL('QuestionBank.jsx', practiceDir), 'utf8');
+const resultSource = fs.readFileSync(new URL('QuestionResult.jsx', practiceDir), 'utf8');
 
 test('Question Bank is wired into Strix navigation and routing', () => {
-  assert.match(appSource, /QuestionBank/);
-  assert.match(appSource, /id:\s*'question-bank'/);
-  assert.match(appSource, /case 'question-bank'/);
-  assert.match(appSource, /'question-bank': 'question-bank'/);
+  assert.match(appSource, /<PracticeHub/);
+  assert.match(hubSource, /import QuestionBank/);
+  assert.match(hubSource, /value: 'bank', label: 'Question bank'/);
 });
 
 test('questions API supports direct lookup by question ID', () => {
@@ -58,10 +58,9 @@ test('direct lookup includes official Bluebook result external IDs', () => {
 });
 
 test('Question Bank screen searches by ID and keeps answers hidden until requested', () => {
-  assert.equal(screenExists, true);
-  assert.match(screenSource, /Question Bank/);
   assert.match(screenSource, /\/api\/questions\?/);
   assert.match(screenSource, /showAnswer/);
-  assert.match(screenSource, /Show answer/);
-  assert.match(screenSource, /question\.correct/);
+  assert.match(screenSource, /\/api\/questions\/grade/);
+  assert.match(resultSource, /showAnswer \?/);
+  assert.match(resultSource, /question\.correct/);
 });

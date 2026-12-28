@@ -6,6 +6,7 @@ import {
   allDomainCodes,
 } from "./domains";
 import { normalizeQbank, normalizeDisclosed, stubFrom } from "./normalize";
+import { storedQuestion } from "./storedQuestions";
 import { readCachedQuestion, writeCachedQuestion } from "./questionCache";
 
 const BASE =
@@ -81,6 +82,8 @@ export async function listStubs(
 /** Fetch + normalize a single question by its stub. */
 export async function getQuestion(stub: QuestionStub): Promise<Question | null> {
   const id = stub.externalId ?? stub.ibn ?? stub.questionId;
+  const stored = storedQuestion(id);
+  if (stored) return stored;
   const cached = fresh(qCache.get(id), Q_TTL);
   if (cached) return cached;
 
@@ -121,6 +124,25 @@ export async function getQuestion(stub: QuestionStub): Promise<Question | null> 
   }
 }
 
+/**
+ * Fetch every stub of a fixed test module, in order. A real module is never
+ * short, so items that fail the first pass are retried one at a time, and a
+ * module that still has a gap throws instead of silently dropping questions.
+ */
+export async function getModuleQuestions(
+  stubs: QuestionStub[],
+  label: string,
+): Promise<Question[]> {
+  const loaded = await Promise.all(stubs.map((stub) => getQuestion(stub)));
+  const out: Question[] = [];
+  for (const [i, first] of loaded.entries()) {
+    const question = first ?? (await getQuestion(stubs[i]));
+    if (!question) throw new Error(`${label}: question ${i + 1} failed to load. Try again.`);
+    out.push(question);
+  }
+  return out;
+}
+
 /** saic.collegeboard.org/disclosed/{ibn}.json is an array of item objects. */
 function unwrapDisclosed(
   raw: unknown,
@@ -142,8 +164,10 @@ function unwrapDisclosed(
   return null;
 }
 
-/** Cache-only lookup (memory, then DB) — never calls College Board. */
+/** Local lookup only (stored questions, memory, then DB) — never calls College Board. */
 export async function getQuestionIfCached(id: string): Promise<Question | null> {
+  const stored = storedQuestion(id);
+  if (stored) return stored;
   const mem = fresh(qCache.get(id), Q_TTL);
   if (mem) return mem;
   const db = await readCachedQuestion(id);

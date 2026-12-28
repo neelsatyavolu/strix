@@ -140,5 +140,33 @@ test('SAT10 R&W hard module is fully captured from Bluebook result external ids'
 });
 
 test('only fully captured Bluebook forms are complete', () => {
-  assert.deepEqual(completeTests(), [5, 6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(completeTests(), [4, 5, 6, 7, 8, 9, 10, 11]);
+});
+
+test('no official module repeats a question, and Module 2 never repeats Module 1', () => {
+  const id = (ref) => (typeof ref === 'string' ? ref : ref.externalId);
+  for (const [num, form] of Object.entries(forms)) {
+    for (const section of ['rw', 'math']) {
+      const [m1, easy, hard] = MODULE_KEYS.map((key) => form[section][key].map(id));
+      for (const route of [easy, hard]) {
+        const seen = [...m1, ...route];
+        assert.equal(new Set(seen).size, seen.length, `Bluebook ${num} ${section}`);
+      }
+    }
+  }
+});
+
+test('questions deleted from the College Board bank are stored in full', () => {
+  const stored = JSON.parse(
+    fs.readFileSync(new URL('../lib/cb/stored-questions.json', import.meta.url), 'utf8'),
+  );
+  for (const { ref } of [...directRefs(8, 'rw'), ...directRefs(10, 'rw')]) {
+    const question = stored[ref.externalId];
+    assert.equal(question.id, ref.externalId);
+    assert.equal(question.skill, ref.skill);
+    assert.equal(question.choices.length, 4);
+    const answer = question.choices.find((c) => c.letter === question.correct[0]);
+    assert.deepEqual(question.correctIds, [answer.id]);
+    assert.ok(question.stemHtml && question.stimulusHtml && question.rationaleHtml);
+  }
 });

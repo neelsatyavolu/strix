@@ -84,6 +84,15 @@ body {
 [data-theme="dark"] .cb-choice img[role="math"] {
   filter: invert(1);
 }
+/* Graphs and diagrams are drawn in black, grey and white for a white page.
+   Give them that page in dark mode; inverting would garble the mixed colours. */
+[data-theme="dark"] :is(.cb-passage, .cb-stem, .cb-choice) :is(figure svg, svg[version]) {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d1d1f;
+}
 /* CB ships figure long-descriptions in a class="sr-only" div for screen
    readers (e.g. "Triangle upper A upper B upper C ... not drawn to scale").
    Keep it in the DOM for accessibility but visually hidden, as on the real SAT. */

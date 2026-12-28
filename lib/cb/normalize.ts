@@ -223,5 +223,6 @@ export function stubFrom(item: Record<string, unknown>, section: Section): Quest
     difficulty: (["E", "M", "H"].includes(String(item.difficulty))
       ? item.difficulty
       : "M") as Question["difficulty"],
+    band: typeof item.score_band_range_cd === "number" ? item.score_band_range_cd : null,
   };
 }

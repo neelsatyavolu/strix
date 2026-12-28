@@ -356,6 +356,11 @@ const EMPTY = {
   exam: null, // { sections, index, results: [sectionSnapshot] } for a full SAT
 };
 
+/** Module 1 is done but Module 2 didn't load. */
+function canRetryModule2(s) {
+  return s.status === 'error' && s.phase === 'm2' && s.modules.length === 1;
+}
+
 export function PracticeSessionProvider({ children }) {
   const [state, setState] = React.useState(EMPTY);
   // Always-fresh snapshot of state for use inside event handlers.
@@ -695,14 +700,16 @@ export function PracticeSessionProvider({ children }) {
   // exam, or finalize the report.
   const finishModule = React.useCallback(async (go) => {
     const s = stateRef.current;
+    // Module 2 failed to load earlier: Module 1 is still here, so load it again.
+    const retryingM2 = canRetryModule2(s);
     // Grading failed after retries: keep the student's work answerable — never
     // abandon a module to a transient network failure. Submitting retries.
     const revertToActive = () => {
-      setState((prev) => ({ ...prev, status: 'active', phase: s.phase }));
+      setState((prev) => ({ ...prev, status: 'active', phase: retryingM2 ? 'm1' : s.phase }));
       window.alert("We couldn't submit right now — check your connection and try again.");
     };
 
-    if (isFullSection(s.mode) && s.phase === 'm1') {
+    if (isFullSection(s.mode) && (s.phase === 'm1' || retryingM2)) {
       flushTiming(Date.now()); // stop counting M1's last question while Module 2 loads
       setState((prev) => ({ ...prev, status: 'loading', phase: 'm2' }));
       let hydratedModules;
@@ -739,7 +746,7 @@ export function PracticeSessionProvider({ children }) {
           ...prev,
           status: 'active',
           phase: 'm2',
-          modules: [...prev.modules.slice(0, 1), { key: 'm2', label: variant === 'hard' ? 'Module 2B' : 'Module 2A', variant, questions }],
+          modules: [...prev.modules.slice(0, 1), { key: 'm2', label: 'Module 2', variant, questions }],
           pretestIds: [...prev.pretestIds, ...modulePretestIds(questions)],
           activeModuleIndex: 1,
           index: 0,
@@ -921,6 +928,7 @@ export function PracticeSessionProvider({ children }) {
     prev,
     submit,
     finishModule,
+    canRetryModule2: canRetryModule2(state),
     startExamNextSection,
     reset,
     exitSession,

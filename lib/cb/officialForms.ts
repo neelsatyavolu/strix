@@ -1,6 +1,6 @@
 import "server-only";
 import type { Difficulty, Question, QuestionStub, Section } from "./types";
-import { listStubs, getQuestion } from "./client";
+import { getModuleQuestions, getQuestion, listStubs } from "./client";
 import { domainLabel } from "./domains";
 import formsJson from "./official-forms.json";
 
@@ -132,9 +132,9 @@ export function isOfficialTest(test: number): boolean {
  * Load one module of an official Bluebook form as real CB questions, in the
  * test's published order. Resolves normal manifest `questionId`s against the
  * live qbank stub list, builds lightweight stubs for direct result `externalId`
- * entries, then fetches each question's content. Ids that don't resolve or fail
- * to fetch are skipped, preserving the order of the rest — the real adaptive
- * routing still chooses m1 → easy|hard.
+ * entries, then fetches each question's content. A module is all-or-nothing: if
+ * any id can't be loaded this throws, so a student never sits a short module.
+ * The real adaptive routing still chooses m1 → easy|hard.
  */
 export async function getOfficialModule(
   test: number,
@@ -147,11 +147,13 @@ export async function getOfficialModule(
   }
   const stubs = await listStubs(section);
   const { byQuestionId, byExternalId } = stubIndexes(stubs);
-  const picked = ids
-    .map((ref) => stubFromRef(ref, section, byQuestionId, byExternalId))
-    .filter((s): s is QuestionStub => !!s);
-  const fetched = await Promise.all(picked.map((s) => getQuestion(s)));
-  return fetched.filter((q): q is Question => !!q && !!q.stemHtml);
+  const label = `Bluebook ${test} ${section} ${moduleKey}`;
+  const picked = ids.map((ref) => {
+    const stub = stubFromRef(ref, section, byQuestionId, byExternalId);
+    if (!stub) throw new Error(`${label}: question ${refId(ref)} is no longer in the bank`);
+    return stub;
+  });
+  return getModuleQuestions(picked, label);
 }
 
 /** Fetch a direct external_id captured from Bluebook results but absent from the live qbank list. */

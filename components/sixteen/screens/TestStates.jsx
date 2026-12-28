@@ -33,14 +33,19 @@ export function TestLoading({ label = 'Loading questions…' }) {
   );
 }
 
-export function TestMessage({ title, body, onHome, homeLabel = 'Back to setup', icon = 'circle-alert' }) {
+export function TestMessage({ title, body, onHome, onRetry, homeLabel = 'Back to setup', icon = 'circle-alert' }) {
   return (
     <div style={{ ...fill, justifyContent: 'center' }}>
       <EmptyState
         icon={icon}
         title={title}
         body={body}
-        action={onHome ? <Button variant="primary" onClick={onHome}>{homeLabel}</Button> : null}
+        action={(
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            {onRetry && <Button variant="primary" onClick={onRetry}>Try again</Button>}
+            {onHome && <Button variant={onRetry ? 'ghost' : 'primary'} onClick={onHome}>{homeLabel}</Button>}
+          </div>
+        )}
       />
     </div>
   );

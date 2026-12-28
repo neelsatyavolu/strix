@@ -44,10 +44,11 @@ function ExamBreak({ go }) {
   const canBegin = examBreakCanBegin({ seconds, status: session.status, starting });
   const loadingNext = starting || session.status === 'loading';
   const elapsedPct = ((BREAK_SECONDS - seconds) / BREAK_SECONDS) * 100;
-  const begin = () => {
+  const begin = async () => {
     if (!canBegin) return;
     setStarting(true);
-    session.startExamNextSection(go);
+    await session.startExamNextSection(go);
+    setStarting(false); // still here only if loading failed: let them try again
   };
 
   return (
@@ -71,6 +72,9 @@ function ExamBreak({ go }) {
         <Button size="lg" loading={loadingNext} disabled={!canBegin} onClick={begin} className={s.cta}>
           {loadingNext ? `Loading ${nextLabel}…` : 'Resume now'}
         </Button>
+        {session.status === 'error' && !starting && (
+          <p className={s.note} role="alert">Couldn’t load {nextLabel}. Your first section is saved. Try again.</p>
+        )}
         <p className={s.note}>
           {seconds > 0 && 'You can resume when the break ends. '}
           Once you begin {nextLabel}, you can’t return to {SECTION_LABEL[previousSection] || 'the previous section'}.

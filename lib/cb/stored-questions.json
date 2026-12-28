@@ -1,4 +1,88 @@
 {
+  "a49cde05-7596-471d-a5db-7a7c882a7fd3": {
+    "id": "a49cde05-7596-471d-a5db-7a7c882a7fd3",
+    "source": "qbank",
+    "section": "rw",
+    "domain": "INI",
+    "domainLabel": "Information and Ideas",
+    "skill": "INF",
+    "skillLabel": "Inferences",
+    "difficulty": "H",
+    "type": "mcq",
+    "stemHtml": "<p>Which choice most logically completes the text?</p>",
+    "stimulusHtml": "<p>Some economists have attributed the increasing adoption of automation technology by firms in the United States in part to the productivity gains firms can achieve by automating tasks previously requiring paid labor. Daron Acemoglu et al. recently complicated this account by showing not only that automation’s productivity gains are often unremarkable, but that there is a disparity in the US tax code between automation technology and the labor it is nominally equivalent to: the tax code classifies automation-related technology as a depreciating asset, meaning that capital expenditures on that technology can reduce a firm’s tax burden relative to its tax burden if equivalent expenditures were labor costs. Together, these findings suggest that <span aria-hidden=\"true\">______</span><span class=\"sr-only\">blank</span></p>",
+    "choices": [
+      {
+        "id": "optA",
+        "letter": "A",
+        "html": "<p>the explanation that some economists have offered for US firms’ increasing adoption of automation technology may be based on an overestimation of the tax benefits and productivity gains associated with that technology.</p>"
+      },
+      {
+        "id": "optB",
+        "letter": "B",
+        "html": "<p>US firms’ increasing adoption of automation technology may be driven more by the fact that the government indirectly incentivizes firms to adopt that technology than by the ongoing benefits that the technology has for firms’ outputs.</p>"
+      },
+      {
+        "id": "optC",
+        "letter": "C",
+        "html": "<p>changes to the US tax code that result in capital expenditures on automation technology being treated the same as expenditures on labor costs would likely have little effect on firms’ productivity but may encourage further adoption of that technology.</p>"
+      },
+      {
+        "id": "optD",
+        "letter": "D",
+        "html": "<p>US firms have actually tended to experience a decrease in productivity as a result of adopting automation technology, but that decrease is overlooked due to the tax advantages associated with the technology.</p>"
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "correctIds": [
+      "optB"
+    ],
+    "rationaleHtml": "<p>Choice B is the best answer. The text gives two findings: automation’s productivity gains are often small, and the tax code makes spending on automation cheaper than equal spending on labor. Together they suggest that firms may be automating more because of the tax advantage than because of what the technology adds to their output.</p><p>Choice A is incorrect because the text presents the tax benefits as real, not overestimated. Choice C is incorrect because removing the tax advantage would make automation less attractive, not more. Choice D is incorrect because “unremarkable” gains are small gains, not losses.</p>"
+  },
+  "5519da78-975a-4211-a2db-4a25f7f1fd8f": {
+    "id": "5519da78-975a-4211-a2db-4a25f7f1fd8f",
+    "source": "qbank",
+    "section": "rw",
+    "domain": "EOI",
+    "domainLabel": "Expression of Ideas",
+    "skill": "SYN",
+    "skillLabel": "Rhetorical Synthesis",
+    "difficulty": "H",
+    "type": "mcq",
+    "stemHtml": "<p>The student wants to explain how pineapple extract increased the growth rate of <em>P. javanicus</em>. Which choice most effectively uses relevant information from the notes to accomplish this goal?</p>",
+    "stimulusHtml": "<p>While researching a topic, a student has taken the following notes:</p>\n<ul>\n<li><em>Puntius javanicus</em> is a species of commercially raised fish.</li>\n<li>Researchers in Indonesia recently found that adding pineapple extract to fish food increased both the feed utilization efficiency and the growth rate of <em>P. javanicus</em>.</li>\n<li>Adding the pineapple extract did not affect total food consumption.</li>\n<li>The researchers thus determined that the increased growth rate resulted from the increased feed utilization efficiency.</li>\n<li>The enzyme bromelain in pineapple extract enhances the hydrolysis of ingested proteins.</li>\n<li>This allows the fish to more readily absorb them.</li>\n</ul>",
+    "choices": [
+      {
+        "id": "optA",
+        "letter": "A",
+        "html": "<p>Researchers in Indonesia recently found that adding pineapple extract to fish food increased the growth rate of <em>P. javanicus</em>.</p>"
+      },
+      {
+        "id": "optB",
+        "letter": "B",
+        "html": "<p>An enzyme in pineapple extract, bromelain increased the growth rate of <em>P. javanicus</em> by enhancing the hydrolysis of ingested proteins, in turn affecting the fish’s total food consumption.</p>"
+      },
+      {
+        "id": "optC",
+        "letter": "C",
+        "html": "<p>According to the researchers, the growth rate of <em>P. javanicus</em> was affected not by food consumption but by feed utilization efficiency.</p>"
+      },
+      {
+        "id": "optD",
+        "letter": "D",
+        "html": "<p>The enzyme bromelain enhanced <em>P. javanicus</em>’s absorption of ingested proteins, increasing the growth rate of fish fed pineapple extract.</p>"
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "correctIds": [
+      "optD"
+    ],
+    "rationaleHtml": "<p>Choice D is the best answer. It explains how the extract worked: its enzyme bromelain helped the fish absorb the proteins they ate, which increased their growth rate.</p><p>Choice A is incorrect because it reports the result without explaining it. Choice B is incorrect because the notes say total food consumption did not change. Choice C is incorrect because it names feed utilization efficiency but does not say how the extract improved it.</p>"
+  },
   "strix-6-math-hard-11": {
     "id": "strix-6-math-hard-11",
     "source": "strix",

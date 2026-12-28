@@ -13,7 +13,7 @@ export const STRIX_TEST_OPTIONS = Object.keys(strixForms).map(Number).sort((a, b
  * took). Fetches whenever `enabled` turns on; `retry` refetches after an error.
  */
 export function useOfficialForms(enabled) {
-  const [state, setState] = React.useState({ status: 'loading', available: [], completed: [] });
+  const [state, setState] = React.useState({ status: 'loading', available: [], completed: [], completedStrix: [] });
   const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
@@ -24,8 +24,8 @@ export function useOfficialForms(enabled) {
       .then((j) => {
         if (!active) return;
         if (!j?.success) throw new Error(j?.error || 'Failed to load tests');
-        const { available = [], completed = [] } = j.data || {};
-        setState({ status: 'ready', available, completed });
+        const { available = [], completed = [], completedStrix = [] } = j.data || {};
+        setState({ status: 'ready', available, completed, completedStrix });
       })
       .catch(() => { if (active) setState((prev) => ({ ...prev, status: 'error' })); });
     return () => { active = false; };
@@ -46,8 +46,8 @@ export function defaultBluebook({ available, completed }) {
 }
 
 /**
- * TestSourcePicker — question bank, Strix alternative tests, or an official
- * Bluebook form. `bluebook` null = question bank; `strixTest` wins when set.
+ * TestSourcePicker — question bank, an official Bluebook form, or a Strix
+ * alternative test. `bluebook` null = question bank; `strixTest` wins when set.
  */
 export default function TestSourcePicker({ forms, bluebook, strixTest, onPick }) {
   return (
@@ -57,16 +57,9 @@ export default function TestSourcePicker({ forms, bluebook, strixTest, onPick })
         onClick={() => onPick({ strixTest: null, bluebook: null })}
         title="Question bank"
         sub="A fresh adaptive test"
+        wide
       />
-      {STRIX_TEST_OPTIONS.map((t) => (
-        <Tile
-          key={`strix-${t}`}
-          selected={strixTest === t}
-          onClick={() => onPick({ strixTest: t, bluebook: null })}
-          title={`Strix Test ${t}`}
-          sub={strixMirrors[t] ? `Like Bluebook ${strixMirrors[t]}` : 'Alternative full SAT'}
-        />
-      ))}
+      <p className={s.tilesLabel}>Official Bluebook tests</p>
       {forms.status === 'loading' && forms.available.length === 0 && [0, 1, 2].map((i) => (
         <Skeleton key={`sk-${i}`} height={54} radius="var(--radius-md)" />
       ))}
@@ -76,7 +69,7 @@ export default function TestSourcePicker({ forms, bluebook, strixTest, onPick })
           selected={!strixTest && bluebook === t}
           onClick={() => onPick({ strixTest: null, bluebook: t })}
           title={`Bluebook ${t}`}
-          sub={forms.completed.includes(t) ? 'Already taken' : 'Official practice test'}
+          sub={forms.completed.includes(t) ? 'Already taken' : 'College Board'}
           muted={forms.completed.includes(t)}
         />
       ))}
@@ -87,18 +80,29 @@ export default function TestSourcePicker({ forms, bluebook, strixTest, onPick })
           <Button variant="ghost" size="sm" onClick={forms.retry}>Retry</Button>
         </div>
       )}
+      <p className={s.tilesLabel}>Strix tests</p>
+      {STRIX_TEST_OPTIONS.map((t) => (
+        <Tile
+          key={`strix-${t}`}
+          selected={strixTest === t}
+          onClick={() => onPick({ strixTest: t, bluebook: null })}
+          title={`Strix Test ${t}`}
+          sub={forms.completedStrix.includes(t) ? 'Already taken' : `Like Bluebook ${strixMirrors[t]}`}
+          muted={forms.completedStrix.includes(t)}
+        />
+      ))}
     </div>
   );
 }
 
-function Tile({ selected, onClick, title, sub, muted = false }) {
+function Tile({ selected, onClick, title, sub, muted = false, wide = false }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={cx(s.tile, selected && s.tileSelected, muted && !selected && s.tileMuted)}
+      className={cx(s.tile, wide && s.tileWide, selected && s.tileSelected, muted && !selected && s.tileMuted)}
     >
       <span className={s.tileTitle}>{title}</span>
       <span className={s.tileSub}>{sub}</span>

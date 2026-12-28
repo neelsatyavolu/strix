@@ -2,6 +2,7 @@ import "server-only";
 import type { Question, Section } from "./types";
 import { getQuestion, getQuestionByExternalId, listStubs, stubId } from "./client";
 import { getOfficialQuestionByExternalId } from "./officialForms";
+import { storedQuestion } from "./storedQuestions";
 
 // Resolve a question id (qbank external_id, disclosed ibn, or CB questionId)
 // to a full normalized Question. Shared by the questions API (direct lookup)
@@ -13,6 +14,9 @@ export async function findQuestionById(
 ): Promise<Question | null> {
   const needle = id.trim();
   if (!needle) return null;
+
+  const stored = storedQuestion(needle);
+  if (stored && (!section || stored.section === section)) return stored;
 
   const officialQuestion = await getOfficialQuestionByExternalId(needle, section);
   if (officialQuestion) return officialQuestion;

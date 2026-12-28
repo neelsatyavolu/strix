@@ -10,7 +10,9 @@ SAT is built* and *how faithfully this app reproduces it*.
 > (community/prep-derived, consistent but not officially documented). Treat ⚠️ items
 > as conventions, not guarantees.
 
-Last verified: **2026-06** against the sources in [§6](#6-sources).
+Last verified: **2026-12** against the sources in [§6](#6-sources). Structure and timing are unchanged for
+2026-27. Bluebook currently carries SAT Practice Tests 4–11; there is no Test 12 (the fall 2026 additions were
+PSAT/NMSQT, PSAT 10 and PSAT 8/9 tests).
 
 ---
 
@@ -83,9 +85,9 @@ Bluebook "test questions with difficulty" export (cols: Domain, Skill, Difficult
 - Four domains, each appears in every module: **Algebra (≈35%)**, **Advanced Math (≈35%)**,
   **Problem-Solving & Data Analysis (≈15%)**, **Geometry & Trigonometry (≈15%)**.
 - **Ordered easiest → hardest across the module, domains interleaved** (NOT domain-grouped). ✅
-- ~75% multiple-choice, ~25% **student-produced response (SPR / grid-in)**. Grid-ins
-  **cluster at the end of each module** (~5–6/module) — ⚠️ observed on every released form,
-  not formally codified by CB.
+- ~75% multiple-choice, ~25% **student-produced response (SPR / grid-in)**, **mixed through the
+  difficulty ramp**, not clustered at the end — ✅ measured on Bluebook 4–11 (e.g. Test 11 Math
+  Module 1 has grid-ins at Q3, 4, 7, 15 and 21).
 - **Desmos graphing calculator** embedded and available for the **entire** math section
   (both modules); **reference/formula sheet** on every math question; BYO approved
   calculator also allowed. No calculator on R&W. ✅
@@ -99,16 +101,15 @@ Bluebook "test questions with difficulty" export (cols: Domain, Skill, Difficult
 - Tools: countdown **timer** (hideable until 5 min left), **Mark for Review**, **answer
   eliminator**, **highlighter + notes**, **Desmos**, **reference sheet**, line reader, zoom. ✅
 
-### Per-module count ranges (⚠️ derived — ≈ half the published section weighting)
-Used by the blueprint allocator. Totals are fixed (27 / 22); each domain's share is
-randomized within its range per draw.
+### Per-module domain counts — ✅ measured from Bluebook 4–11
+| | R&W CAS | INI | SEC | EOI | | Math H | P | Q | S |
+|---|---|---|---|---|---|---|---|---|---|
+| Module 1 | 6–8 | 7–8 | 5–6 | 6–7 | | 4–7 | 8–9 | 3–5 | 3–4 |
+| Module 2 easy | 6–8 | 7–8 | 6–7 | 6–7 | | 7–11 | 4–7 | 3–5 | 2–5 |
+| Module 2 hard | 6–8 | 7–8 | 6–7 | 6–7 | | 7–11 | 5–6 | 2–5 | 2–5 |
 
-| R&W domain | per module | | Math domain | per module |
-|---|---|---|---|---|
-| Craft and Structure (CAS) | 6–8 | | Algebra (H) | 6–8 |
-| Information and Ideas (INI) | 6–7 | | Advanced Math (P) | 6–8 |
-| Standard English Conventions (SEC) | 5–8 | | Problem-Solving & Data Analysis (Q) | 2–4 |
-| Expression of Ideas (EOI) | 4–6 | | Geometry & Trigonometry (S) | 2–4 |
+Math is **not** the same split in every module: Module 1 leans Advanced Math, both second modules lean
+Algebra. The app doesn't use these ranges directly — it copies whole forms (§2) — they're here for review.
 
 ---
 
@@ -126,7 +127,7 @@ PracticeSetup → SessionContext.start()
 
 | Concern | Location |
 |---|---|
-| Blueprint allocator, ordering, difficulty profiles | `lib/cb/blueprint.ts` |
+| Random module built on a real form's slots | `lib/cb/blueprint.ts`, `lib/practice/moduleSlots.mjs` |
 | CB bank fetch, normalize, draw, dedup primitives | `lib/cb/client.ts`, `lib/cb/normalize.ts` |
 | Domain codes ↔ labels ↔ design categories | `lib/cb/domains.ts` |
 | API entry (drill vs module, seen-loading) | `app/api/questions/route.ts` |
@@ -135,14 +136,18 @@ PracticeSetup → SessionContext.start()
 | Per-module timer (32/35 min) | `components/sixteen/screens/QuestionRW.jsx`, `QuestionMath.jsx` |
 | Persistence (used for cross-session dedup) | `app/api/sessions/route.ts`, `supabase/migrations/0001_init.sql` |
 
-**`drawModule(section, profile, exclude?, seen?)`** — picks per-domain counts
-(randomized within range), selects stubs biased to the profile's difficulty mix,
-fetches details (math over-fetches via `MATH_OVERDRAW` for grid-in headroom), then orders:
-- R&W → `arrangeRW`: fixed domain order; within domain, skills in the published `RW_SKILL_ORDER`, ramped (SEC by difficulty only).
-- Math → `selectMath` + `arrangeMath`: hits per-domain counts and a 5–6 grid-in target (dedup-safe same-domain MCQ↔SPR rebalancing), then MCQ ramp easiest→hardest with the SPR block ramped at the end.
+**`drawModule(section, profile, exclude?, seen?)`** — picks one real Bluebook module (Tests 4–11) as the
+template and fills each slot with another bank question of the same skill, E/M/H level, 1–7 score band and
+answer type (`fillSlots` in `lib/practice/moduleSlots.mjs`). Counts, ramp and grid-in placement are therefore
+the real form's. A question that fails to load is replaced; a module is never served short.
+Templates live in `lib/cb/module-blueprints.json`, known grid-ins in `lib/cb/math-spr-ids.json`.
 
-**Difficulty profiles** (`PROFILE_WEIGHTS`): `mixed` (Module 1), `easy` (Module 2A),
-`hard` (Module 2B). These shift the *pool* difficulty, mirroring module adaptivity.
+**Fixed forms** (`officialForms.ts`, `strixForms.ts`) load all-or-nothing through `getModuleQuestions`.
+
+**Building Strix tests:** `node scripts/fetch-qbank.mjs <dir>` then
+`node scripts/build-strix-tests.mjs <dir> 7:9 ... --write`. College Board's `lookup` endpoint lists the
+questions used in current Bluebook app tests (SAT and PSAT); new Strix tests avoid them so students are
+unlikely to have seen a question before.
 
 **Full SAT** (`mock-exam`): `SessionContext` runs R&W (M1→M2) → `exam-break` (10 min) →
 Math (M1→M2), snapshots each section, and `ExamReport` sums the two section scores via
@@ -157,28 +162,21 @@ Math (M1→M2), snapshots each section, and `ExamReport` sums the two section sc
   **auto-advance at 0** (you can't return — Bluebook behavior, ⚠️ observed).
 - R&W fixed domain order + **exact published skill order within domain** (`RW_SKILL_ORDER`),
   ramped; SEC by difficulty only.
-- Math easiest→hardest ramp with domains interleaved; **grid-ins pinned to 5–6/module**
-  (≈99% of draws; rest ±1) clustered & ramped at the end.
-- Per-domain counts vary test-to-test within published ranges.
+- Math ramp, domain mix and grid-in positions copied from real Bluebook modules, as are R&W skill counts
+  and difficulty bands.
 - Module-adaptive routing (M1 mixed → easier/harder M2), per section.
 - **Full SAT** (`mock-exam`): R&W → 10-min break → Math, composite **400–1600**.
-- **Pretest carve-out:** 2 unscored items per module, excluded from the score and tagged
-  "Unscored" in review (⚠️ the 2/module count is convention, not CB-published).
 - One-passage-per-question R&W model (matches digital SAT; no shared long passages).
 - Scoring 200–800/section on a calibrated public-data estimate; Desmos + formula
   sheet (Math); **working highlighter** (R&W + Math).
 - Tools: timer (hideable), Mark for Review, answer eliminator, **Annotate/highlighter**.
 
 ### ⚠️ Approximated (inherent — CB does not publish the exact data)
-- **Per-module domain counts:** ranges are ≈half the published *section* weightings (CB
-  publishes section-level %, not per-module). Reasonable derivation, not official.
 - **Score scaling:** there is **no official adaptive raw→scaled table** (CB scores the
   adaptive forms by per-item IRT). We blend Albert.io's public module-aware SAT
   calculator curve with the previous CB-derived aggregate practice-test scaling.
   The blend is calibrated to the user's real SAT anchor (27/27 + 0/27 R&W → 510;
-  22/22 + 0/22 Math → 530), while preserving 200/800 section endpoints. Synthetic
-  question-bank modules may have fewer scored items after local pretest exclusion,
-  so `curve.ts` maps each module by percent-correct onto Albert's 27-question R&W
+  22/22 + 0/22 Math → 530), while preserving 200/800 section endpoints. `curve.ts` maps each module by percent-correct onto Albert's 27-question R&W
   or 22-question Math raw axis. `sectionScoreRange()` returns the calibrated
   estimate **± College Board's official per-route measurement error** (Technical
   Manual scale-score RMSE: R&W 2A 21.1 / 2B 17.7, Math 2A 21.8 / 2B 19.6) as an
@@ -189,7 +187,6 @@ Math (M1→M2), snapshots each section, and `ExamReport` sums the two section sc
   invented item params would not provably beat this; deferred until calibration
   data exists.
 - **Routing threshold** `MODULE2_HARD_THRESHOLD = 2/3`: prep estimate, not CB-published.
-- **Grid-in count** lands at 5–6 ≈99% of the time; the rare ±1 mirrors real form variation.
 
 ### ❌ Remaining gaps
 - None of the previously-listed structural gaps remain. The items under "Approximated"
@@ -226,11 +223,18 @@ Index supporting the lookup: `idx_sq_user_section_ext` (`supabase/migrations/000
 why M1→M2 dedup uses the explicit `exclude`, not `seen`.
 
 ### 4.1 Verification
-The allocation/ordering/dedup logic is pure and was validated with standalone synthetic
-runs (hundreds of trials, both sections) asserting the §3/§4 invariants. When changing
-`blueprint.ts`, re-run an equivalent check before shipping — the trim-order interaction
-between `seen` preference and difficulty bucketing is subtle (a naive "unseen-first within
-each difficulty bucket" is **wrong**; unseen must be globally first per domain).
+Slot filling is pure and covered by `test/module-slots.test.mjs` (exact match first, no repeats, unseen before
+seen, domain mix kept).
+
+---
+
+### 4.2 Where the Bluebook forms come from
+`official-forms.json` (Tests 4–11) was checked slot by slot in 2026-12 against Settele Tutoring's
+YouTube walkthroughs, whose titles carry each question's bank id. Seven wrong math slots (near-twins
+with other numbers) were corrected. Test 4's answers also match its published key on every slot.
+College Board has no SAT Test 12 as of 2026-12. Bluebook 8 R&W hard Q13 and Bluebook 10 R&W hard Q24 were
+deleted from College Board's API, so their text lives in `lib/cb/stored-questions.json`; the
+explanations there are ours, not College Board's.
 
 ---
 
@@ -268,4 +272,4 @@ College Board (primary):
 - Calculator policy: <https://satsuite.collegeboard.org/sat/what-to-bring-do/calculator-policy>
 
 ⚠️ observed/derived (corroborated by PrepScholar, Princeton Review, Test Innovators, Khan
-Academy): per-module 25/20 scored split, ~5–6 grid-ins at module end, timer auto-advance at 0.
+Academy): per-module 25/20 scored split, timer auto-advance at 0.

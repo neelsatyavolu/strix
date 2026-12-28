@@ -60,4 +60,6 @@ export interface QuestionStub {
   skill: string;
   skillLabel: string;
   difficulty: Difficulty;
+  /** CB score band 1–7: a finer difficulty scale than E/M/H. */
+  band?: number | null;
 }
