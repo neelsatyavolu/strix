@@ -33,12 +33,26 @@ test('review never takes official questions and prefers free ones at the same di
   assert.equal(pick([stub('off')]), null);
 });
 
-test('every question in the fixed tests is reserved, whichever id its entry uses', () => {
+const readJson = (name) => JSON.parse(readFileSync(new URL(`../lib/cb/${name}.json`, import.meta.url), 'utf8'));
+const retired = readJson('strix-retired').map(String);
+
+test('every question in the tests on offer is reserved, whichever id its entry uses', () => {
   for (const kind of ['official', 'strix']) {
-    const refs = Object.values(JSON.parse(readFileSync(new URL(`../lib/cb/${kind}-forms.json`, import.meta.url), 'utf8')))
+    const refs = Object.entries(readJson(`${kind}-forms`))
+      .filter(([num]) => kind === 'official' || !retired.includes(num)).map(([, sections]) => sections)
       .flatMap((sections) => Object.values(sections)).flatMap((modules) => Object.values(modules)).flat();
     const missed = refs.filter((ref) => !TEST_QUESTION_IDS[kind].has(typeof ref === 'string' ? ref : ref.externalId));
-    assert.ok(refs.length > 1000);
+    assert.ok(refs.length > 800);
     assert.deepEqual(missed, []);
+  }
+});
+
+test('questions from retired Strix tests are free to practice, and those tests still load', () => {
+  const forms = readJson('strix-forms');
+  assert.equal(retired.length, 6);
+  for (const num of retired) {
+    const ids = Object.values(forms[num]).flatMap((modules) => Object.values(modules)).flat();
+    assert.equal(ids.length, 147);
+    assert.deepEqual(ids.filter((id) => TEST_QUESTION_IDS.strix.has(id) || TEST_QUESTION_IDS.official.has(id)), []);
   }
 });

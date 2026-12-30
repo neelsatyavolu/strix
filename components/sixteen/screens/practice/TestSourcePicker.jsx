@@ -4,9 +4,11 @@ import { Button, Icon, Skeleton } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import strixForms from '@/lib/cb/strix-forms.json';
 import strixMirrors from '@/lib/cb/strix-mirrors.json';
+import retiredStrix from '@/lib/cb/strix-retired.json';
 import s from './Practice.module.css';
 
-export const STRIX_TEST_OPTIONS = Object.keys(strixForms).map(Number).sort((a, b) => a - b);
+export const STRIX_TEST_OPTIONS = Object.keys(strixForms).map(Number)
+  .filter((t) => !retiredStrix.includes(t)).sort((a, b) => a - b);
 
 /**
  * useOfficialForms — Bluebook forms available (+ which this student already

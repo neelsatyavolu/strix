@@ -149,6 +149,9 @@ Templates live in `lib/cb/module-blueprints.json`, known grid-ins in `lib/cb/mat
 questions used in current Bluebook app tests (SAT and PSAT); new Strix tests avoid them so students are
 unlikely to have seen a question before.
 
+**Retired Strix tests** are listed in `lib/cb/strix-retired.json`. They leave the picker and their questions
+go to drills, Review and daily sessions, but they still load so a paused one can be finished.
+
 **Full SAT** (`mock-exam`): `SessionContext` runs R&W (M1→M2) → `exam-break` (10 min) →
 Math (M1→M2), snapshots each section, and `ExamReport` sums the two section scores via
 `compositeScore` (400–1600). Each section keeps independent routing and dedup.
