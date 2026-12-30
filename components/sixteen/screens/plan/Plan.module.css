@@ -38,3 +38,7 @@
   .itemBody { padding: 0 12px 12px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
 }
+
+/* ── Road to test day ── */
+.roadRow { align-items: baseline; }
+.roadDate { width: 52px; font: var(--role-label); font-variant-numeric: tabular-nums; color: var(--text-secondary); }

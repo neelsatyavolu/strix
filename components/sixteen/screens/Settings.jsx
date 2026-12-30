@@ -42,7 +42,7 @@ function Settings({ go, theme, setTheme }) {
 
       <AccountSection onSignedOut={() => go('onboarding')} />
 
-      <StudyGoalSection />
+      <StudyGoalSection go={go} />
 
       <Section title="Appearance">
         <List>

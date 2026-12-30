@@ -39,8 +39,8 @@ export default function PrivacyPage() {
 
           <h2>Your account</h2>
           <p>
-            When you sign up, your email address and your practice (sessions, answers, scores and
-            study goal) are saved in Strix’s database so they follow you between the Mac app and
+            When you sign up, your email address and your practice (sessions, answers, scores,
+            study goal and study schedule) are saved in Strix’s database so they follow you between the Mac app and
             the web. Tutors you invite can see it within the permissions you set. You can delete your
             practice history any time in Settings → Clear practice data.
           </p>

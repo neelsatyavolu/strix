@@ -5,11 +5,14 @@ import { scaledSectionScore, sectionScoreRange, routeModule2, compositeScore } f
 import { isSectionEstimateMode, modulePretestIds, moduleRoutingStats, questionViewForSection } from '@/lib/practice/sessionLogic.mjs';
 import { isValueCorrect, questionHasKey } from '@/lib/practice/grading.mjs';
 import { recordDrillAttempt, revealDrillAnswer } from '@/lib/practice/drillAttempt.mjs';
+import { estimateSection } from '@/lib/study/estimate.mjs';
 import { enqueuePendingSession, flushPendingSessions } from '@/lib/practice/persistQueue.mjs';
 
 // Client-side practice session. Shapes:
 //  - drill / mock-m1: a single fixed set of real CB questions, scored on submit.
 //  - mock-full: adaptive Module 1 -> (route) -> Module 2A/2B, scaled on the curve.
+//  - study sets (config.study 'today' | 'check'): one mixed set across both
+//    sections. 'today' is a drill; 'check' has no feedback until the end.
 //  - mock-exam: a full SAT — R&W (full) -> 10-min break -> Math (full) -> composite.
 
 const SessionContext = React.createContext(null);
@@ -146,6 +149,16 @@ async function fetchReviewQuestions({ section }) {
   return json.data.questions;
 }
 
+// A mixed study set across both sections: today's session or the starting check.
+async function fetchStudySet({ study, minutes }) {
+  const res = await fetch(`/api/study/session?kind=${study}&minutes=${minutes ?? 20}`);
+  const json = await res.json();
+  if (!json.success || !json.data?.questions?.length) {
+    throw new Error(json.error || 'No questions were returned. Try again in a minute.');
+  }
+  return json.data.questions;
+}
+
 // Mock: a blueprinted full SAT module (domain-ordered, difficulty-ramped).
 async function fetchModule({ section, profile = 'mixed', exclude }) {
   const params = new URLSearchParams({ section, mode: 'module', profile });
@@ -240,7 +253,32 @@ function hasAnswer(mode, response) {
 // persisted per-question rows so they never count toward stats. The scaled score
 // (mocks only) is still computed over the whole section, since an unanswered SAT
 // question loses points.
+/** Saves a finished session. Resolves to its saved id per section (null if it's queued). */
 async function persistSession(state, times = {}) {
+  const sections = [...new Set(state.modules.flatMap((m) => m.questions.map((q) => q.section)))];
+  if (!state.config?.study) return { [state.section]: await persistSection(state, times) };
+  // A mixed set is saved as one session per section, which is how history,
+  // scores and Review are kept.
+  const ids = await Promise.all(sections.map((section) => persistSection({
+    ...state,
+    section,
+    modules: state.modules.map((m) => ({ ...m, questions: m.questions.filter((q) => q.section === section) })),
+  }, times)));
+  return Object.fromEntries(sections.map((section, i) => [section, ids[i]]));
+}
+
+const checkItems = (state, section) => state.modules
+  .flatMap((m) => m.questions)
+  .filter((q) => q.section === section)
+  .map((q) => ({ difficulty: q.difficulty, type: q.type, isCorrect: isResponseCorrect(q, state.responses[q.id]) }));
+
+/** The starting check's rough range for one section; null for any other session, or a section left blank. */
+const checkEstimate = (state, section) => (state.config?.study === 'check'
+  && state.modules.some((m) => m.questions.some((q) => q.section === section && state.responses[q.id]?.value))
+  ? estimateSection(checkItems(state, section), state.config.known?.[section] ?? null)
+  : null);
+
+async function persistSection(state, times) {
   try {
     const all = state.modules.flatMap((m) => m.questions.map((q) => ({ q, moduleKey: m.key })));
     if (!all.length) return;
@@ -266,7 +304,8 @@ async function persistSession(state, times = {}) {
         ordinal: i,
         module: moduleKey,
         // Strip any legacy pretest flag so persisted reviews never show Unscored.
-        snapshot: { ...q, pretest: false, reviewOf: undefined },
+        snapshot: { ...q, pretest: false, reviewOf: undefined, teach: undefined, missReason: r?.missReason ?? undefined },
+        guessed: r?.guessed || undefined,
         value: storedValue(state.mode, r),
         is_correct: responseCorrect(state.mode, q, r),
         time_ms: times[q.id] != null ? Math.round(times[q.id]) : null,
@@ -279,11 +318,13 @@ async function persistSession(state, times = {}) {
     // the assignment here, twice and without the composite). Single sessions keep
     // it. assignmentId: undefined is dropped by JSON.stringify.
     const persistConfig = { ...(state.config || {}), ...(isExam ? { exam: true, assignmentId: undefined } : {}) };
+    const estimate = checkEstimate(state, state.section);
     const payload = {
       // 'mock-exam' isn't a DB mode; each section persists as a full section.
-      mode: isExam ? 'mock-full' : state.mode,
+      // Neither is 'check': it is saved as a drill, marked by config.study.
+      mode: isExam ? 'mock-full' : state.mode === 'check' ? 'drill' : state.mode,
       section: state.section,
-      config: persistConfig,
+      config: { ...persistConfig, ...(state.config?.study ? { section: state.section } : {}), ...(estimate ? { estimate } : {}) },
       score_correct: base.correct,
       score_total: base.total,
       accuracy: base.accuracy,
@@ -409,7 +450,9 @@ export function PracticeSessionProvider({ children }) {
       const isDrill = mode === 'drill';
       const isReview = mode === 'review';
       let questions;
-      if (isReview) {
+      if (config.study) {
+        questions = await fetchStudySet(config);
+      } else if (isReview) {
         questions = await fetchReviewQuestions({ section });
       } else if (isDrill) {
         questions = await fetchQuestions({
@@ -425,7 +468,9 @@ export function PracticeSessionProvider({ children }) {
       } else {
         questions = await fetchModule1({ section, bluebookTest: config.bluebookTest, strixTest: config.strixTest });
       }
-      const moduleLabel = isDrill ? 'Drill' : isReview ? 'Review'
+      const moduleLabel = config.study === 'check' ? 'Starting check'
+        : config.study === 'today' ? 'Today’s session'
+        : isDrill ? 'Drill' : isReview ? 'Review'
         : mode === 'mock-m1' && config.moduleKey === 'easy' ? 'Module 2A'
         : mode === 'mock-m1' && config.moduleKey === 'hard' ? 'Module 2B'
         : 'Module 1';
@@ -444,6 +489,9 @@ export function PracticeSessionProvider({ children }) {
       setState((s) => ({ ...s, status: 'error', error: err instanceof Error ? err.message : 'Failed to load questions' }));
     }
   }, []);
+
+  // The student's own note on an answer: why they missed it, or that they guessed.
+  const noteAnswer = React.useCallback((patch) => updateResponse(patch), []);
 
   const updateResponse = (patch) =>
     setState((s) => {
@@ -632,7 +680,7 @@ export function PracticeSessionProvider({ children }) {
     };
     try { window.localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap)); } catch { /* quota / unavailable */ }
     const answered = questions.filter((q) => hasAnswer(s.mode, s.responses[q.id])).length;
-    setResumable({ mode: s.mode, section: s.section, category: s.config?.category ?? null, skill: s.config?.skill ?? null, label: snap.label, answered, total: questions.length });
+    setResumable({ mode: s.mode, section: s.section, category: s.config?.category ?? null, skill: s.config?.skill ?? null, study: s.config?.study ?? null, label: snap.label, answered, total: questions.length });
   }, []);
 
   const clearSnapshot = React.useCallback(() => {
@@ -655,7 +703,7 @@ export function PracticeSessionProvider({ children }) {
     const snap = loadSnapshot();
     if (!snap?.questions?.length) return;
     const answered = snap.questions.filter((q) => hasAnswer(snap.mode, snap.responses?.[q.id])).length;
-    setResumable({ mode: snap.mode, section: snap.section, category: snap.config?.category ?? null, skill: snap.config?.skill ?? null, label: snap.label, answered, total: snap.questions.length });
+    setResumable({ mode: snap.mode, section: snap.section, category: snap.config?.category ?? null, skill: snap.config?.skill ?? null, study: snap.config?.study ?? null, label: snap.label, answered, total: snap.questions.length });
   }, []);
 
   // Keep the snapshot current while an eligible session is in progress, so it's
@@ -775,7 +823,7 @@ export function PracticeSessionProvider({ children }) {
     const hydrated = { ...s, modules };
 
     if (s.exam) {
-      const sessionId = await persistSession(hydrated, finalizeTimes());
+      const { [s.section]: sessionId } = await persistSession(hydrated, finalizeTimes());
       const snapshot = { ...sectionSnapshot(hydrated), sessionId };
       const nextIndex = s.exam.index + 1;
       const results = [...s.exam.results, snapshot];
@@ -790,7 +838,10 @@ export function PracticeSessionProvider({ children }) {
       return;
     }
 
-    persistSession(hydrated, finalizeTimes());
+    // The report can tag misses once it knows where they were saved.
+    persistSession(hydrated, finalizeTimes()).then((savedIds) => {
+      setState((prev) => (prev.status === 'submitted' && prev.startedAt === s.startedAt ? { ...prev, savedIds } : prev));
+    });
     if (usesDrillSemantics(s.mode)) clearSnapshot();
     setState((prev) => ({ ...prev, status: 'submitted', phase: 'done', modules }));
     go('score-report');
@@ -872,10 +923,14 @@ export function PracticeSessionProvider({ children }) {
       scaledRange,
       routedEasy,
       m2Variant: state.m2Variant,
+      savedIds: state.savedIds ?? {},
+      estimates: state.config?.study === 'check'
+        ? { rw: checkEstimate(state, 'rw'), math: checkEstimate(state, 'math') }
+        : null,
       elapsedMs: state.startedAt ? Date.now() - state.startedAt : 0,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.modules, state.responses, state.pretestIds, state.mode, state.section, state.m2Variant, state.startedAt]);
+  }, [state.modules, state.responses, state.pretestIds, state.mode, state.section, state.m2Variant, state.startedAt, state.savedIds]);
 
   const value = {
     status: state.status,
@@ -897,6 +952,7 @@ export function PracticeSessionProvider({ children }) {
     start,
     setValue,
     setDraft,
+    noteAnswer,
     answerDrill,
     showDrillAnswer,
     toggleFlag,

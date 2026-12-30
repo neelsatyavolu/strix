@@ -31,6 +31,8 @@ function categoryLabel(section, category) {
 
 // What a past session was, without the section (the row's mark shows that).
 export function sessionTitle(s) {
+  if (s.config?.study === 'today') return 'Daily session';
+  if (s.config?.study === 'check') return 'Starting check';
   if (s.mode === 'drill') return skillLabel(s.config?.skill) || categoryLabel(s.section, s.config?.category) || 'Drill';
   if (s.mode === 'review') return 'Review';
   if (s.mode === 'mock-m1') return 'Module 1';
@@ -39,6 +41,7 @@ export function sessionTitle(s) {
 
 // "Math · Linear equations" for the unfinished-session card.
 export function resumableLabel(r) {
+  if (r.study === 'today') return 'Today’s session';
   const sec = SECTION_LABEL[r.section] || r.section;
   if (r.mode === 'review') return `${sec} · Review`;
   const cat = skillLabel(r.skill) || categoryLabel(r.section, r.category);

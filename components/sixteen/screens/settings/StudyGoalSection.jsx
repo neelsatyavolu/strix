@@ -4,6 +4,7 @@ import { Button, Icon, Input, List, ListRow, Section } from '@/components/sixtee
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { updateTargetScore } from '@/lib/auth/actions';
 import { createClient } from '@/lib/supabase/client';
+import StudyScheduleRow from './StudyScheduleRow';
 import s from './Settings.module.css';
 
 // Study goal — target score and test date. Both pace the study plan.
@@ -11,12 +12,13 @@ import s from './Settings.module.css';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-export default function StudyGoalSection() {
+export default function StudyGoalSection({ go }) {
   return (
     <Section title="Study goal" description="Your plan paces practice toward these.">
       <List>
         <TargetRow />
         <TestDateRow />
+        <StudyScheduleRow go={go} />
       </List>
     </Section>
   );

@@ -3,6 +3,8 @@ import React from 'react';
 import * as SixteenNS from '@/components/sixteen';
 import { Icon, Slide, usePresence } from '@/components/sixteen';
 import Onboarding from './screens/Onboarding';
+import Setup from './screens/Setup';
+import Guides from './screens/Guides';
 import Dashboard from './screens/Dashboard';
 import QuestionRW from './screens/QuestionRW';
 import QuestionMath from './screens/QuestionMath';
@@ -24,6 +26,7 @@ import Vocabulary from './screens/Vocabulary';
 import TutorPanel from './panels/TutorPanel';
 import LiveStudentsBanner from './panels/LiveStudentsBanner';
 import LiveTestView from '@/components/tutor/LiveTestView';
+import { needsSetup } from '@/lib/study/profile.mjs';
 import { useProfile } from './session/ProfileContext';
 import { usePracticeSession } from './session/SessionContext';
 import { useReviewQueue } from '@/lib/data/hooks';
@@ -71,6 +74,9 @@ const PARENT = {
   'exam-break': 'practice',
 };
 
+// An accepted tutor invite opens on the student, not on the tutor's own setup.
+const watchesOnArrival = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('watch');
+
 function App() {
   const NS = SixteenNS;
   const { AppShell, Titlebar, Sidebar, IconButton, AccountMenu, StudentSwitcher } = NS;
@@ -78,7 +84,12 @@ function App() {
   const sessionLive = usePracticeSession();
 
   const nav = useNavigation(profile ? 'dashboard' : 'onboarding');
-  const [view, viewProps] = resolveAlias(nav.view, nav.params);
+  // A new student answers a few questions before Home, however they signed up.
+  const [role, setRole] = React.useState('student');   // 'student' | 'tutor'
+  const [setupSeen, setSetupSeen] = React.useState(watchesOnArrival);
+  const closeSetup = React.useCallback(() => setSetupSeen(true), []);
+  const asksSetup = nav.view === 'dashboard' && role !== 'tutor' && !setupSeen && needsSetup(profile);
+  const [view, viewProps] = asksSetup ? ['setup', {}] : resolveAlias(nav.view, nav.params);
   // Latest view for async callbacks (fetches, timers) that must not act on a stale one.
   const viewRef = React.useRef(view);
   React.useEffect(() => { viewRef.current = view; }, [view]);
@@ -110,7 +121,6 @@ function App() {
   };
   const [navOpen, setNavOpen] = React.useState(false); // phone-only slide-out sidebar
   const closeNav = React.useCallback(() => setNavOpen(false), []);
-  const [role, setRole] = React.useState('student');   // 'student' | 'tutor'
   const [students, setStudents] = React.useState([]);  // [{ id, name }] who added me as tutor
   const [watchedStudentId, setWatchedStudentId] = React.useState(null);
   const canTutor = students.length > 0;
@@ -222,7 +232,7 @@ function App() {
     // the active screen's report() timing.
     const base = q.section === 'math' ? 'Math' : 'Reading & Writing';
     const label = sessionLive.activeModule?.label;
-    const sectionLabel = label === 'Drill' ? `${base} — Drill` : `${base}, ${label || 'Module 1'}`;
+    const sectionLabel = sessionLive.config?.study ? `${base}, ${label.toLowerCase()}` : label === 'Drill' ? `${base} — Drill` : `${base}, ${label || 'Module 1'}`;
     const palette = sessionLive.questions.map((x, i) => ({
       answered: !!sessionLive.responses[x.id]?.value,
       flagged: !!sessionLive.responses[x.id]?.flagged,
@@ -258,7 +268,7 @@ function App() {
     // `questions` is a fresh [] each render while idle — depend on its length
     // (a stable primitive) instead so we don't re-broadcast every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionLive.status, sessionLive.current, sessionLive.index, sessionLive.questions.length, sessionLive.responses, sessionLive.activeModule, liveUi, role, view, viewProps.id]);
+  }, [sessionLive.status, sessionLive.current, sessionLive.index, sessionLive.questions.length, sessionLive.responses, sessionLive.activeModule, sessionLive.config?.study, liveUi, role, view, viewProps.id]);
 
   // The chat counts as open (clears the unread dot) in the side pane or on the Tutor page.
   const studentLive = useStudentLive(user?.id, live, role === 'student' && (tutorOn || view === 'tutor'));
@@ -386,7 +396,7 @@ function App() {
 
   const I = (n) => React.createElement(Icon, { name: n, size: 18 });
 
-  const onboarding = view === 'onboarding';
+  const onboarding = view === 'onboarding' || view === 'setup';
 
   // Dev seeding tab — visible only to allowlisted accounts (same list the
   // /api/dev/seed route enforces server-side). Unset env ⇒ hidden everywhere.
@@ -409,6 +419,7 @@ function App() {
         { id: 'review', label: 'Review', icon: I('rotate-ccw'), badge: reviewDue || undefined },
         { id: 'plan', label: 'Plan', icon: I('calendar-check') },
         { id: 'progress', label: 'Progress', icon: I('chart-line') },
+        { id: 'guides', label: 'Guides', icon: I('book-open'), group: 'Study tools' },
         { id: 'vocabulary', label: 'Vocabulary', icon: I('book-a'), group: 'Study tools' },
         { id: 'tutor', label: 'Tutor', icon: I('message-circle'), dot: tutorUnread, group: 'Study tools' },
       ];
@@ -502,17 +513,37 @@ function App() {
     ? { messages: tutorWatch.messages, onSend: tutorWatch.sendChat, peerName: watchedName, peerTyping: tutorWatch.peerTyping, onTyping: tutorWatch.notifyTyping, peerOnline: !!tutorWatch.onlineStudents[watchedStudentId] || !!tutorWatch.liveStudents[watchedStudentId]?.active }
     : { messages: studentLive.messages, onSend: studentLive.sendChat, peerName: null, peerTyping: studentLive.peerTyping, onTyping: studentLive.notifyTyping, peerOnline: studentLive.peerOnline };
 
+  // A mixed set moves between the two question screens, so go by the question.
+  const inMath = (sessionLive.current?.section ?? (view === 'math-question' ? 'math' : 'rw')) === 'math';
+  const questionScreen = () => {
+    const Question = inMath ? QuestionMath : QuestionRW;
+    return (
+      <Question
+        key={sessionLive.activeModule?.key || (inMath ? 'math' : 'rw')}
+        go={go}
+        tutorOn={tutorOn}
+        setTutorOn={toggleTutor}
+        statsOn={statsOn}
+        setStatsOn={setStatsOn}
+        kind={viewProps.kind || 'drill'}
+        role={role}
+      />
+    );
+  };
+
   let screen;
   switch (view) {
     case 'onboarding':      screen = <Onboarding go={go} />; break;
+    case 'setup':           screen = <Setup go={go} onDone={closeSetup} />; break;
+    case 'guides':          screen = <Guides go={go} skill={viewProps.skill} />; break;
     case 'dashboard':       screen = <Dashboard go={go} {...watchProps} />; break;
     case 'practice':        screen = <PracticeHub key={viewProps.tab} go={go} params={viewProps} {...watchProps} />; break;
     case 'progress':        screen = <ProgressHub go={go} params={viewProps} {...watchProps} />; break;
     case 'plan':            screen = <PlanHub go={go} role={role} {...watchProps} />; break;
     case 'tutor':           screen = <TutorHub go={go} params={viewProps} chat={chat} />; break;
     case 'vocabulary':      screen = <Vocabulary />; break;
-    case 'rw-question':     screen = <QuestionRW key={sessionLive.activeModule?.key || 'rw'} go={go} tutorOn={tutorOn} setTutorOn={toggleTutor} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
-    case 'math-question':   screen = <QuestionMath key={sessionLive.activeModule?.key || 'math'} go={go} tutorOn={tutorOn} setTutorOn={toggleTutor} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
+    case 'rw-question':
+    case 'math-question':   screen = questionScreen(); break;
     case 'score-report':    screen = <ScoreReport go={go} />; break;
     case 'review':          screen = <Review go={go} {...watchProps} />; break;
     case 'exam-break':      screen = <ExamBreak go={go} />; break;
@@ -528,7 +559,7 @@ function App() {
 
   // Where this screen sits, so it can arrive from that side: sidebar pages by
   // their place in the list, drill-ins from the right.
-  const screenId = [view, viewProps.id, viewProps.domain, viewProps.rwId].filter(Boolean).join(':');
+  const screenId = [view, viewProps.id, viewProps.skill, viewProps.domain, viewProps.rwId].filter(Boolean).join(':');
   const place = { id: screenId, row: allSidebarItems.findIndex((it) => it.id === sidebarId), depth: isDrillIn ? 1 : 0 };
   const from = useArrival(place);
 
@@ -656,6 +687,8 @@ const TITLES = {
   'practice': 'Practice',
   'progress': 'Progress',
   'plan': 'Plan',
+  'guides': 'Guides',
+  'setup': '',
   'review': 'Review',
   'tutor': 'Tutor',
   'vocabulary': 'Vocabulary',

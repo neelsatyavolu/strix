@@ -1,8 +1,10 @@
 'use client';
-import { Badge, Button, Card, EmptyState, Icon, List, ListRow, Page, PageHeader, Section } from '@/components/sixteen';
+import { Badge, Button, Card, Icon, List, ListRow, Page, PageHeader, Section } from '@/components/sixteen';
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
-import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
+import { useStudy } from '@/components/sixteen/session/useStudy';
 import { usePlan } from '@/lib/data/hooks';
+import { studyOf } from '@/lib/study/profile.mjs';
+import { RoadToTest } from './plan/RoadToTest';
 import { SkeletonList } from './plan/AssignmentBits';
 import FromYourTutor from './plan/FromYourTutor';
 import GoalSummary from './plan/GoalSummary';
@@ -12,7 +14,7 @@ import s from './plan/Plan.module.css';
 // practice, and due reviews, plus the work their tutor assigned. Every item is
 // one click away from the exact practice it recommends.
 
-const TASK_ICON = { review: 'rotate-ccw', drill: 'target', diagnostic: 'graduation-cap' };
+const TASK_ICON = { check: 'compass', today: 'circle-play', test: 'timer', skill: 'target' };
 
 function countdown(days) {
   if (days === 0) return 'test is today';
@@ -38,20 +40,15 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
   const { profile: ownProfile } = useProfile();
   // When a tutor is viewing, use the watched student's goal + scoped data.
   const profile = studentId ? studentProfile : ownProfile;
-  const session = usePracticeSession();
+  const { startToday, startCheck, practiceSkill } = useStudy(go);
   const { plan, loading } = usePlan(profile, studentId);
   const firstName = studentName ? studentName.split(' ')[0] : null;
 
   const startTask = (t) => {
-    if (readOnly) return;
-    if (t.kind === 'review') { go('review'); return; }
-    if (t.kind === 'diagnostic') {
-      session.start({ section: t.section, mode: 'mock-full' });
-      go(t.section === 'math' ? 'math-question' : 'rw-question', { kind: 'module' });
-      return;
-    }
-    session.start({ section: t.section, mode: 'drill', category: t.category || undefined, difficulty: t.difficulty || 'all', count: t.count || 10, timing: 'untimed' });
-    go(t.section === 'math' ? 'math-question' : 'rw-question', { kind: 'drill' });
+    if (t.kind === 'check') startCheck();
+    else if (t.kind === 'today') startToday(studyOf(profile).minutes);
+    else if (t.kind === 'test') go('practice', { tab: 'full' });
+    else practiceSkill(t);
   };
 
   const { done, goal } = plan.weekProgress;
@@ -69,28 +66,16 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
       >
         <Card className={s.progress}>
           <div className={s.progressHead}>
-            <span>Practice sessions this week</span>
+            <span>Days practiced this week</span>
             <span className="tnum">{done} of {goal}</span>
           </div>
-          <div className={s.track} role="progressbar" aria-label="Practice sessions this week" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={done}>
+          <div className={s.track} role="progressbar" aria-label="Days practiced this week" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={done}>
             <div className={s.fill} style={{ width: `${pct}%` }} />
           </div>
         </Card>
 
         {loading && plan.tasks.length === 0 ? (
           <SkeletonList rows={3} />
-        ) : plan.tasks.length === 0 ? (
-          <List>
-            <EmptyState
-              compact
-              icon="check-circle-2"
-              title={firstName ? `${firstName} is on track` : 'You’re on track'}
-              body="Nothing urgent right now. A full section is a great way to refresh the score estimate."
-              action={!readOnly && (
-                <Button variant="secondary" size="sm" onClick={() => go('practice', { tab: 'full' })}>Take a section</Button>
-              )}
-            />
-          </List>
         ) : (
           <List>
             {plan.tasks.map((t, i) => (
@@ -100,7 +85,7 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
                 title={
                   <span className={s.titleWithBadge}>
                     {t.title}
-                    {t.kind !== 'review' && <Badge variant={t.section}>{t.section === 'rw' ? 'R&W' : 'Math'}</Badge>}
+                    {t.kind === 'skill' && <Badge variant={t.section}>{t.section === 'rw' ? 'R&W' : 'Math'}</Badge>}
                   </span>
                 }
                 subtitle={t.reason}
@@ -110,7 +95,7 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
                     size="sm"
                     onClick={() => startTask(t)}
                   >
-                    {t.kind === 'review' ? 'Review' : 'Start'}
+                    Start
                   </Button>
                 )}
               />
@@ -118,6 +103,8 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
           </List>
         )}
       </Section>
+
+      <RoadToTest testDate={plan.testDate} lastTest={plan.lastTest} />
 
       {/* The signed-in student's own tutor work; a tutor manages it from Plan & assign. */}
       {!studentId && <FromYourTutor go={go} />}

@@ -1,0 +1,10 @@
+.guide { display: flex; flex-direction: column; gap: 20px; max-width: 68ch; font: var(--role-body-lg); color: var(--text-body); text-wrap: pretty; }
+.asks { color: var(--text-secondary); }
+.head { margin-bottom: 6px; font: var(--role-title-sm); color: var(--text-primary); }
+.steps, .know { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 24px minmax(0, 1fr); }
+.steps li::before { content: counter(step); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.know { gap: 6px; }
+.example { padding: 16px; border-radius: var(--radius-well); background: var(--sunken); }
+.q { margin-bottom: 8px; font-weight: var(--weight-medium); color: var(--text-primary); }

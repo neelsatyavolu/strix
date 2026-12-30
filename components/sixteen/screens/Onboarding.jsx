@@ -5,23 +5,23 @@ import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { signUp, signIn } from '@/lib/auth/actions';
 import { createClient } from '@/lib/supabase/client';
 import { startXanom, readXanomError, clearXanomParams } from '@/components/sixteen/session/xanom';
-import { Ring } from '@/components/sixteen/stats/Ring';
 import s from './Onboarding.module.css';
 
 // Loopback port the desktop app listens on to catch the Google OAuth redirect.
 const DESKTOP_OAUTH_PORT = 41639;
 const EMAIL_RE = /\S+@\S+\.\S+/;
-const STEPS = ['welcome', 'account', 'goal', 'ready'];
+const STEPS = ['welcome', 'account'];
 
 // Onboarding — first-run create-account flow (real Supabase auth via the Vercel
-// server actions). welcome → account → goal → ready, plus a sign-in path.
+// server actions): welcome → account, plus a sign-in path. The questions a study
+// plan needs come next, in Setup, however the student signed up.
 
 function Onboarding({ go }) {
   const { refresh } = useProfile();
 
   const [mode, setMode] = React.useState('onboard'); // 'onboard' | 'signin'
   const [step, setStep] = React.useState(0);
-  const [form, setForm] = React.useState({ name: '', email: '', password: '', role: 'student', target: 1400, testDate: '' });
+  const [form, setForm] = React.useState({ name: '', email: '', password: '', role: 'student' });
   const [fieldErrors, setFieldErrors] = React.useState({});
   const [busy, setBusy] = React.useState(false);
   const [googleBusy, setGoogleBusy] = React.useState(false);
@@ -56,20 +56,16 @@ function Onboarding({ go }) {
     return Object.keys(errs).length === 0;
   };
 
-  const onAccountContinue = () => {
-    setError('');
-    if (validate(['name', 'email', 'password'])) next();
-  };
-
   const onCreateAccount = async () => {
     setError('');
+    if (!validate(['name', 'email', 'password'])) return;
     setBusy(true);
-    const { email, password, name, role, target, testDate } = form;
-    const res = await signUp({ email, password, fullName: name, role, targetScore: target, testDate: testDate || null });
+    const { email, password, name, role } = form;
+    const res = await signUp({ email, password, fullName: name, role });
     setBusy(false);
     if (!res.ok) { setError(res.error || 'Could not create your account.'); return; }
     await refresh();
-    next();
+    go('dashboard');
   };
 
   const onSignIn = async () => {
@@ -117,9 +113,7 @@ function Onboarding({ go }) {
   let content;
   if (mode === 'signin') content = <SignInStep {...shared} onSubmit={onSignIn} onCreate={() => switchMode('onboard')} />;
   else if (cur === 'welcome') content = <WelcomeStep onStart={next} onSignIn={() => switchMode('signin')} onXanom={handleXanom} xanomBusy={xanomBusy} />;
-  else if (cur === 'account') content = <AccountStep {...shared} onSubmit={onAccountContinue} onBack={back} onSignIn={() => switchMode('signin')} />;
-  else if (cur === 'goal') content = <GoalStep {...shared} onSubmit={onCreateAccount} onBack={back} />;
-  else content = <ReadyStep form={form} go={go} />;
+  else content = <AccountStep {...shared} onSubmit={onCreateAccount} onBack={back} onSignIn={() => switchMode('signin')} />;
 
   // Sign-in sits to the left of the first step; the rest run left to right.
   const screenIndex = mode === 'signin' ? -1 : step;
@@ -241,7 +235,7 @@ function AccountStep({ form, set, fieldErrors, busy, googleBusy, onGoogle, xanom
       </Field>
       <div className={s.actions}>
         <Button variant="ghost" size="lg" onClick={onBack} disabled={busy}>Back</Button>
-        <Button type="submit" variant="primary" size="lg" fullWidth>Continue</Button>
+        <Button type="submit" variant="primary" size="lg" fullWidth loading={busy}>Create account</Button>
       </div>
       <p className={s.switchLine}>
         Already have an account? <button type="button" className={s.link} onClick={onSignIn}>Sign in</button>
@@ -263,66 +257,6 @@ function SignInStep({ form, set, fieldErrors, busy, googleBusy, onGoogle, xanomB
         New to Strix? <button type="button" className={s.link} onClick={onCreate}>Create an account</button>
       </p>
     </form>
-  );
-}
-
-function GoalStep({ form, set, busy, onSubmit, onBack }) {
-  const today = new Date().toISOString().slice(0, 10);
-  return (
-    <form className={s.stack} noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
-      <Heading title="What are you aiming for?" subtitle="We'll pace your practice toward it. You can change this later in Settings." icon={false} />
-      <div className={s.targetCard}>
-        <div className={s.targetHead}>
-          <label htmlFor="ob-target" className={s.label}>Target score</label>
-          <output htmlFor="ob-target" className={s.targetValue}>{form.target}</output>
-        </div>
-        <input
-          id="ob-target"
-          type="range"
-          min="800"
-          max="1600"
-          step="10"
-          value={form.target}
-          onChange={(e) => set('target')(Number(e.target.value))}
-          className={s.range}
-        />
-        <div className={s.rangeScale}><span>800</span><span>1600</span></div>
-      </div>
-      <TextField id="ob-date" label="Test date" type="date" min={today} hint="Optional. Leave blank if you haven't registered yet." value={form.testDate} onChange={set('testDate')} />
-      <div className={s.actions}>
-        <Button variant="ghost" size="lg" onClick={onBack} disabled={busy}>Back</Button>
-        <Button type="submit" variant="primary" size="lg" fullWidth loading={busy}>Create account</Button>
-      </div>
-    </form>
-  );
-}
-
-function ReadyStep({ form, go }) {
-  const first = form.name.trim().split(' ')[0];
-  const body = form.role === 'tutor'
-    ? "When a student shares their invite link, open it to connect. Meanwhile you can practice yourself."
-    : `Your target is ${form.target}. Start with a short drill so we can see where you are.`;
-  return (
-    <div className={s.center}>
-      <Eyes />
-      <div className={s.heading}>
-        <h1 className={s.titleLg}>You&rsquo;re all set{first ? `, ${first}` : ''}</h1>
-        <p className={s.subtitle}>{body}</p>
-      </div>
-      <div className={s.actions}>
-        <Button variant="secondary" size="lg" fullWidth onClick={() => go('dashboard')}>Go to Home</Button>
-        <Button variant="primary" size="lg" fullWidth onClick={() => go('practice-setup')} autoFocus>Start practicing</Button>
-      </div>
-    </div>
-  );
-}
-
-// The app's two eyes, opening.
-function Eyes() {
-  return (
-    <span className={s.eyes} aria-hidden="true">
-      {[0, 1].map((eye) => <Ring key={eye} pct={100} size={60} stroke={7}><span className={s.pupil} /></Ring>)}
-    </span>
   );
 }
 

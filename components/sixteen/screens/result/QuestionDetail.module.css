@@ -60,3 +60,4 @@
   .detail { padding: 4px 10px 20px; }
   .toggle { min-height: 44px; }
 }
+.missFailed { margin-top: 8px; font: var(--role-caption); color: var(--error); }

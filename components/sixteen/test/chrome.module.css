@@ -65,6 +65,8 @@
 .showAnswer { margin-top: 10px; }
 .rationale { margin-top: 12px; }
 .doneAlready { margin-top: 24px; }
+.after { padding-top: 20px; }
+.teach { margin-bottom: 14px; }
 .linkBtn { position: relative; font: var(--role-caption); color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; border-radius: var(--radius-xs); transition: var(--xn-color); }
 .linkBtn::after { content: ""; position: absolute; inset: -12px -6px; }
 .linkBtn:hover { color: var(--text-primary); }

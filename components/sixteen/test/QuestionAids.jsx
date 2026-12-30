@@ -80,7 +80,7 @@ export function DoneAlreadyButton({ busy, onClick }) {
 }
 
 /** DirectionsModal — section directions opened from the Directions bar. */
-export function DirectionsModal({ open, onClose, title = 'Section directions', children }) {
+export function DirectionsModal({ open, onClose, title = 'Section directions', closeLabel = 'Close directions', children }) {
   const shown = usePresence(open);
   const ref = useModal(open, onClose);
   if (!shown) return null;
@@ -89,7 +89,7 @@ export function DirectionsModal({ open, onClose, title = 'Section directions', c
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="test-directions-title" className={cx('rise', s.dialog, s.dialogWide)} onClick={(e) => e.stopPropagation()}>
         <div className={s.dialogHead}>
           <h2 id="test-directions-title" className={s.dialogTitle}>{title}</h2>
-          <IconButton label="Close directions" data-autofocus onClick={onClose}><Icon name="x" size={17} /></IconButton>
+          <IconButton label={closeLabel} data-autofocus onClick={onClose}><Icon name="x" size={17} /></IconButton>
         </div>
         {children}
       </div>

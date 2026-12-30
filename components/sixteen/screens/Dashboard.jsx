@@ -1,8 +1,12 @@
 'use client';
+import React from 'react';
 import { Button, Card, Cascade, Page, PageHeader, Skeleton } from '@/components/sixteen';
+import { useStudy } from '@/components/sixteen/session/useStudy';
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useStats, useSessions, useReviewQueue, useAssignments } from '@/lib/data/hooks';
+import { isoDay, practiceTestDue } from '@/lib/study/pacing.mjs';
+import { nextStudyDay, studyOf } from '@/lib/study/profile.mjs';
 import { buildSteps } from './home/nextSteps';
 import { greeting, openAssignments, plural } from './home/helpers';
 import { UpNext } from './home/UpNext';
@@ -18,13 +22,15 @@ import s from './home/Home.module.css';
 // (score estimate, weakest skills, recent sessions). A tutor watching a student
 // (readOnly) sees the same picture in third person, with no start actions.
 
+const RECENT = 6;
+
 function statusLine(stats, { readOnly, firstName }) {
   const done = stats?.sectionTotals?.overall?.done
     ?? (stats?.sectionTotals?.rw?.done || 0) + (stats?.sectionTotals?.math?.done || 0);
   if (!(stats?.sessionCount > 0)) {
     return readOnly
       ? `${firstName} hasn't practiced yet.`
-      : 'Welcome to Strix. Your first session takes about ten minutes.';
+      : 'Welcome to Strix.';
   }
   const overall = stats.sectionTotals?.overall;
   const acc = overall?.recentAccuracy ?? overall?.accuracy;
@@ -34,13 +40,16 @@ function statusLine(stats, { readOnly, firstName }) {
 }
 
 function Dashboard({ go, studentId = null, readOnly = false, studentName = null }) {
-  const { displayName } = useProfile();
+  const { displayName, profile } = useProfile();
+  const { startToday, startCheck, practiceSkill } = useStudy(go);
+  const study = studyOf(profile);
+  const [minutes, setMinutes] = React.useState(study.minutes);
   // When a tutor is watching a student, address the student, not the tutor.
   const firstName = ((studentName || displayName) || '').split(' ')[0] || 'there';
 
   const session = usePracticeSession();
   const { stats, loading: statsLoading } = useStats(studentId);
-  const { sessions, loading: sessionsLoading } = useSessions(6, studentId);
+  const { sessions, loading: sessionsLoading } = useSessions(200, studentId);
   const { queue: reviewQueue, loading: queueLoading } = useReviewQueue(studentId);
   const { assignments, loading: assignmentsLoading } = useAssignments();
   // Wait for everything that can change the recommended step, so the hero
@@ -52,13 +61,6 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
   const hasData = (stats?.sessionCount || 0) > 0;
   const failed = !statsLoading && !stats;
 
-  // One-click launch into a focused drill on a recommended weak skill.
-  const launchFocus = (f) => {
-    if (readOnly) return;
-    session.start({ section: f.section, mode: 'drill', category: f.id, difficulty: 'all', count: 10 });
-    go(f.section === 'math' ? 'math-question' : 'rw-question', { kind: 'drill' });
-  };
-
   // A drill / review / assignment left unfinished can be picked back up (never in
   // a tutor's read-only view — the snapshot belongs to the signed-in account).
   const resumeNow = () => {
@@ -66,20 +68,28 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
     if (snap) go(snap.section === 'math' ? 'math-question' : 'rw-question', { kind: 'drill' });
   };
 
-  const allSteps = readOnly ? [] : buildSteps(
+  const dayOf = (sess) => isoDay(new Date(sess.created_at));
+  const today = isoDay(new Date());
+  const doneToday = sessions.some((x) => x.config?.study === 'today' && dayOf(x) === today);
+  const tests = sessions.filter((x) => x.mode === 'mock-full');
+  const lastTest = tests[0] ? dayOf(tests[0]) : null;
+
+  const steps = readOnly ? [] : buildSteps(
     {
       resumable: session.resumable,
       assignments: openAssignments(assignments),
       reviewDue,
-      focus,
       hasData,
       scores: stats?.scores,
-      firstName,
+      // Without stats we can't tell a new student from a failed load: no check.
+      isNew: !failed && !hasData && !stats?.check,
+      testDue: hasData && practiceTestDue(today, profile?.test_date ?? null, lastTest, sessions.length ? dayOf(sessions[sessions.length - 1]) : null),
+      doneToday,
+      nextDay: nextStudyDay(study.days),
+      minutes,
     },
-    { resume: resumeNow, discard: session.discardResumable, launchFocus, go },
+    { resume: resumeNow, discard: session.discardResumable, startToday, startCheck: () => startCheck(), go },
   );
-  // Without stats we can't tell a new student from a failed load: no welcome.
-  const steps = failed ? allSteps.filter((st) => st.key !== 'welcome') : allSteps;
 
   const header = (
     <PageHeader
@@ -103,8 +113,8 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
 
   const next = readOnly
     ? <PendingList studentId={studentId} firstName={firstName} reviewDue={reviewDue} focus={focus} go={go} />
-    : <UpNext steps={steps} />;
-  const recent = <RecentActivity sessions={sessions} loading={sessionsLoading} readOnly={readOnly} firstName={firstName} go={go} />;
+    : <UpNext steps={steps} minutes={minutes} onMinutes={setMinutes} />;
+  const recent = <RecentActivity sessions={sessions.slice(0, RECENT)} loading={sessionsLoading} readOnly={readOnly} firstName={firstName} go={go} />;
 
   return (
     <Page>
@@ -124,7 +134,7 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
         )}
         {failed ? recent : !readOnly && !hasData ? <HowItWorks /> : (
           <div className={s.columns} data-reflow>
-            <FocusSkills focus={focus} readOnly={readOnly} onPractice={launchFocus} />
+            <FocusSkills skills={(stats?.priorities ?? []).slice(0, 5)} readOnly={readOnly} onPractice={practiceSkill} />
             {recent}
           </div>
         )}

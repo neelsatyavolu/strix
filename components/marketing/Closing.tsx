@@ -8,7 +8,7 @@ import s from "./Landing.module.css";
 export function ScoringNote() {
   return (
     <section id="scoring" className={s.scoringWrap} aria-labelledby="scoring-title">
-      <div className={s.scoring}>
+      <div className={s.scoring} data-rise>
         <div className={s.scale}>
           <OpeningEyes rw={710} math={700} size={176} />
           <span className={s.scaleCaption}>A sample score of 1410 out of 1600</span>
@@ -31,7 +31,7 @@ export function ScoringNote() {
 export function FinalCta({ authed }: { authed: boolean }) {
   return (
     <section className={s.final} aria-labelledby="final-title">
-      <div className={s.narrow}>
+      <div className={s.narrow} data-rise="each">
         <Image className={s.appIcon} src="/assets/app-icon.svg" alt="" width={96} height={96} />
         <h2 id="final-title" className={s.h2}>
           Start practicing tonight.

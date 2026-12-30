@@ -6,7 +6,7 @@ import { planReviews } from "./plan.mjs";
 // Runs for every session (not just review sessions): a miss in any practice
 // enrolls/ resets the question to box 1, and a correct answer on an already-
 // enrolled question advances it (or graduates it). Questions answered correctly
-// that were never enrolled are left alone — we only ever schedule actual misses.
+// that were never enrolled are left alone, unless the student says they guessed.
 // A fresh question served in review (`review_of`) updates the item it stood in for.
 
 type GradedQuestion = {
@@ -18,6 +18,7 @@ type GradedQuestion = {
   difficulty?: string;
   snapshot: Record<string, unknown>;
   is_correct: boolean;
+  guessed?: boolean;
 };
 
 export async function enrollReviews(

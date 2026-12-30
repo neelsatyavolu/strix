@@ -1,0 +1,10 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; }
+.label { font: var(--role-label); color: var(--text-secondary); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 36px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--pressed); font: var(--role-label); color: var(--text-primary); transition: var(--xn-color), var(--xn-press); }
+.chip:hover { background: color-mix(in srgb, var(--text-primary) 14%, transparent); }
+.chip:active { scale: 0.97; }
+.chip[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
+.tip { padding-top: 2px; max-width: 60ch; font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
+.link { font: inherit; font-weight: var(--weight-medium); color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; border-radius: var(--radius-xs); }
+@media (max-width: 720px) { .chip { height: 44px; } }

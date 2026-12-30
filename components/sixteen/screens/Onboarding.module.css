@@ -21,9 +21,6 @@
 .actions { display: flex; gap: 10px; width: 100%; margin-top: 8px; }
 .actions > :not([data-variant='ghost']) { flex: 1 1 0; }
 
-.eyes { display: flex; gap: 10px; }
-.pupil { width: 18px; height: 18px; border-radius: 50%; background: var(--text-primary); }
-
 .alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--radius-well); background: var(--error-soft); color: var(--error); font: var(--role-body); }
 .alert svg { flex-shrink: 0; margin-top: 2px; }
 

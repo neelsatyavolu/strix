@@ -2,6 +2,7 @@
 import React from 'react';
 import { EmptyState, Icon, List, ListRow, Reveal, SegmentedControl } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
+import { useMissReasons } from './useMissReasons';
 import { QuestionDetail } from './QuestionDetail';
 import { DIFFICULTY_LABEL, formatDuration, outcomeOf, tally } from './format';
 import s from './QuestionList.module.css';
@@ -45,12 +46,15 @@ function groupByModule(review) {
  * time). A row expands in place to the full question review.
  *
  * `filter` / `onFilterChange` make the filter controlled (optional).
+ * `savedIds` ({ rw, math } session ids) lets the student say why they missed a question.
  * `revealQid` + `revealSeq` expand that question (teaching mode "Show student").
  */
-export function QuestionList({ review = [], filter, onFilterChange, revealQid, revealSeq, emptyTitle = 'No questions recorded' }) {
+export function QuestionList({ review = [], filter, onFilterChange, revealQid, revealSeq, savedIds = null, emptyTitle = 'No questions recorded' }) {
   const [ownFilter, setOwnFilter] = React.useState('all');
   const current = filter ?? ownFilter;
   const setFilter = onFilterChange ?? setOwnFilter;
+
+  const miss = useMissReasons(savedIds);
 
   const [open, setOpen] = React.useState(() => new Set());
   const [seenReveal, setSeenReveal] = React.useState(null);
@@ -102,7 +106,7 @@ export function QuestionList({ review = [], filter, onFilterChange, revealQid, r
             )}
             <List key={current}>
               {g.shown.map((e) => (
-                <QuestionRow key={e.key} entry={e} open={open.has(e.key)} onToggle={() => toggle(e.key)} />
+                <QuestionRow key={e.key} entry={e} miss={miss} open={open.has(e.key)} onToggle={() => toggle(e.key)} />
               ))}
             </List>
           </div>
@@ -112,7 +116,7 @@ export function QuestionList({ review = [], filter, onFilterChange, revealQid, r
   );
 }
 
-function QuestionRow({ entry, open, onToggle }) {
+function QuestionRow({ entry, miss, open, onToggle }) {
   const { item, n } = entry;
   const q = item.question || {};
   const outcome = OUTCOME[outcomeOf(item)];
@@ -151,7 +155,7 @@ function QuestionRow({ entry, open, onToggle }) {
           </>
         )}
       />
-      <Reveal open={open}><QuestionDetail item={item} /></Reveal>
+      <Reveal open={open}><QuestionDetail item={item} miss={miss} /></Reveal>
     </div>
   );
 }

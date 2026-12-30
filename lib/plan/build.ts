@@ -1,4 +1,7 @@
 import type { Section } from "@/lib/cb/types";
+import { CHECK_QUESTIONS } from "@/lib/study/compose.mjs";
+import { daysPracticed, isoDay, practiceTestDue } from "@/lib/study/pacing.mjs";
+import { studyOf } from "@/lib/study/profile.mjs";
 
 // Derive a "this week" study plan from data the app already has: the student's
 // goal (target score + test date), their weakest domains (from /api/stats), how
@@ -6,15 +9,13 @@ import type { Section } from "@/lib/cb/types";
 // Nothing is persisted — the plan is recomputed each time so it always reflects
 // current performance.
 
-export type Difficulty = "easy" | "med" | "hard" | "all";
+const TOP_SKILLS = 3;
 
 export interface PlanTask {
   id: string;
-  kind: "review" | "drill" | "diagnostic";
-  section: Section;
-  category: string | null; // PracticeSetup category id (e.g. "alg"), null for review/diagnostic
-  difficulty: Difficulty;
-  count: number;
+  kind: "check" | "test" | "today" | "skill";
+  section?: Section;
+  skill?: string;
   title: string;
   reason: string;
 }
@@ -35,6 +36,7 @@ export interface StudyPlan {
   weakDomains: WeakDomain[];
   dueReviewCount: number;
   weekProgress: { done: number; goal: number };
+  lastTest: string | null;
   tasks: PlanTask[];
 }
 
@@ -50,27 +52,27 @@ interface FocusEntry {
 interface StatsInput {
   scores?: { rw: number | null; math: number | null; total: number | null } | null;
   focus?: FocusEntry[] | null;
+  check?: { total: { mid: number } | null } | null;
+  priorities?: { section: Section; skill: string; label: string; accuracy: number | null; perTest: number }[] | null;
 }
 
 interface ProfileInput {
   target_score?: number | null;
   test_date?: string | null;
+  defaults?: unknown;
 }
 
 interface SessionInput {
   created_at?: string | null;
+  mode?: string;
 }
 
-const WEEKLY_SESSION_GOAL = 5;
-const DRILL_COUNT = 10;
+const sessionDay = (s: SessionInput) => isoDay(new Date(s.created_at as string));
 
-// A weak domain's recommended difficulty: meet the student where they are —
-// rebuild from easier items when accuracy is low, push harder once it's solid.
-function pickDifficulty(accuracy: number | null): Difficulty {
-  if (accuracy == null) return "med";
-  if (accuracy < 55) return "easy";
-  if (accuracy < 75) return "med";
-  return "hard";
+/** Day of the latest full section or practice test; sessions come newest first. */
+function lastTestDay(sessions: SessionInput[]): string | null {
+  const last = sessions.find((s) => s.mode === "mock-full" && s.created_at);
+  return last ? sessionDay(last) : null;
 }
 
 function daysBetween(from: Date, to: Date): number {
@@ -87,7 +89,8 @@ export function buildPlan(input: {
   const { profile, stats, sessions, dueReviewCount, now } = input;
 
   const target = profile?.target_score ?? null;
-  const currentEstimate = stats?.scores?.total ?? null;
+  const currentEstimate = stats?.scores?.total ?? stats?.check?.total?.mid ?? null;
+  const study = studyOf(profile as Record<string, unknown> | null);
   const gap = target != null && currentEstimate != null ? target - currentEstimate : null;
 
   const testDate = profile?.test_date ?? null;
@@ -101,62 +104,40 @@ export function buildPlan(input: {
     accuracy: f.accuracy,
   }));
 
-  const weekStart = new Date(now.getTime() - 7 * 86_400_000);
-  const done = sessions.filter((s) => s.created_at && new Date(s.created_at) >= weekStart).length;
+  // Days, not sessions: a mixed set is saved as one session per section.
+  const done = daysPracticed(sessions.filter((s) => s.created_at).map(sessionDay), isoDay(now));
 
   const tasks: PlanTask[] = [];
+  const isNew = !sessions.length;
+  const lastTest = lastTestDay(sessions);
+  const oldest = sessions[sessions.length - 1];
+  const firstDay = oldest?.created_at ? sessionDay(oldest) : null;
 
-  if (dueReviewCount > 0) {
-    tasks.push({
-      id: "review",
-      kind: "review",
-      section: "rw",
-      category: null,
-      difficulty: "all",
-      count: dueReviewCount,
-      title: `Review ${dueReviewCount} missed question${dueReviewCount === 1 ? "" : "s"}`,
-      reason: "Questions you missed before, back for another try.",
-    });
+  if (isNew) {
+    tasks.push({ id: "check", kind: "check", title: "Take the starting check", reason: `${CHECK_QUESTIONS} mixed questions for a rough score range.` });
   }
-
-  for (const f of focus) {
-    tasks.push({
-      id: `drill-${f.section}-${f.id}`,
-      kind: "drill",
-      section: f.section,
-      category: f.id,
-      difficulty: pickDifficulty(f.accuracy),
-      count: DRILL_COUNT,
-      title: `Practice ${f.label}`,
-      reason:
-        f.accuracy != null
-          ? `One of your weakest areas (${f.accuracy}% recent accuracy).`
-          : "A focus area worth more reps.",
-    });
+  if (!isNew && practiceTestDue(isoDay(now), testDate, lastTest, firstDay)) {
+    tasks.push({ id: "test", kind: "test", title: "Take a full practice test", reason: "The best check on what still needs work." });
   }
-
-  // New student with no score yet and nothing flagged: get a baseline so the
-  // plan has something to target next week.
-  if (!focus.length && currentEstimate == null) {
+  tasks.push({
+    id: "today",
+    kind: "today",
+    title: "Today’s session",
+    reason: dueReviewCount > 0
+      ? `${study.minutes} minutes: reviews that are due and the skills worth the most points.`
+      : `${study.minutes} minutes on the skills worth the most points.`,
+  });
+  for (const p of (stats?.priorities ?? []).slice(0, TOP_SKILLS)) {
     tasks.push({
-      id: "diag-rw",
-      kind: "diagnostic",
-      section: "rw",
-      category: null,
-      difficulty: "all",
-      count: 0,
-      title: "Take a Reading & Writing section",
-      reason: "Establish a baseline so your plan can target the right skills.",
-    });
-    tasks.push({
-      id: "diag-math",
-      kind: "diagnostic",
-      section: "math",
-      category: null,
-      difficulty: "all",
-      count: 0,
-      title: "Take a Math section",
-      reason: "Establish a baseline Math score.",
+      id: `skill-${p.skill}`,
+      kind: "skill",
+      section: p.section,
+      skill: p.skill,
+      title: p.label,
+      reason: [
+        `About ${p.perTest} question${p.perTest === 1 ? "" : "s"} per test`,
+        p.accuracy != null ? `${p.accuracy}% right so far` : "not practiced yet",
+      ].join(", "),
     });
   }
 
@@ -168,7 +149,8 @@ export function buildPlan(input: {
     testDate,
     weakDomains,
     dueReviewCount,
-    weekProgress: { done, goal: WEEKLY_SESSION_GOAL },
+    weekProgress: { done, goal: study.days.length },
+    lastTest,
     tasks,
   };
 }

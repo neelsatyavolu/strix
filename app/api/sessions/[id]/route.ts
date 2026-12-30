@@ -1,7 +1,45 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { sectionScoreRange, routeModule2 } from "@/lib/scoring/curve";
 import { isValueCorrect, questionHasKey } from "@/lib/practice/grading.mjs";
+import { MISS_VALUES } from "@/lib/study/misses.mjs";
+
+const MissBody = z.object({
+  questionId: z.string().min(1).max(200),
+  missReason: z.enum(MISS_VALUES as [string, ...string[]]).nullable(),
+});
+
+// PATCH /api/sessions/:id: record why the student missed one question, from the
+// review of a finished session. Kept in the question's snapshot.
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ success: false, error: "Not signed in" }, { status: 401 });
+
+  const parsed = MissBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ success: false, error: "Invalid body" }, { status: 400 });
+
+  const { data: row, error } = await supabase
+    .from("session_questions")
+    .select("id, snapshot")
+    .eq("session_id", id)
+    .eq("user_id", user.id)
+    .eq("external_id", parsed.data.questionId)
+    .limit(1)
+    .maybeSingle();
+  if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  if (!row) return NextResponse.json({ success: false, error: "Question not found" }, { status: 404 });
+
+  const { error: saveError } = await supabase
+    .from("session_questions")
+    .update({ snapshot: { ...(row.snapshot as object), missReason: parsed.data.missReason } })
+    .eq("id", row.id)
+    .eq("user_id", user.id);
+  if (saveError) return NextResponse.json({ success: false, error: saveError.message }, { status: 500 });
+  return NextResponse.json({ success: true });
+}
 
 // DELETE /api/sessions/:id — permanently remove one of the caller's own
 // sessions. Scoped to user_id so a tutor can't delete a student's history;

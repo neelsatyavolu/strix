@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Flag, EllipsisVertical, Highlighter } from "lucide-react";
+import { ChevronDown, ChevronUp, Flag, Highlighter } from "lucide-react";
 import t from "./TestMock.module.css";
 
 const OPTIONS = [
@@ -37,10 +37,6 @@ export default function TestMock() {
           <span className={t.tool}>
             <Highlighter />
             <span>Highlight</span>
-          </span>
-          <span className={t.tool}>
-            <EllipsisVertical />
-            <span>More</span>
           </span>
         </div>
       </div>

@@ -1,0 +1,6 @@
+.rows { display: flex; flex-direction: column; gap: 14px; margin: 0; font: var(--role-body); }
+.row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 28px; align-items: center; gap: 16px; color: var(--text-primary); }
+.row dd { margin: 0; text-align: right; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.track { height: 6px; border-radius: var(--radius-pill); background: var(--track); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+@media (max-width: 720px) { .row { grid-template-columns: 124px minmax(0, 1fr) 24px; gap: 12px; } }

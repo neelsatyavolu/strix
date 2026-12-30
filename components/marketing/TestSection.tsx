@@ -29,7 +29,7 @@ export default function TestSection() {
   return (
     <section id="test" className={s.section} aria-labelledby="test-title">
       <div className={s.wrap}>
-        <div className={s.head}>
+        <div className={s.head} data-rise="each">
           <h2 id="test-title" className={s.h2}>
             The real test, not a lookalike.
           </h2>
@@ -42,7 +42,7 @@ export default function TestSection() {
         <div className={s.visual} data-rise>
           <TestMock />
         </div>
-        <ul className={s.points}>
+        <ul className={s.points} data-rise="each">
           {POINTS.map(({ icon: Icon, title, body }) => (
             <li key={title} className={s.point}>
               <Icon aria-hidden />

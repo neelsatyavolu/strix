@@ -7,6 +7,7 @@ import { InsightCard } from '@/components/sixteen/stats/InsightCard';
 import { recentAcc } from '@/components/sixteen/stats/shared';
 import { useInsight } from '@/lib/ai/insights';
 import ScoreChart from './ScoreChart';
+import { MissReasons } from './MissReasons';
 import ActivityGrid from './ActivityGrid';
 import { DomainList, sectionColor } from './DomainList';
 import { overallBaseline, topicsPayload, RECENCY_NOTE } from './insights';
@@ -75,6 +76,7 @@ export default function OverviewTab({ stats, sessions, go, studentId, readOnly, 
           <SubjectCard section="math" stats={stats} onOpen={() => onTabChange('math')} />
         </div>
       </Section>
+      <MissReasons misses={stats.misses} readOnly={readOnly} />
       <OverallInsight cats={skills.all} studentId={studentId} />
       {skills.strongest.length > 0 && (
         <div className={s.twoCol} data-reflow>

@@ -25,6 +25,8 @@ const QuestionResult = z.object({
   is_correct: z.boolean(),
   time_ms: z.number().int().nullable().optional(),
   flagged: z.boolean().optional().default(false),
+  // Right, but the student says it was a guess: goes into Review anyway.
+  guessed: z.boolean().optional(),
 });
 
 const SaveSession = z.object({
@@ -166,7 +168,7 @@ export async function GET(req: NextRequest) {
   const scope = await resolveTargetUser(supabase, user.id, req.nextUrl.searchParams.get("studentId"));
   if ("error" in scope) return NextResponse.json({ success: false, error: scope.error }, { status: scope.status });
 
-  const limit = Math.min(50, Math.max(1, Number(req.nextUrl.searchParams.get("limit") ?? 8)));
+  const limit = Math.min(200, Math.max(1, Number(req.nextUrl.searchParams.get("limit") ?? 8)));
   const { data, error } = await supabase
     .from("practice_sessions")
     .select("id, mode, section, config, score_correct, score_total, accuracy, scaled_score, submitted_at, created_at")

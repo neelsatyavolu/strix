@@ -24,7 +24,7 @@ const RESTORABLE = new Set([
   'dashboard', 'practice', 'practice-setup', 'question-bank', 'review', 'plan',
   'progress', 'stats', 'sessions', 'practice-tests', 'practice-modules', 'practice-sections',
   'category-detail', 'session-detail', 'test-review', 'vocabulary', 'tutor', 'tutor-invite',
-  'tutor-chat', 'student-assignments', 'tutor-assignments', 'settings', 'dev',
+  'tutor-chat', 'student-assignments', 'tutor-assignments', 'settings', 'guides', 'dev',
 ]);
 
 function hashFor({ view, params }) {

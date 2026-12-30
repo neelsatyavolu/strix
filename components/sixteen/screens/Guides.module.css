@@ -1,0 +1,5 @@
+.basics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px 32px; margin: 0; }
+.basics dt { margin-bottom: 4px; font: var(--role-title-sm); color: var(--text-primary); }
+.basics dd { margin: 0; font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 20px; align-items: start; margin-top: var(--section-gap); }
+@media (max-width: 720px) { .columns > div + div { margin-top: var(--section-gap); } }

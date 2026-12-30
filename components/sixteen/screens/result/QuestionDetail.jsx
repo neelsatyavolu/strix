@@ -6,6 +6,7 @@ import TeachRegion from '@/components/tutor/TeachRegion';
 import { useTeach } from '@/components/tutor/TeachContext';
 import { regionId } from '@/lib/tutor/anchors';
 import { cx } from '@/components/sixteen/core/cx';
+import { MissPicker } from '@/components/sixteen/study/MissPicker';
 import { DIFFICULTY_LABEL } from './format';
 import s from './QuestionDetail.module.css';
 
@@ -14,13 +15,15 @@ import s from './QuestionDetail.module.css';
  * the key, explanation, AI explain). Teach regions keep tutor annotations
  * anchored; a tutor in teaching mode can pull the student to this question.
  */
-export function QuestionDetail({ item }) {
+export function QuestionDetail({ item, miss = null }) {
   const [open, setOpen] = React.useState(false);
   const teach = useTeach();
   const { question: q, response, isCorrect } = item;
   const yourLetter = response?.value;
   const isMcq = q.type !== 'spr' && (q.choices?.length ?? 0) > 0;
   const correct = Array.isArray(q.correct) ? q.correct : [];
+  const picked = miss?.picks[q.id];
+  const reason = picked ? picked.value : response?.missReason ?? q.missReason ?? null;
   const showStudent = teach?.role === 'tutor' && teach.on;
 
   return (
@@ -93,6 +96,13 @@ export function QuestionDetail({ item }) {
         <Reveal open={open}>
           <div className={cx('cb-stem', s.rationale)} dangerouslySetInnerHTML={{ __html: q.rationaleHtml }} />
         </Reveal>
+      )}
+
+      {!isCorrect && yourLetter && miss?.canPick(q) && (
+        <div>
+          <MissPicker value={reason} onPick={(value) => miss.pick(q, value, reason)} />
+          {picked?.failed && <p role="alert" className={s.missFailed}>That didn’t save. Try again.</p>}
+        </div>
       )}
 
       {!isCorrect && <ExplainPanel question={q} choice={yourLetter} />}

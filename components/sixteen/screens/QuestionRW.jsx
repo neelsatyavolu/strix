@@ -9,6 +9,8 @@ import ModuleCountdown from '@/components/sixteen/test/ModuleCountdown';
 import { PaletteOverlay } from '@/components/sixteen/test/PaletteOverlay';
 import ModuleReview from '@/components/sixteen/test/ModuleReview';
 import { DirectionsModal, DoneAlreadyButton, DrillFeedback, EliminatorToggle } from '@/components/sixteen/test/QuestionAids';
+import { AfterAnswer } from '@/components/sixteen/test/AfterAnswer';
+import { GuideDialog } from '@/components/sixteen/study/Guide';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useLiveBroadcast } from '@/components/sixteen/session/LiveBroadcastContext';
 import TeachRegion from '@/components/tutor/TeachRegion';
@@ -39,6 +41,8 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
   const [eliminator, setEliminator] = React.useState(false);
   const [elim, setElim] = React.useState({}); // questionId -> Set(letters)
   const [directionsOpen, setDirectionsOpen] = React.useState(false);
+  const [guideOpen, setGuideOpen] = React.useState(false);
+  const closeGuide = React.useCallback(() => setGuideOpen(false), []);
   const closeDirections = React.useCallback(() => setDirectionsOpen(false), []);
   const [annotate, setAnnotate] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
@@ -122,7 +126,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
     setReviewOpen(true);
   };
 
-  const title = session.activeModule?.label === 'Drill' ? 'Reading & Writing drill' : `Reading & Writing, ${session.activeModule?.label || 'Module 1'}`;
+  const title = session.config?.study ? session.activeModule?.label : session.activeModule?.label === 'Drill' ? 'Reading & Writing drill' : `Reading & Writing, ${session.activeModule?.label || 'Module 1'}`;
   const answered = session.answeredCount;
   const liveCorrect = (session.result?.review || []).filter((r) => r.response?.value && r.isCorrect).length;
   const liveAcc = answered ? Math.round((liveCorrect / answered) * 100) : 0;
@@ -148,7 +152,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
           <ExitTest mode={session.mode} onConfirm={() => session.exitSession(go)} />
           <ToolButton label="Annotate" icon="pencil-line" active={annotate} onClick={() => setAnnotate((a) => !a)} />
           <ToolButton label="Tutor" icon="message-circle" active={tutorOn} onClick={() => setTutorOn(!tutorOn)} />
-          <ToolButton label="More" icon="more-vertical" />
+          {isDrill && <ToolButton label="Guide" icon="book-open" active={guideOpen} onClick={() => setGuideOpen(true)} />}
         </>}
       />
 
@@ -189,6 +193,11 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
                 <FlagButton marked={marked} onClick={() => session.toggleFlag()} />
               </>}
             />
+            {q.teach && isDrill && (
+              <button type="button" className={`${chrome.linkBtn} ${chrome.teach}`} onClick={() => setGuideOpen(true)}>
+                See how to do this kind of question
+              </button>
+            )}
             <TeachRegion id={regionId(q.id, 'stem')}>
               <Highlightable
                 className="cb-stem"
@@ -217,6 +226,16 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
               ))}
             </div>
             {isDrill && <DrillFeedback solved={solved} triedAny={triedWrong.size > 0} rationaleHtml={q.rationaleHtml} />}
+            {isDrill && (
+              <AfterAnswer
+                key={`after-${q.id}`}
+                done={solved}
+                missed={triedWrong.size > 0}
+                response={resp}
+                onNote={session.noteAnswer}
+                onGuide={() => setGuideOpen(true)}
+              />
+            )}
             {canDismiss && (
               <DoneAlreadyButton
                 busy={dismissing}
@@ -250,6 +269,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
         onReviewAll={onReviewAll}
       />
 
+      <GuideDialog skill={q.skill} open={guideOpen} onClose={closeGuide} />
       <DirectionsModal open={directionsOpen} onClose={closeDirections}>
         {RW_DIRECTIONS.map((p) => <p key={p} className={dialogs.dialogText}>{p}</p>)}
       </DirectionsModal>

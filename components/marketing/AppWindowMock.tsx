@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   ChartLine,
   BookA,
+  BookOpen,
   MessageCircle,
   ChevronRight,
   Repeat,
@@ -25,6 +26,7 @@ const NAV: readonly NavItem[] = [
   { label: "Progress", icon: ChartLine },
 ];
 const TOOLS: readonly NavItem[] = [
+  { label: "Guides", icon: BookOpen },
   { label: "Vocabulary", icon: BookA },
   { label: "Tutor", icon: MessageCircle },
 ];
@@ -133,7 +135,7 @@ function Dashboard() {
 
       <div className={m.pair}>
         <div>
-          <div className={m.heading}>Skills to focus on</div>
+          <div className={m.heading}>Worth the most points</div>
           <div className={m.list}>
             {FOCUS.map((f) => (
               <div key={f.skill} className={m.row}>
@@ -173,7 +175,7 @@ export default function AppWindowMock() {
     <div
       className={m.window}
       role="img"
-      aria-label="The Strix app: a sidebar with Home, Practice, Review, Plan, Progress, Vocabulary and Tutor, and a Home screen showing the next drill to resume, an estimated score of 1410, and the skills to focus on."
+      aria-label="The Strix app: a sidebar with Home, Practice, Review, Plan, Progress, Guides, Vocabulary and Tutor, and a Home screen showing the next drill to resume, an estimated score of 1410, and the skills to focus on."
     >
       <Sidebar />
       <div className={m.main}>

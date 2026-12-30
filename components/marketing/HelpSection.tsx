@@ -99,7 +99,7 @@ export default function HelpSection() {
   return (
     <section id="help" className={s.section} aria-labelledby="help-title">
       <div className={s.wrap}>
-        <div className={s.head}>
+        <div className={s.head} data-rise="each">
           <h2 id="help-title" className={s.h2}>
             Help when you want it.
           </h2>
@@ -108,7 +108,7 @@ export default function HelpSection() {
             question, and the answer is always yours to give.
           </p>
         </div>
-        <div className={h.grid} data-rise>
+        <div className={h.grid} data-rise="each">
           <article className={h.card}>
             <h3 className={h.title}>An AI tutor on the ChatGPT or Grok you already pay for.</h3>
             <p className={h.body}>

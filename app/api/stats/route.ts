@@ -5,6 +5,11 @@ import { RW_DOMAINS, MATH_DOMAINS, DOMAIN_TO_CATEGORY } from "@/lib/cb/domains";
 import { SKILLS } from "@/lib/cb/skills";
 import { rescoreSessions } from "@/lib/scoring/rescore";
 import type { Section } from "@/lib/cb/types";
+import { skillLabel } from "@/lib/cb/skills";
+import { combineEstimates } from "@/lib/study/estimate.mjs";
+import { knownScores, type SectionScores } from "@/lib/study/history";
+import { tallyMisses } from "@/lib/study/misses.mjs";
+import { rankSkills } from "@/lib/study/skills.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,6 +51,8 @@ const FOCUS_MIN_ATTEMPTS = 3;
 // Don't recommend a category the student has already mastered — anything at
 // 100% recent accuracy isn't a "skill to focus on".
 const FOCUS_MAX_ACCURACY = 100;
+// How many recent misses to look at for the student's most common reasons.
+const MISS_LIMIT = 60;
 // How many weak skills to surface on the dashboard.
 const FOCUS_COUNT = 2;
 
@@ -271,9 +278,49 @@ export async function GET(req: NextRequest) {
   const rwScore = latestScore("rw");
   const mathScore = latestScore("math");
 
+  // The starting check's rough range, used until there is a full-section score.
+  type Range = { mid: number; low: number; high: number };
+  const newestFirst = [...(sessions ?? [])].reverse();
+  const checkOf = (section: Section) =>
+    (newestFirst.find((s) => s.section === section && (s.config as { estimate?: unknown } | null)?.estimate)
+      ?.config as { estimate?: Range } | undefined)?.estimate ?? null;
+  const check = { rw: checkOf("rw"), math: checkOf("math") };
+
+  const [{ data: profile }, { data: missed }] = await Promise.all([
+    supabase.from("profiles").select("defaults").eq("id", targetId).maybeSingle(),
+    supabase
+      .from("session_questions")
+      .select("reason:snapshot->>missReason")
+      .eq("user_id", targetId)
+      .not("snapshot->>missReason", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(MISS_LIMIT),
+  ]);
+  const known: SectionScores = knownScores(newestFirst, profile?.defaults);
+
+  // Skills by how many points they are likely to be worth to this student.
+  const answered = (answers ?? []).flatMap((row) => {
+    const sq = (row as { session_questions: { section: Section; skill?: string } | { section: Section; skill?: string }[] }).session_questions;
+    const meta = Array.isArray(sq) ? sq[0] : sq;
+    if (!meta?.skill || !String((row as { value: unknown }).value ?? "").trim()) return [];
+    return [{ section: meta.section, skill: meta.skill, isCorrect: !!row.is_correct, at: row.created_at as string }];
+  });
+  const priorities = rankSkills(answered, known).map((r) => ({
+    section: r.section,
+    skill: r.skill,
+    label: skillLabel(r.skill),
+    done: r.done,
+    accuracy: r.done ? Math.round((r.correct / r.done) * 100) : null,
+    mastery: Math.round(r.mastery * 100),
+    perTest: r.perTest,
+  }));
+
   return NextResponse.json({
     success: true,
     data: {
+      check: check.rw || check.math ? { ...check, total: combineEstimates(check.rw, check.math) } : null,
+      priorities,
+      misses: tallyMisses((missed ?? []).map((m) => (m as { reason: string | null }).reason)).map(({ value, count }) => ({ value, count })),
       scores: {
         rw: rwScore,
         math: mathScore,

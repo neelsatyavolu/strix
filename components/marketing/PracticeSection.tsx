@@ -5,18 +5,18 @@ import p from "./Practice.module.css";
 const STEPS = [
   {
     icon: Target,
-    title: "Drill any skill",
-    body: "Pick a domain and skill, set the difficulty, and work real questions with the official explanations.",
+    title: "A daily session that fits your time",
+    body: "Pick 10, 20, 30 or 45 minutes. You get a mix of the skills worth the most points to you, at a level you can learn from.",
   },
   {
     icon: RotateCcw,
-    title: "Review what you missed",
-    body: "Missed questions come back on a schedule until they stick. SAT vocabulary works the same way.",
+    title: "Mistakes that come back",
+    body: "Say why you missed it, then meet the same skill again on a new question. The gaps are spaced to fit your test date.",
   },
   {
     icon: CalendarCheck,
-    title: "Follow a plan built from your results",
-    body: "Progress shows accuracy by domain and skill, and your weekly plan turns it into the next thing to do.",
+    title: "A plan that starts where you are",
+    body: "A 20-minute check gives you a rough score range, and a one-minute guide shows the method for every skill.",
   },
 ] as const;
 
@@ -48,7 +48,7 @@ function PracticeVisual() {
     <div
       className={p.stage}
       role="img"
-      aria-label="Strix practice views: focus skills ranked by accuracy with a Drill button, 12 review questions due today, and this week's plan with three of five sessions done."
+      aria-label="Strix practice views: focus skills with accuracy and a Drill button, 12 review questions due today, and this week's plan with three of five days done."
     >
       <div className={p.card}>
         <div className={p.cardHead}>
@@ -85,7 +85,7 @@ function PracticeVisual() {
               </span>
             ))}
           </div>
-          <div className={p.caption}>3 of 5 sessions done</div>
+          <div className={p.caption}>3 of 5 days done</div>
         </div>
       </div>
     </div>
@@ -97,10 +97,10 @@ export default function PracticeSection() {
     <section id="practice" className={s.section} aria-labelledby="practice-title">
       <div className={`${s.wrap} ${s.split}`}>
         <div>
-          <h2 id="practice-title" className={s.h2}>
+          <h2 id="practice-title" className={s.h2} data-rise>
             Practice that knows what to fix.
           </h2>
-          <ul className={s.steps}>
+          <ul className={s.steps} data-rise="each">
             {STEPS.map(({ icon: Icon, title, body }) => (
               <li key={title}>
                 <Icon aria-hidden />

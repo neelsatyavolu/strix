@@ -103,6 +103,7 @@ function SessionDetail({ id, readOnly = false, studentName }) {
             review={data.review}
             filter={filter}
             onFilterChange={setFilter}
+            savedIds={readOnly ? null : { [section]: id }}
             revealQid={gotoQid}
             revealSeq={gotoSeq}
             emptyTitle="No questions recorded for this session"

@@ -1,12 +1,17 @@
 // Leitner-box spaced repetition for missed questions.
 //
-// A missed question enters box 1 (due immediately, so it surfaces right away and
-// keeps surfacing until answered correctly). Each time it's answered correctly on
+// A missed question enters box 1 (due half a day later: a retry a minute after
+// reading the explanation tests memory of the answer, not the skill). Each time it's answered correctly on
 // review it advances a box and the next-due interval grows; a miss resets it to
 // box 1. Once it clears the last box it has graduated (mastered) and stops
-// resurfacing. Intervals are capped so nothing is ever scheduled past the test date.
+// resurfacing. The whole ladder stretches or squeezes to fit the time left before
+// the test, and nothing is ever scheduled past it.
 
-export const INTERVALS_DAYS = [0, 1, 3, 7, 16]; // box 1..5 (box 1 = due now)
+import { reviewStretch } from '../study/pacing.mjs';
+
+export const INTERVALS_DAYS = [0.5, 1, 3, 7, 16]; // box 1..5
+const LADDER_DAYS = INTERVALS_DAYS.reduce((sum, d) => sum + d, 0);
+const MIN_INTERVAL_DAYS = 0.5;
 export const MAX_BOX = INTERVALS_DAYS.length;
 
 // The box a question moves to after an attempt. A correct answer advances one
@@ -28,7 +33,9 @@ export function addDays(from: Date, days: number): Date {
 // Next due date for a box, never scheduled past the test date — a question still
 // due before the test helps more than one parked after it.
 export function dueAt(box: number, now: Date, testDate: Date | null): Date {
-  const due = addDays(now, intervalDays(box));
+  const daysLeft = testDate ? (testDate.getTime() - now.getTime()) / 86_400_000 : null;
+  const days = Math.max(MIN_INTERVAL_DAYS, intervalDays(box) * reviewStretch(daysLeft, LADDER_DAYS));
+  const due = addDays(now, days);
   if (testDate && testDate.getTime() > now.getTime() && due.getTime() > testDate.getTime()) {
     return testDate;
   }

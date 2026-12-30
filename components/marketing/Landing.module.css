@@ -6,7 +6,7 @@
 .skip { position: absolute; left: 16px; top: -64px; z-index: var(--z-toast); padding: 10px 16px; border-radius: var(--radius-md); background: var(--action); color: var(--on-action); font: 500 14px/1.4 var(--font-sans); }
 .skip:focus { top: 12px; }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.wrap { max-width: 1680px; margin: 0 auto; padding: 0 clamp(24px, 3.4vw, 64px); }
 .narrow { max-width: 780px; margin: 0 auto; padding: 0 40px; }
 
 /* ── Buttons ─────────────────────────────────────────────── */
@@ -45,16 +45,16 @@
 /* ── Hero: headline and pitch share a baseline, the app sits under both ── */
 .hero { padding-top: 88px; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 64px; align-items: end; }
-.heroTitle { font: 600 clamp(52px, 8vw, 108px)/0.96 var(--font-sans); letter-spacing: -0.035em; text-wrap: balance; }
+.heroTitle { font: 600 clamp(52px, 8.6vw, 148px)/0.96 var(--font-sans); letter-spacing: -0.035em; text-wrap: balance; }
 .heroSub { font-size: 18px; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
 .ctaRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .fineprint { margin-top: 14px; font-size: 14px; color: var(--text-secondary); }
 .stage { margin-top: 64px; }
 
 /* ── Sections ────────────────────────────────────────────── */
-.section { padding-top: 144px; }
+.section { padding-top: 128px; }
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 64px; align-items: end; }
-.h2 { font: 600 clamp(36px, 4.8vw, 60px)/1.02 var(--font-sans); letter-spacing: -0.028em; text-wrap: balance; }
+.h2 { font: 600 clamp(36px, 4.8vw, 80px)/1.02 var(--font-sans); letter-spacing: -0.028em; text-wrap: balance; }
 .lede { font-size: 17px; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
 .visual { margin-top: 48px; }
 
@@ -73,15 +73,15 @@
 .steps p { font-size: 15px; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
 
 /* ── Scoring: the two eyes ───────────────────────────────── */
-.scoringWrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
-.scoring { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 96px; align-items: center; margin-top: 144px; padding-block: 72px; padding-inline: 72px; border-radius: 24px; background: var(--surface-sidebar); }
+.scoringWrap { max-width: 1680px; margin: 0 auto; padding: 0 clamp(24px, 3.4vw, 64px); }
+.scoring { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(56px, 7vw, 136px); align-items: center; margin-top: 128px; padding-block: 72px; padding-inline: 72px; border-radius: 24px; background: var(--surface-sidebar); }
 .scale { display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 252px; }
 .scaleCaption { font-size: 14px; color: var(--text-secondary); }
-.scoringTitle { font: 600 clamp(28px, 3.2vw, 40px)/1.08 var(--font-sans); letter-spacing: -0.02em; text-wrap: balance; }
-.scoringBody { margin-top: 16px; max-width: 56ch; font-size: 17px; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+.scoringTitle { font: 600 clamp(28px, 3.6vw, 60px)/1.06 var(--font-sans); letter-spacing: -0.02em; text-wrap: balance; }
+.scoringBody { margin-top: 20px; max-width: 64ch; font-size: clamp(17px, 1.15vw, 20px); line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
 
 /* ── Final CTA ───────────────────────────────────────────── */
-.final { display: flex; flex-direction: column; align-items: center; padding: 144px 0 136px; text-align: center; }
+.final { display: flex; flex-direction: column; align-items: center; padding: 128px 0; text-align: center; }
 .final .lede { max-width: 46ch; margin: 16px auto 0; text-wrap: balance; }
 .final .ctaRow { justify-content: center; margin-top: 32px; }
 .appIcon { width: 88px; height: 88px; margin: 0 auto 28px; border-radius: 20px; }
@@ -116,6 +116,8 @@
   .points { grid-template-columns: minmax(0, 1fr); margin-top: 32px; gap: 24px; }
   .scoringWrap { padding: 0 16px; }
   .scoring { grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 96px; padding: 36px 20px; }
+  .scale { min-height: 0; }
+  .scale > :first-child { zoom: 0.74; }
   .final { padding: 96px 0; }
   .ctaRow { width: 100%; }
   .ctaRow .btn { flex: 1 1 200px; }

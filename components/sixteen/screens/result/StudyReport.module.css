@@ -1,0 +1,8 @@
+.check { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; }
+.today { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 24px; }
+.reason { display: flex; gap: 14px; margin-top: 12px; }
+.reason svg { flex-shrink: 0; margin-top: 1px; color: var(--text-secondary); }
+.reasonTitle { font: var(--role-title-sm); color: var(--text-primary); }
+.reasonBody { margin-top: 4px; max-width: 68ch; font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
+@media (max-width: 720px) { .check { justify-content: center; text-align: center; }
+  .check > :last-child { align-items: center; } }

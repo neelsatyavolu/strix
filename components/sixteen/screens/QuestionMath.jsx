@@ -12,6 +12,8 @@ import ModuleReview from '@/components/sixteen/test/ModuleReview';
 import DesmosPanel from '@/components/sixteen/test/DesmosPanel';
 import { DirectionsModal, DoneAlreadyButton, DrillFeedback, EliminatorToggle } from '@/components/sixteen/test/QuestionAids';
 import { FormulaSheet, GridIn } from '@/components/sixteen/test/MathAids';
+import { AfterAnswer } from '@/components/sixteen/test/AfterAnswer';
+import { GuideDialog } from '@/components/sixteen/study/Guide';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useLiveBroadcast } from '@/components/sixteen/session/LiveBroadcastContext';
 import { throttle } from '@/lib/tutor/throttle';
@@ -51,6 +53,8 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   const calcShown = usePresence(calcOpen);
   const formulaShown = usePresence(formulaOpen);
   const [directionsOpen, setDirectionsOpen] = React.useState(false);
+  const [guideOpen, setGuideOpen] = React.useState(false);
+  const closeGuide = React.useCallback(() => setGuideOpen(false), []);
   const closeDirections = React.useCallback(() => setDirectionsOpen(false), []);
   const [eliminator, setEliminator] = React.useState(false);
   const [elim, setElim] = React.useState({});
@@ -157,7 +161,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
     setReviewOpen(true);
   };
 
-  const title = session.activeModule?.label === 'Drill' ? 'Math drill' : `Math, ${session.activeModule?.label || 'Module 1'}`;
+  const title = session.config?.study ? session.activeModule?.label : session.activeModule?.label === 'Drill' ? 'Math drill' : `Math, ${session.activeModule?.label || 'Module 1'}`;
   const answered = session.answeredCount;
   const liveCorrect = (session.result?.review || []).filter((r) => r.response?.value && r.isCorrect).length;
   const liveAcc = answered ? Math.round((liveCorrect / answered) * 100) : 0;
@@ -185,7 +189,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
           <ToolButton label="Reference" icon="book-marked" active={formulaOpen} onClick={() => setFormulaOpen(!formulaOpen)} />
           <ToolButton label="Annotate" icon="pencil-line" active={annotate} onClick={() => setAnnotate((a) => !a)} />
           <ToolButton label="Tutor" icon="message-circle" active={tutorOn} onClick={() => setTutorOn(!tutorOn)} />
-          <ToolButton label="More" icon="more-vertical" />
+          {isDrill && <ToolButton label="Guide" icon="book-open" active={guideOpen} onClick={() => setGuideOpen(true)} />}
         </>}
       />
 
@@ -220,6 +224,11 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
                   style={{ marginBottom: 18 }}
                 />
               </TeachRegion>
+            )}
+            {q.teach && isDrill && (
+              <button type="button" className={`${chrome.linkBtn} ${chrome.teach}`} onClick={() => setGuideOpen(true)}>
+                See how to do this kind of question
+              </button>
             )}
             <TeachRegion id={regionId(q.id, 'stem')}>
               <Highlightable
@@ -276,6 +285,16 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
                 onShowAnswer={q.type === 'spr' ? session.showDrillAnswer : null}
               />
             )}
+            {isDrill && (
+              <AfterAnswer
+                key={`after-${q.id}`}
+                done={solved || revealed}
+                missed={triedWrong.size > 0}
+                response={resp}
+                onNote={session.noteAnswer}
+                onGuide={() => setGuideOpen(true)}
+              />
+            )}
             {canDismiss && (
               <DoneAlreadyButton
                 busy={dismissing}
@@ -321,6 +340,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
         onReviewAll={onReviewAll}
       />
 
+      <GuideDialog skill={q.skill} open={guideOpen} onClose={closeGuide} />
       <DirectionsModal open={directionsOpen} onClose={closeDirections}>
         {MATH_DIRECTIONS.map((p) => <p key={p} className={dialogs.dialogText}>{p}</p>)}
       </DirectionsModal>

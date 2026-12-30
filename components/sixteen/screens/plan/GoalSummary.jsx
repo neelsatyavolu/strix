@@ -49,7 +49,7 @@ export default function GoalSummary({ plan, go, readOnly = false, firstName = nu
           <Metric
             label="Current estimate"
             value={plan.currentEstimate ?? '—'}
-            hint={plan.currentEstimate == null ? 'Finish a section to get one' : 'Latest total'}
+            hint={plan.currentEstimate == null ? 'Take the starting check to get one' : 'Your latest'}
           />
           {gap != null && (
             <Metric

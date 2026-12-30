@@ -1,11 +1,16 @@
+import { CHECK_MINUTES, CHECK_QUESTIONS } from '@/lib/study/compose.mjs';
 import { dueLabel, plural, resumableLabel } from './helpers';
 
+const todayBody = (due) => (due > 0
+  ? 'Some questions you’ve missed before, mixed with the skills worth the most points to you.'
+  : 'A mix of the skills worth the most points to you.');
+
 // Build the student's "Up next" candidates in priority order:
-// resume > tutor assignments > due reviews > weakest skill > score estimate >
-// keep going (or, for a brand-new student, a welcome step).
+// resume > tutor assignments > practice test due > starting check (new students)
+// or today's session > reviews > score estimate > plan.
 // The first step becomes the hero; later steps with a `chip` are shown as
 // smaller secondary options. `act` supplies the handlers.
-export function buildSteps({ resumable, assignments, reviewDue, focus, hasData, scores, firstName }, act) {
+export function buildSteps({ resumable, assignments, reviewDue, hasData, isNew, scores, testDue, doneToday, nextDay, minutes }, act) {
   const steps = [];
 
   if (resumable) {
@@ -38,29 +43,46 @@ export function buildSteps({ resumable, assignments, reviewDue, focus, hasData, 
     });
   }
 
-  if (reviewDue > 0) {
+  if (testDue) {
     steps.push({
-      key: 'review',
-      icon: 'repeat',
-      title: `${plural(reviewDue, 'question')} due for review`,
-      body: 'Revisit questions you missed, right when they are about to slip.',
-      cta: 'Start review',
-      run: () => act.go('review'),
-      chip: `${plural(reviewDue, 'review')} due`,
+      key: 'test',
+      icon: 'timer',
+      title: 'Take a full practice test today',
+      body: 'It’s the best check on what still needs work, and it builds the stamina for test day. About two and a half hours.',
+      cta: 'Choose a test',
+      run: () => act.go('practice', { tab: 'full' }),
+      chip: 'Full practice test due',
     });
   }
 
-  const weakest = focus[0];
-  if (weakest) {
+  if (isNew) {
     steps.push({
-      key: 'focus',
-      icon: 'target',
-      title: `Sharpen ${weakest.label}`,
-      body: `Your recent accuracy here is ${weakest.accuracy ?? 0}%. A 10-question drill is the fastest way to lift it.`,
-      cta: 'Practice this skill',
-      run: () => act.launchFocus(weakest),
-      chip: `Drill ${weakest.label}`,
+      key: 'check',
+      icon: 'compass',
+      title: 'Find your starting point',
+      body: `${CHECK_QUESTIONS} mixed questions, about ${CHECK_MINUTES} minutes, no timer. You’ll get a rough score range and a first list of skills to work on.`,
+      cta: 'Start the check',
+      run: act.startCheck,
+      secondary: { label: 'Skip to practice', run: () => act.startToday(minutes) },
+      chip: 'Take the starting check',
     });
+  } else {
+    steps.push({
+      key: 'today',
+      icon: 'circle-play',
+      title: doneToday ? 'You’re done for today' : 'Today’s session',
+      body: doneToday
+        ? `Come back ${nextDay}. Spacing your practice out helps it stick, but there’s more here if you want it.`
+        : todayBody(reviewDue),
+      cta: doneToday ? 'Do another' : 'Start',
+      run: () => act.startToday(minutes),
+      picksMinutes: true,
+      chip: 'Today’s session',
+    });
+  }
+
+  if (reviewDue > 0) {
+    steps.push({ key: 'review', icon: 'repeat', chip: `${plural(reviewDue, 'review')} due`, run: () => act.go('review') });
   }
 
   if (hasData && scores?.total == null) {
@@ -75,27 +97,6 @@ export function buildSteps({ resumable, assignments, reviewDue, focus, hasData, 
       cta: 'Take a full section',
       run: () => act.go('practice', { tab: 'full' }),
       chip: 'Take a full section',
-    });
-  }
-
-  if (hasData) {
-    steps.push({
-      key: 'drill',
-      icon: 'play',
-      title: 'Keep your momentum',
-      body: 'Pick any topic and run a quick drill.',
-      cta: 'Start a drill',
-      run: () => act.go('practice', { tab: 'drill' }),
-    });
-  } else {
-    steps.push({
-      key: 'welcome',
-      icon: 'sparkles',
-      title: `Welcome, ${firstName}. Let's find your starting point.`,
-      body: 'Start with a 10-question drill in any topic. We will track what you get right and point you to what to practice next.',
-      cta: 'Start your first drill',
-      run: () => act.go('practice', { tab: 'drill' }),
-      secondary: { label: 'Take a full section', run: () => act.go('practice', { tab: 'full' }) },
     });
   }
 

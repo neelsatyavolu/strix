@@ -3,6 +3,7 @@ import { Button, EmptyState, Page, Section } from '@/components/sixteen';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { ResultHeader } from './result/ResultHeader';
 import { DomainBreakdown } from './result/DomainBreakdown';
+import { StudyReport } from './result/StudyReport';
 import { QuestionList } from './result/QuestionList';
 import { MODE_LABEL, SECTION_LABEL, outcomeStats, rangeHint, tally } from './result/format';
 
@@ -11,7 +12,7 @@ import { MODE_LABEL, SECTION_LABEL, outcomeStats, rangeHint, tally } from './res
 function ScoreReport({ go }) {
   const session = usePracticeSession();
   if (session.status === 'submitted' && session.result) {
-    return <Report go={go} session={session} />;
+    return session.config?.study ? <StudyReport go={go} session={session} /> : <Report go={go} session={session} />;
   }
   return (
     <Page width="narrow">
@@ -71,7 +72,7 @@ function Report({ go, session }) {
       </Section>
 
       <Section title="Questions" description="Open any question to see the answer and explanation.">
-        <QuestionList review={r.review} />
+        <QuestionList review={r.review} savedIds={r.savedIds} />
       </Section>
     </Page>
   );

@@ -1,0 +1,48 @@
+/* Setup — same column as Onboarding, a little wider for the option rows. */
+.column { width: min(460px, 100%); }
+.stack { gap: 20px; }
+
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 9px 16px; border-radius: var(--radius-well); background: var(--surface-card); cursor: pointer; transition: var(--xn-color), var(--xn-press), box-shadow var(--dur-color) var(--ease); }
+.choice:hover { background: color-mix(in srgb, var(--text-primary) 4%, var(--surface-card)); }
+.choice:active { scale: 0.99; }
+.choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.choice:has(input:checked) { box-shadow: inset 0 0 0 2px var(--action); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.choiceText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.choiceLabel { font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); }
+.choiceHint { font: var(--role-caption); color: var(--text-secondary); }
+.check { flex-shrink: 0; color: var(--action); opacity: 0; scale: 0.6; transition: opacity var(--dur-color) var(--ease), scale var(--dur-spring) var(--spring); }
+.choice:has(input:checked) .check { opacity: 1; scale: 1; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.group { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.group legend { padding: 0; margin-bottom: 10px; }
+.group .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day { height: 44px; border-radius: var(--radius-md); background: var(--surface-card); font: var(--role-label); color: var(--text-secondary); transition: var(--xn-color), var(--xn-press); }
+.day:hover { color: var(--text-primary); }
+.day:active { scale: 0.96; }
+.day[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
+
+.plan { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius-well); background: var(--surface-sidebar); }
+.plan p { font: var(--role-body-lg); color: var(--text-primary); text-wrap: pretty; }
+
+.summary { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 20px; border-radius: var(--radius-lg); background: var(--surface-card); }
+.summary > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+.summary dt { font: var(--role-body); color: var(--text-secondary); }
+.summary dd { margin: 0; font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); text-wrap: pretty; }
+
+.basics { border-radius: var(--radius-lg); background: var(--surface-card); }
+.basics summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 20px; border-radius: var(--radius-lg); font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); cursor: pointer; list-style: none; }
+.basics summary::-webkit-details-marker { display: none; }
+.basics summary svg { color: var(--text-secondary); transition: rotate var(--dur-spring) var(--spring); }
+.basics[open] summary svg { rotate: 180deg; }
+.basics ul { list-style: none; display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 4px 20px 20px; font: var(--role-body); color: var(--text-secondary); }
+.basics strong { display: block; font-weight: var(--weight-medium); color: var(--text-primary); }
+
+.start { display: flex; flex-direction: column; gap: 6px; }
+.start h2 { font: var(--role-title-md); color: var(--text-primary); }
+.start p { font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
+.finish { display: flex; flex-direction: column; gap: 6px; }
