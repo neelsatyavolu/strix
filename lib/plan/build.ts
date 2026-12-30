@@ -115,7 +115,7 @@ export function buildPlan(input: {
       difficulty: "all",
       count: dueReviewCount,
       title: `Review ${dueReviewCount} missed question${dueReviewCount === 1 ? "" : "s"}`,
-      reason: "Spaced repetition — questions you've missed before, resurfacing now.",
+      reason: "Questions you missed before, back for another try.",
     });
   }
 

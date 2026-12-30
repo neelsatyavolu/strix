@@ -1,20 +1,23 @@
 'use client';
 import React from 'react';
 import * as SixteenNS from '@/components/sixteen';
+import { TabSlide, usePresence } from '@/components/sixteen';
 import renderMathInElement from 'katex/contrib/auto-render';
 import SessionStats from '@/components/sixteen/panels/SessionStats';
 import Highlightable from '@/components/sixteen/test/Highlightable';
 import { ExitTest } from '@/components/sixteen/test/ExitTest';
 import ModuleCountdown from '@/components/sixteen/test/ModuleCountdown';
+import { PaletteOverlay } from '@/components/sixteen/test/PaletteOverlay';
 import ModuleReview from '@/components/sixteen/test/ModuleReview';
 import DesmosPanel from '@/components/sixteen/test/DesmosPanel';
-import { DoneAlreadyButton, DrillFeedback, EliminatorToggle } from '@/components/sixteen/test/QuestionAids';
+import { DirectionsModal, DoneAlreadyButton, DrillFeedback, EliminatorToggle } from '@/components/sixteen/test/QuestionAids';
 import { FormulaSheet, GridIn } from '@/components/sixteen/test/MathAids';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useLiveBroadcast } from '@/components/sixteen/session/LiveBroadcastContext';
 import { throttle } from '@/lib/tutor/throttle';
 import TeachRegion from '@/components/tutor/TeachRegion';
 import { regionId } from '@/lib/tutor/anchors';
+import dialogs from '@/components/sixteen/test/dialogs.module.css';
 import chrome from '@/components/sixteen/test/chrome.module.css';
 import { TestLoading, TestMessage } from '@/components/sixteen/screens/TestStates';
 import { moduleReviewAction, moduleSubmitDisabled, moduleTimerIsRunning, moduleTimerResetKey, moduleTimerSeconds } from '@/lib/practice/sessionLogic.mjs';
@@ -26,7 +29,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   const NS = SixteenNS;
   const {
     TestHeader, DirectionsBar, Timer, TestFooter,
-    OptionRow, QuestionPalette, FlagButton, QuestionNumberBadge, ToolButton,
+    OptionRow, FlagButton, QuestionNumberBadge, ToolButton,
   } = NS;
   const session = usePracticeSession();
   const report = useLiveBroadcast();
@@ -45,11 +48,15 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [calcOpen, setCalcOpen] = React.useState(false);
   const [formulaOpen, setFormulaOpen] = React.useState(false);
+  const calcShown = usePresence(calcOpen);
+  const formulaShown = usePresence(formulaOpen);
   const [directionsOpen, setDirectionsOpen] = React.useState(false);
+  const closeDirections = React.useCallback(() => setDirectionsOpen(false), []);
   const [eliminator, setEliminator] = React.useState(false);
   const [elim, setElim] = React.useState({});
   const [annotate, setAnnotate] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  const closePalette = React.useCallback(() => setPaletteOpen(false), []);
   const [marks, setMarks] = React.useState({}); // questionId -> { stem } highlighted HTML
   const [dismissing, setDismissing] = React.useState(false);
   const timerResetKey = moduleTimerResetKey({ section: 'math', moduleKey: session.activeModule?.key });
@@ -73,7 +80,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
         });
       } catch { /* MathML renders natively; ignore KaTeX failures */ }
     }
-  }, [q?.id, q?.rationaleHtml, calcOpen, formulaOpen, marks]);
+  }, [q?.id, q?.rationaleHtml, calcOpen, formulaOpen, marks, reviewOpen]);
 
   // Stream this screen's genuinely-local UI state (highlights, strikethroughs,
   // annotate mode, timer) to a watching tutor. Selection/flag/palette/section
@@ -129,6 +136,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
     return {
       n: i + 1,
       status,
+      answered: !!session.responses[qq.id]?.value,
       marked: !!session.responses[qq.id]?.flagged,
       onClick: () => { session.goTo(i); setPaletteOpen(false); },
     };
@@ -149,15 +157,16 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
     setReviewOpen(true);
   };
 
+  const title = session.activeModule?.label === 'Drill' ? 'Math drill' : `Math, ${session.activeModule?.label || 'Module 1'}`;
   const answered = session.answeredCount;
   const liveCorrect = (session.result?.review || []).filter((r) => r.response?.value && r.isCorrect).length;
   const liveAcc = answered ? Math.round((liveCorrect / answered) * 100) : 0;
   const median = answered ? Math.round((session.result?.elapsedMs || 0) / 1000 / answered) : 0;
 
   return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--test-canvas)' }}>
+    <div className={chrome.surface}>
       <TestHeader
-        sectionLabel={session.activeModule?.label === 'Drill' ? 'Math — Drill' : `Math, ${session.activeModule?.label || 'Module 1'}`}
+        sectionLabel={title}
         timer={session.config?.timing === 'untimed' ? null : (
           <ModuleCountdown
             key={timerResetKey}
@@ -182,17 +191,16 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
 
       <DirectionsBar onDirections={() => setDirectionsOpen((v) => !v)} />
 
+      <div className={chrome.body}>
+      <TabSlide index={reviewOpen ? total : session.index} className={chrome.stage}>
       {reviewOpen ? (
         <ModuleReview
-          title={session.activeModule?.label === 'Drill' ? 'Math — Drill' : `Math — ${session.activeModule?.label || 'Module 1'}`}
+          title={title}
           items={items}
           onSelect={(n) => { session.goTo(n - 1); setReviewOpen(false); }}
-          onBack={() => setReviewOpen(false)}
-          onSubmit={() => !submitDisabled && session.finishModule(go)}
-          submitDisabled={submitDisabled}
         />
       ) : (
-        <div key={q.id} id="math-q-area" style={{ flex: 1, overflow: 'auto', position: 'relative' }}>
+        <div key={q.id} id="math-q-area" className={chrome.mathArea}>
           <div className={`${chrome.mathPane} ${calcOpen || formulaOpen ? chrome.mathPaneDocked : ''}`}>
             <QuestionNumberBadge
               n={session.index + 1}
@@ -239,7 +247,7 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
                 )}
               </TeachRegion>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
+              <div className={chrome.choices}>
                 {q.choices.map((o) => (
                   <TeachRegion key={o.letter} id={regionId(q.id, `choice-${o.letter}`)}>
                   <OptionRow
@@ -284,38 +292,38 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
               />
             )}
           </div>
-
-          {kind === 'drill' && statsOn && (
-            <SessionStats answered={answered} total={total} accuracy={liveAcc} median={median} correct={liveCorrect} incorrect={answered - liveCorrect} skipped={total - answered} hidden={false} onToggle={() => setStatsOn(false)} />
-          )}
-          {kind === 'drill' && !statsOn && (
-            <SessionStats hidden={true} onToggle={() => setStatsOn(true)} />
-          )}
         </div>
       )}
+      </TabSlide>
+      {kind === 'drill' && !reviewOpen && (
+        <SessionStats answered={answered} total={total} accuracy={liveAcc} median={median} correct={liveCorrect} incorrect={answered - liveCorrect} skipped={total - answered} hidden={!statsOn} onToggle={() => setStatsOn(!statsOn)} />
+      )}
+      </div>
 
-      {calcOpen && (
+      {calcShown && (
         <TeachRegion id={regionId(q.id, 'calc')}>
           <DesmosPanel
+            leaving={!calcOpen}
             onClose={() => setCalcOpen(false)}
             onStateChange={reportCalc}
             onGeometry={({ pos, size }) => report({ calc: { pos, size } })}
           />
         </TeachRegion>
       )}
-      {formulaOpen && <FormulaSheet onClose={() => setFormulaOpen(false)} />}
+      {formulaShown && <FormulaSheet leaving={!formulaOpen} onClose={() => setFormulaOpen(false)} />}
 
-      {paletteOpen && (
-        <div style={{ position: 'absolute', bottom: 'calc(var(--test-footer-height) + 12px)', left: '50%', transform: 'translateX(-50%)', zIndex: 20 }}>
-          <QuestionPalette
-            items={items}
-            title={session.activeModule?.label === 'Drill' ? 'Math — Drill' : `Math — ${session.activeModule?.label || 'Module 1'}`}
-            onSelect={(n) => { session.goTo(n - 1); setPaletteOpen(false); }}
-            onReviewAll={onReviewAll}
-          />
-        </div>
-      )}
-      {paletteOpen && <div onClick={() => setPaletteOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.10)', zIndex: 10 }} />}
+      <PaletteOverlay
+        open={paletteOpen}
+        onClose={closePalette}
+        items={items}
+        title={title}
+        onSelect={(n) => { session.goTo(n - 1); setPaletteOpen(false); }}
+        onReviewAll={onReviewAll}
+      />
+
+      <DirectionsModal open={directionsOpen} onClose={closeDirections}>
+        {MATH_DIRECTIONS.map((p) => <p key={p} className={dialogs.dialogText}>{p}</p>)}
+      </DirectionsModal>
 
       <TestFooter
         studentName="You"
@@ -331,5 +339,10 @@ function QuestionMath({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dr
     </div>
   );
 }
+
+const MATH_DIRECTIONS = [
+  'The questions in this section address a number of important math skills. Use of a calculator is permitted for all questions.',
+  'A reference sheet, the calculator, and these directions can be opened at any time during the test.',
+];
 
 export default QuestionMath;

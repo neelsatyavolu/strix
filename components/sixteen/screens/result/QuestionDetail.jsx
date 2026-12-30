@@ -1,11 +1,12 @@
 'use client';
 import React from 'react';
-import { Button, Icon } from '@/components/sixteen';
+import { Button, Icon, Reveal } from '@/components/sixteen';
 import { ExplainPanel } from '@/components/sixteen/stats/ExplainPanel';
 import TeachRegion from '@/components/tutor/TeachRegion';
 import { useTeach } from '@/components/tutor/TeachContext';
 import { regionId } from '@/lib/tutor/anchors';
 import { cx } from '@/components/sixteen/core/cx';
+import { DIFFICULTY_LABEL } from './format';
 import s from './QuestionDetail.module.css';
 
 /**
@@ -26,12 +27,12 @@ export function QuestionDetail({ item }) {
     <div className={s.detail}>
       {(q.difficulty || showStudent) && (
         <div className={s.head}>
-          {q.difficulty && <span className={s.caption}>Difficulty {q.difficulty}</span>}
+          {q.difficulty && <span className={s.caption}>{DIFFICULTY_LABEL[q.difficulty] ?? q.difficulty}</span>}
           {showStudent && (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
-              icon={<Icon name="eye" size={13} />}
+              icon={<Icon name="eye" size={15} />}
               onClick={() => teach.gotoQuestion(q.id)}
               title="Scroll your student to this question"
               style={{ marginLeft: 'auto' }}
@@ -84,12 +85,14 @@ export function QuestionDetail({ item }) {
 
       {q.rationaleHtml && (
         <button type="button" className={s.toggle} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
+          <Icon name="chevron-right" size={16} className={cx(s.turn, open && s.turned)} />
           {open ? 'Hide explanation' : 'Show explanation'}
         </button>
       )}
-      {open && q.rationaleHtml && (
-        <div className={cx('cb-stem', s.rationale)} dangerouslySetInnerHTML={{ __html: q.rationaleHtml }} />
+      {q.rationaleHtml && (
+        <Reveal open={open}>
+          <div className={cx('cb-stem', s.rationale)} dangerouslySetInnerHTML={{ __html: q.rationaleHtml }} />
+        </Reveal>
       )}
 
       {!isCorrect && <ExplainPanel question={q} choice={yourLetter} />}

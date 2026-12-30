@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from '../Icon';
+import { useCascade } from '../motion';
 import s from './Layout.module.css';
 import { cx } from './cx';
 
@@ -44,7 +45,7 @@ export function Section({ title, description, action, className, style, children
             {title && <h2 className={s.sectionTitle}>{title}</h2>}
             {description && <p className={s.sectionDesc}>{description}</p>}
           </div>
-          {action}
+          {action && <div className={s.sectionAction}>{action}</div>}
         </div>
       )}
       {children}
@@ -52,10 +53,14 @@ export function Section({ title, description, action, className, style, children
   );
 }
 
-/** List — grouped rows in one hairline card (Mac settings style). `plain` drops the card. */
+/**
+ * List — rows on one card, no lines between them. `plain` drops the card.
+ * Rows cascade in when the list first appears.
+ */
 export function List({ plain = false, className, style, children }) {
+  const ref = useCascade(0);
   return (
-    <div className={cx(s.list, plain && s.plain, className)} style={style}>
+    <div ref={ref} className={cx(s.list, plain && s.plain, className)} style={style}>
       {children}
     </div>
   );
@@ -84,7 +89,7 @@ export function ListRow({ leading, title, subtitle, meta, trailing, onClick, che
       {(trailing || (onClick && chevron)) && (
         <span className={s.rowTrail}>
           {trailing}
-          {onClick && chevron && <Icon name="chevron-right" size={15} />}
+          {onClick && chevron && <Icon name="chevron-right" size={16} className={s.chev} />}
         </span>
       )}
     </Tag>
@@ -112,7 +117,7 @@ export function Metric({ label, value, unit, delta, hint, size = 'md', color, cl
 export function EmptyState({ icon = 'inbox', title, body, action, compact = false, className, style }) {
   return (
     <div className={cx(s.empty, compact && s.emptyCompact, className)} style={style}>
-      {icon && <span className={s.emptyIcon}><Icon name={icon} size={18} /></span>}
+      {icon && <span className={s.emptyIcon}><Icon name={icon} size={22} strokeWidth={1.5} /></span>}
       {title && <p className={s.emptyTitle}>{title}</p>}
       {body && <p className={s.emptyBody}>{body}</p>}
       {action && <div className={s.emptyAction}>{action}</div>}
@@ -120,7 +125,7 @@ export function EmptyState({ icon = 'inbox', title, body, action, compact = fals
   );
 }
 
-/** Skeleton — pulsing placeholder block for loading states. */
+/** Skeleton — still placeholder block for loading states. */
 export function Skeleton({ width = '100%', height = 14, radius, className, style }) {
   return (
     <span
@@ -134,17 +139,19 @@ export function Skeleton({ width = '100%', height = 14, radius, className, style
 /** Select — styled native select. options: [{ value, label }] */
 export function Select({ value, onChange, options, size = 'md', fullWidth = false, label, className, style, ...rest }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange?.(e.target.value)}
-      aria-label={label}
-      className={cx(s.select, size === 'sm' && s.selectSm, fullWidth && s.selectFull, className)}
-      style={style}
-      {...rest}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
-      ))}
-    </select>
+    <span className={cx(s.selectWrap, size === 'sm' && s.selectSm, fullWidth && s.selectFull, className)} style={style}>
+      <select
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+        aria-label={label}
+        className={s.select}
+        {...rest}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
+        ))}
+      </select>
+      <Icon name="chevron-down" size={15} className={s.selectChev} />
+    </span>
   );
 }

@@ -24,18 +24,12 @@ body {
 @media (max-width: 720px) {
   #window :is(input, textarea, select) { font-size: 16px; }
 }
-/* Full-bleed: the SPA fills the viewport edge-to-edge, no floating-card chrome. */
-#window > div {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
 /* Rendered College Board question HTML (passage / stem / choices). */
 .cb-passage {
   font-family: var(--font-passage);
   font-size: 17px;
   line-height: 1.6;
-  color: #1d1d1f;
+  color: var(--text-primary);
   text-wrap: pretty;
 }
 .cb-passage p {
@@ -48,7 +42,7 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
-  color: #1d1d1f;
+  color: var(--text-primary);
 }
 .cb-stem p {
   margin: 0 0 0.6em;
@@ -69,7 +63,7 @@ body {
 .cb-passage td,
 .cb-stem th,
 .cb-stem td {
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--line-strong);
   padding: 4px 10px;
 }
 .cb-passage :is(img, svg),
@@ -110,9 +104,9 @@ body {
   :is(figure svg, svg[version], img:not(.math-img, [role="math"])) {
   box-sizing: content-box;
   padding: 12px;
-  border-radius: 6px;
-  background: #fff;
-  color: #1d1d1f;
+  border-radius: var(--radius-sm);
+  background: var(--graph-paper);
+  color: var(--graph-ink);
 }
 /* CB ships figure long-descriptions in a class="sr-only" div for screen
    readers (e.g. "Triangle upper A upper B upper C ... not drawn to scale").
@@ -131,19 +125,10 @@ body {
 math {
   font-size: 1.05em;
 }
-[data-theme="dark"] .cb-passage,
-[data-theme="dark"] .cb-stem,
-[data-theme="dark"] .cb-choice {
-  color: var(--text-primary);
-}
 /* Bluebook-style highlighter (see components/sixteen/test/Highlightable.jsx) */
 mark.cb-hl {
-  background: #fce588;
-  color: inherit;
+  background: var(--test-highlight);
+  color: var(--test-highlight-ink);
   border-radius: 2px;
   padding: 0 1px;
-}
-[data-theme="dark"] mark.cb-hl {
-  background: #8a6d00;
-  color: #fff;
 }

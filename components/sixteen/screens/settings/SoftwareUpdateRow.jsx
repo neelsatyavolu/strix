@@ -26,9 +26,9 @@ export default function SoftwareUpdateRow() {
 
   const line = {
     checking: 'Checking for updates…',
-    available: `Version ${version || ''} found — downloading…`,
+    available: `Version ${version || ''} found. Downloading…`,
     downloading: `Downloading update… ${progress}%`,
-    downloaded: `Update ${version || ''} is ready — restart to install.`,
+    downloaded: `Update ${version || ''} is ready. Restart to install.`,
     'up-to-date': "You're on the latest version.",
     error: version ? `Version ${version} is available to download.` : "Couldn't check for updates.",
   }[status] || (currentVersion ? `Version ${currentVersion}` : 'Up to date.');
@@ -54,7 +54,7 @@ export default function SoftwareUpdateRow() {
       title={(
         <span className={s.titleWithBadge}>
           Strix for Mac
-          {currentVersion && <Badge size="sm" className="tnum">{`v${currentVersion}`}</Badge>}
+          {currentVersion && <Badge className="tnum">{`v${currentVersion}`}</Badge>}
         </span>
       )}
       subtitle={line}

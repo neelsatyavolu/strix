@@ -2,10 +2,9 @@
 import s from './Input.module.css';
 import { cx } from './cx';
 
-/** Input — text field. Variants: default (bordered), sunken (filled well), flat (underline). */
+/** Input — text field. A filled well that outlines on focus. */
 export function Input({
   size = 'md',
-  variant = 'default',
   icon = null,
   trailing = null,
   invalid = false,
@@ -20,7 +19,7 @@ export function Input({
   return (
     <div
       className={cx(
-        s.wrap, s[size], s[variant],
+        s.wrap, s[size],
         fullWidth && s.full,
         disabled && s.disabled,
         invalid && s.invalid,

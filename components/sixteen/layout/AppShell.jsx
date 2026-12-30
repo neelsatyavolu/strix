@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { SPRING_MS, useLast, usePresence, useReflow } from '../motion';
 import s from './Shell.module.css';
 import { cx } from '../core/cx';
 
@@ -28,9 +29,25 @@ export function AppShell({
   variant = 'app',
   navOpen = false,
   onCloseNav,
+  screenId,
   style,
 }) {
   const shellRef = React.useRef(null);
+  const mainRef = React.useRef(null);
+  // Every screen starts at its top.
+  React.useLayoutEffect(() => { mainRef.current?.scrollTo(0, 0); }, [screenId]);
+  useReflow(mainRef, `${screenId}:${!!tutorPane}`);
+  // The pane keeps its content while it slides shut.
+  const paneShown = usePresence(!!tutorPane, SPRING_MS);
+  const pane = useLast(tutorPane);
+  const [paneIn, setPaneIn] = React.useState(!!tutorPane);
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => setPaneIn(!!tutorPane));
+    return () => cancelAnimationFrame(frame);
+  }, [tutorPane]);
+  // The toolbar names the page once its own title has scrolled away.
+  const [scrolled, setScrolled] = React.useState(false);
+  const onScroll = (e) => setScrolled(e.currentTarget.scrollTop > 56);
   const paneRef = React.useRef(null);
   const phone = React.useSyncExternalStore(watchPhone, isPhone, () => false);
   const paneCovers = phone && !!tutorPane;
@@ -57,14 +74,18 @@ export function AppShell({
   }, [paneCovers]);
 
   return (
-    <div ref={shellRef} className={cx(s.shell, variant === 'test' && s.test, navOpen && s.navOpen)} style={style}>
+    <div ref={shellRef} className={cx(s.shell, variant === 'test' && s.test, navOpen && s.navOpen)} data-scrolled={scrolled || undefined} style={style}>
       {sidebar}
-      {navOpen && <div className={s.navScrim} onClick={onCloseNav} />}
+      <div className={s.navScrim} onClick={onCloseNav} />
       <div className={s.column} inert={navOpen}>
         <div style={{ display: 'contents' }} inert={paneCovers}>{titlebar}</div>
         <div className={s.body}>
-          <main className={s.main} inert={paneCovers}>{children}</main>
-          {tutorPane && <aside ref={paneRef} tabIndex={-1} className={s.pane}>{tutorPane}</aside>}
+          <main ref={mainRef} className={s.main} inert={paneCovers} onScroll={onScroll}>{children}</main>
+          {paneShown && (
+            <aside ref={paneRef} tabIndex={-1} className={s.pane} data-in={paneIn || undefined} inert={!tutorPane}>
+              <div className={s.paneInner}>{pane}</div>
+            </aside>
+          )}
         </div>
       </div>
     </div>

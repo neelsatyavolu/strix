@@ -83,7 +83,7 @@ function ChatCard({ chat, tutors }) {
   return (
     <div className={s.chat}>
       <div className={s.chatHead}>
-        <Avatar name={first.name} presence={chat ? (online ? 'online' : 'offline') : undefined} />
+        <Avatar name={first.name} />
         <div className={s.chatHeadText}>
           <span className={s.chatName}>{title}</span>
           {chat
@@ -102,7 +102,7 @@ function ChatCard({ chat, tutors }) {
         <ChatComposer value={draft} onChange={onDraftChange} onSend={send} placeholder={`Message ${firstName}`} />
       ) : (
         <div className={s.chatNote}>
-          <Icon name="panel-right" size={14} />
+          <Icon name="panel-right" size={16} />
           <span>To reply, open the tutor pane from the toolbar.</span>
         </div>
       )}
@@ -114,7 +114,7 @@ function ChatSkeleton() {
   return (
     <div className={s.chat} aria-busy="true">
       <div className={s.chatHead}>
-        <Skeleton width={32} height={32} radius={16} />
+        <Skeleton width={36} height={36} radius={18} />
         <div className={s.chatHeadText}>
           <Skeleton width={120} height={12} />
           <Skeleton width={64} height={10} />

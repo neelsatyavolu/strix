@@ -10,7 +10,7 @@ import { cx } from '../core/cx';
  * sidebar. students: [{ id, name }]; live: { [id]: { active } }.
  */
 export function StudentSwitcher({ students, value, onChange, live = {} }) {
-  const { open, setOpen, toggle, ref } = usePopover();
+  const { open, shown, setOpen, toggle, ref } = usePopover();
   const current = students.find((st) => st.id === value) || null;
 
   return (
@@ -26,14 +26,14 @@ export function StudentSwitcher({ students, value, onChange, live = {} }) {
           <span className={s.menuIcon}><Icon name="users" size={16} /></span>
         )}
         <span className={s.accountText}>
-          <span className={s.switcherEyebrow}>Viewing</span>
+          <span className={s.accountSub}>Viewing</span>
           <span className={s.accountName}>{current ? current.name : 'Choose a student'}</span>
         </span>
         {current && live[current.id]?.active && <span className={s.liveDot} aria-label="Live now" />}
         <Icon name="chevrons-up-down" size={14} className={s.chev} />
       </button>
-      {open && (
-        <div className={cx(s.menu, s.menuDown)} role="menu">
+      {shown && (
+        <div className={cx('pop', s.menu, s.menuDown)} data-leaving={!open || undefined} inert={!open} role="menu">
           <div className={s.menuLabel}>Your students</div>
           {students.map((st) => (
             <button

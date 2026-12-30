@@ -1,16 +1,19 @@
 'use client';
 import React from 'react';
 import * as SixteenNS from '@/components/sixteen';
+import { TabSlide } from '@/components/sixteen';
 import SessionStats from '@/components/sixteen/panels/SessionStats';
 import Highlightable from '@/components/sixteen/test/Highlightable';
 import { ExitTest } from '@/components/sixteen/test/ExitTest';
 import ModuleCountdown from '@/components/sixteen/test/ModuleCountdown';
+import { PaletteOverlay } from '@/components/sixteen/test/PaletteOverlay';
 import ModuleReview from '@/components/sixteen/test/ModuleReview';
 import { DirectionsModal, DoneAlreadyButton, DrillFeedback, EliminatorToggle } from '@/components/sixteen/test/QuestionAids';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useLiveBroadcast } from '@/components/sixteen/session/LiveBroadcastContext';
 import TeachRegion from '@/components/tutor/TeachRegion';
 import { regionId } from '@/lib/tutor/anchors';
+import dialogs from '@/components/sixteen/test/dialogs.module.css';
 import chrome from '@/components/sixteen/test/chrome.module.css';
 import { TestLoading, TestMessage } from '@/components/sixteen/screens/TestStates';
 import { moduleReviewAction, moduleSubmitDisabled, moduleTimerIsRunning, moduleTimerResetKey, moduleTimerSeconds } from '@/lib/practice/sessionLogic.mjs';
@@ -22,7 +25,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
   const NS = SixteenNS;
   const {
     TestHeader, DirectionsBar, Timer, TestFooter,
-    OptionRow, QuestionPalette, FlagButton, QuestionNumberBadge, ToolButton,
+    OptionRow, FlagButton, QuestionNumberBadge, ToolButton,
   } = NS;
   const session = usePracticeSession();
   const report = useLiveBroadcast();
@@ -36,8 +39,10 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
   const [eliminator, setEliminator] = React.useState(false);
   const [elim, setElim] = React.useState({}); // questionId -> Set(letters)
   const [directionsOpen, setDirectionsOpen] = React.useState(false);
+  const closeDirections = React.useCallback(() => setDirectionsOpen(false), []);
   const [annotate, setAnnotate] = React.useState(false);
   const [reviewOpen, setReviewOpen] = React.useState(false);
+  const closePalette = React.useCallback(() => setPaletteOpen(false), []);
   const [marks, setMarks] = React.useState({}); // questionId -> { passage, stem } highlighted HTML
   const [dismissing, setDismissing] = React.useState(false);
   const timerResetKey = moduleTimerResetKey({ section: 'rw', moduleKey: session.activeModule?.key });
@@ -96,6 +101,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
     return {
       n: i + 1,
       status,
+      answered: !!session.responses[qq.id]?.value,
       marked: !!session.responses[qq.id]?.flagged,
       onClick: () => { session.goTo(i); setPaletteOpen(false); },
     };
@@ -116,15 +122,16 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
     setReviewOpen(true);
   };
 
+  const title = session.activeModule?.label === 'Drill' ? 'Reading & Writing drill' : `Reading & Writing, ${session.activeModule?.label || 'Module 1'}`;
   const answered = session.answeredCount;
   const liveCorrect = (session.result?.review || []).filter((r) => r.response?.value && r.isCorrect).length;
   const liveAcc = answered ? Math.round((liveCorrect / answered) * 100) : 0;
   const median = answered ? Math.round((session.result?.elapsedMs || 0) / 1000 / answered) : 0;
 
   return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--test-canvas)' }}>
+    <div className={chrome.surface}>
       <TestHeader
-        sectionLabel={session.activeModule?.label === 'Drill' ? 'Reading & Writing — Drill' : `Reading & Writing, ${session.activeModule?.label || 'Module 1'}`}
+        sectionLabel={title}
         timer={session.config?.timing === 'untimed' ? null : (
           <ModuleCountdown
             key={timerResetKey}
@@ -147,14 +154,13 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
 
       <DirectionsBar onDirections={() => setDirectionsOpen((v) => !v)} />
 
+      <div className={chrome.body}>
+      <TabSlide index={reviewOpen ? total : session.index} className={chrome.stage}>
       {reviewOpen ? (
         <ModuleReview
-          title={session.activeModule?.label === 'Drill' ? 'Reading & Writing — Drill' : `Reading & Writing — ${session.activeModule?.label || 'Module 1'}`}
+          title={title}
           items={items}
           onSelect={(n) => { session.goTo(n - 1); setReviewOpen(false); }}
-          onBack={() => setReviewOpen(false)}
-          onSubmit={() => !submitDisabled && session.finishModule(go)}
-          submitDisabled={submitDisabled}
         />
       ) : (
         <div key={q.id} className={`${chrome.split} ${q.stimulusHtml ? chrome.splitTwo : ''}`}>
@@ -192,7 +198,7 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
                 onChange={(h) => setMarks((m) => ({ ...m, [q.id]: { ...m[q.id], stem: h } }))}
               />
             </TeachRegion>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
+            <div className={chrome.choices}>
               {q.choices.map((o) => (
                 <TeachRegion key={o.letter} id={regionId(q.id, `choice-${o.letter}`)}>
                 <OptionRow
@@ -227,35 +233,26 @@ function QuestionRW({ go, tutorOn, setTutorOn, statsOn, setStatsOn, kind = 'dril
               />
             )}
           </div>
-
-          {kind === 'drill' && statsOn && (
-            <SessionStats answered={answered} total={total} accuracy={liveAcc} median={median} correct={liveCorrect} incorrect={answered - liveCorrect} skipped={total - answered} hidden={false} onToggle={() => setStatsOn(false)} />
-          )}
-          {kind === 'drill' && !statsOn && (
-            <SessionStats hidden={true} onToggle={() => setStatsOn(true)} />
-          )}
         </div>
       )}
-
-      {paletteOpen && (
-        <div style={{ position: 'absolute', bottom: 'calc(var(--test-footer-height) + 12px)', left: '50%', transform: 'translateX(-50%)', zIndex: 20 }}>
-          <QuestionPalette
-            items={items}
-            title={session.activeModule?.label === 'Drill' ? 'Reading & Writing — Drill' : `Reading & Writing — ${session.activeModule?.label || 'Module 1'}`}
-            onSelect={(n) => { session.goTo(n - 1); setPaletteOpen(false); }}
-            onReviewAll={onReviewAll}
-          />
-        </div>
+      </TabSlide>
+      {kind === 'drill' && !reviewOpen && (
+        <SessionStats answered={answered} total={total} accuracy={liveAcc} median={median} correct={liveCorrect} incorrect={answered - liveCorrect} skipped={total - answered} hidden={!statsOn} onToggle={() => setStatsOn(!statsOn)} />
       )}
-      {paletteOpen && <div onClick={() => setPaletteOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.10)', zIndex: 10 }} />}
+      </div>
 
-      {directionsOpen && (
-        <DirectionsModal onClose={() => setDirectionsOpen(false)}>
-          {RW_DIRECTIONS.map((p, i) => (
-            <p key={p} style={{ margin: i ? '12px 0 0' : 0, font: 'var(--role-body-lg)', lineHeight: 1.55, color: 'var(--text-primary)' }}>{p}</p>
-          ))}
-        </DirectionsModal>
-      )}
+      <PaletteOverlay
+        open={paletteOpen}
+        onClose={closePalette}
+        items={items}
+        title={title}
+        onSelect={(n) => { session.goTo(n - 1); setPaletteOpen(false); }}
+        onReviewAll={onReviewAll}
+      />
+
+      <DirectionsModal open={directionsOpen} onClose={closeDirections}>
+        {RW_DIRECTIONS.map((p) => <p key={p} className={dialogs.dialogText}>{p}</p>)}
+      </DirectionsModal>
 
       <TestFooter
         studentName="You"

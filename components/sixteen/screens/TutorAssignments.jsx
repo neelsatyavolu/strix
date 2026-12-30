@@ -71,7 +71,7 @@ function TutorAssignments({ go, studentId = null, studentName = null, studentPro
                 trailing={
                   <>
                     <RetractButton assignment={a} onDone={reload} />
-                    <Badge variant="neutral" size="sm">Waiting</Badge>
+                    <Badge variant="neutral">Waiting</Badge>
                   </>
                 }
               >

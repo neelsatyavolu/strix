@@ -47,7 +47,7 @@ export function resumableLabel(r) {
 
 export function accuracyColor(pct) {
   if (pct >= 75) return 'var(--success)';
-  if (pct >= 50) return 'var(--warning)';
+  if (pct >= 60) return 'var(--text-primary)';
   return 'var(--error)';
 }
 

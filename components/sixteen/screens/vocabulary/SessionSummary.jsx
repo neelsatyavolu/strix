@@ -1,5 +1,5 @@
 'use client';
-import { Button, Icon, List, ListRow, Metric } from '@/components/sixteen';
+import { AccuracyRing, Button, Icon, List, ListRow, Metric } from '@/components/sixteen';
 import s from './Study.module.css';
 
 /** Finish screen: score, the words from this session, and what to do next. */
@@ -10,19 +10,19 @@ export default function SessionSummary({ results, onAgain, onBack, starting, err
   return (
     <div className={s.summary}>
       <div className={s.summaryHead}>
-        <span className={s.summaryIcon}><Icon name="circle-check" size={22} /></span>
         <h1 className={s.summaryTitle}>Session complete</h1>
         <p className={s.summaryBody}>Words you missed or studied will come back on a schedule so they stick.</p>
       </div>
 
       <div className={s.metrics}>
+        <AccuracyRing value={results.length ? (correct / results.length) * 100 : 0} size={88} stroke={8} />
         <Metric label="Correct" value={correct} unit={`of ${results.length}`} />
         <Metric label="To revisit" value={missed} />
       </div>
 
       <div className={s.summaryActions}>
         <Button variant="secondary" onClick={onBack}>Back to Vocabulary</Button>
-        <Button variant="primary" icon={<Icon name="play" size={13} />} loading={starting} onClick={onAgain}>
+        <Button variant="primary" loading={starting} onClick={onAgain}>
           Practice again
         </Button>
       </div>
@@ -36,8 +36,8 @@ export default function SessionSummary({ results, onAgain, onBack, starting, err
               key={`${r.word}-${i}`}
               leading={(
                 <Icon
-                  name={r.correct ? 'check' : 'x'}
-                  size={15}
+                  name={r.correct ? 'circle-check' : 'circle-x'}
+                  size={18}
                   style={{ color: r.correct ? 'var(--success)' : 'var(--error)' }}
                 />
               )}

@@ -10,7 +10,7 @@ import p from "@/components/marketing/Privacy.module.css";
 import "@/components/marketing/landing.css";
 
 export const metadata: Metadata = {
-  title: "Privacy — Strix Prep",
+  title: "Privacy | Strix Prep",
   description:
     "What Strix stores for your account, and the anonymous, cookieless usage stats it counts.",
 };

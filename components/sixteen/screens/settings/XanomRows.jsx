@@ -32,7 +32,7 @@ export default function XanomRows({ userId }) {
   if (link) {
     return (
       <ListRow
-        leading={<span className={s.iconWell}><Icon name="shield-check" size={15} /></span>}
+        leading={<Icon name="shield-check" size={18} />}
         title="Signed in with Xanom"
         subtitle={link.xanom_email || 'Linked'}
         trailing={(
@@ -49,16 +49,16 @@ export default function XanomRows({ userId }) {
   return (
     <>
       <ListRow
-        leading={<span className={s.iconWell}><Icon name="shield-check" size={15} /></span>}
+        leading={<Icon name="shield-check" size={18} />}
         title="Convert to Xanom account"
         subtitle={error ? <span className={s.error}>{error}</span> : 'One sign-in for Strix and the other Xanom apps.'}
-        trailing={<Button variant="primary" size="sm" loading={busy === 'convert'} onClick={() => go('convert')}>Convert</Button>}
+        trailing={<Button variant="secondary" size="sm" loading={busy === 'convert'} onClick={() => go('convert')}>Convert</Button>}
       />
       <ListRow
-        leading={<span className={s.iconWell}><Icon name="link" size={15} /></span>}
+        leading={<Icon name="link" size={18} />}
         title="Link an existing Xanom account"
         subtitle="For a Xanom account under a different email."
-        trailing={<Button variant="outline" size="sm" loading={busy === 'link'} onClick={() => go('link')}>Link</Button>}
+        trailing={<Button variant="secondary" size="sm" loading={busy === 'link'} onClick={() => go('link')}>Link</Button>}
       />
     </>
   );

@@ -1,47 +1,12 @@
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* keeps the dialog inside narrow screens */
-  place-items: center;
-  padding: 20px;
-  background: var(--overlay);
-  animation: fade var(--dur-fast) var(--ease-out);
-}
-.dialog {
-  width: 440px;
-  max-width: 100%;
-  background: var(--surface-popover);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-xl);
-  overflow: hidden;
-  animation: pop var(--dur-base) var(--ease-out);
-}
-.head { padding: 22px 22px 0; }
-.title { margin: 0; font: var(--role-title-sm); color: var(--text-primary); }
-.desc { margin: 4px 0 0; font: var(--role-body); color: var(--text-secondary); }
-.body { display: flex; flex-direction: column; gap: 18px; padding: 18px 22px 20px; }
+.scrim { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 20px; background: var(--overlay); }
+.dialog { width: 480px; max-width: 100%; padding: 24px; border-radius: var(--radius-xl); background: var(--surface-popover); }
+.title { font: var(--role-title-lg); color: var(--text-primary); }
+.desc { margin-top: 4px; font: var(--role-body); color: var(--text-secondary); }
+.body { display: flex; flex-direction: column; gap: 20px; padding: 20px 0 24px; }
 .group { display: flex; flex-direction: column; gap: 8px; }
 .label { font: var(--role-label); color: var(--text-secondary); }
-.toggles {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-lg);
-}
-.count { margin: 0; font: var(--role-body); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.count[data-warn] { color: var(--warning); }
-.error { margin: 0; font: var(--role-body); color: var(--error); }
-.foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 22px;
-  background: var(--surface-subtle);
-  border-top: 1px solid var(--border-1);
-}
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.toggles { display: flex; flex-direction: column; }
+.count { font: var(--role-body); color: var(--text-primary); font-variant-numeric: tabular-nums; min-height: 2lh; text-wrap: pretty; }
+.error { font: var(--role-body); color: var(--error); }
+.foot { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 720px) { .foot > * { flex: 1; } }

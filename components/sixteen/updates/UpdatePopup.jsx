@@ -43,9 +43,7 @@ export default function UpdatePopup() {
   return (
     <div className={s.wrap} role="status" aria-live="polite">
       <div className={s.card}>
-        <span className={s.icon}>
-          <Icon name={mode === 'ready' ? 'rotate-cw' : 'download'} size={16} />
-        </span>
+        <Icon name={mode === 'ready' ? 'rotate-cw' : 'download'} size={18} className={s.icon} />
         <div className={s.body}>
           <div className={s.title}>{title}</div>
           <div className={s.sub}>{sub}</div>
@@ -63,7 +61,7 @@ export default function UpdatePopup() {
           )}
         </div>
         <IconButton size="sm" label="Dismiss" onClick={dismiss} className={s.close}>
-          <Icon name="x" size={14} />
+          <Icon name="x" size={16} />
         </IconButton>
       </div>
     </div>

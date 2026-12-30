@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { Button, Toggle, SegmentedControl } from '@/components/sixteen';
+import { useModal } from '@/components/sixteen/core/useModal';
 import s from './ClearDataDialog.module.css';
 
 // Modal for clearing practice data. The user picks which sections (R&W / Math)
@@ -23,7 +24,7 @@ function buildParams(rw, math, range) {
 
 const plural = (n) => `${n} ${n === 1 ? 'session' : 'sessions'}`;
 
-function ClearDataDialog({ onClose, onCleared }) {
+function ClearDataDialog({ onClose, onCleared, leaving = false }) {
   const [rw, setRw] = React.useState(true);
   const [math, setMath] = React.useState(true);
   const [range, setRange] = React.useState('all');
@@ -55,11 +56,7 @@ function ClearDataDialog({ onClose, onCleared }) {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Escape closes (unless a delete is in flight).
-  React.useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !deleting) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [deleting, onClose]);
+  const ref = useModal(!leaving, () => { if (!deleting) onClose(); });
 
   const confirm = async () => {
     if (nothingSelected || !count) return;
@@ -86,15 +83,16 @@ function ClearDataDialog({ onClose, onCleared }) {
         : `${plural(count)} and every question and answer in them will be deleted.`;
 
   return (
-    <div className={s.scrim} onClick={deleting ? undefined : onClose}>
+    <div className={`scrim ${s.scrim}`} data-leaving={leaving || undefined} onClick={deleting ? undefined : onClose}>
       <div
-        className={s.dialog}
+        ref={ref}
+        className={`rise ${s.dialog}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="clear-data-title"
       >
-        <div className={s.head}>
+        <div>
           <h2 id="clear-data-title" className={s.title}>Clear practice data</h2>
           <p className={s.desc}>Choose what to remove. This can&apos;t be undone.</p>
         </div>
@@ -118,7 +116,7 @@ function ClearDataDialog({ onClose, onCleared }) {
         </div>
 
         <div className={s.foot}>
-          <Button variant="secondary" disabled={deleting} onClick={onClose}>Cancel</Button>
+          <Button variant="secondary" data-autofocus disabled={deleting} onClick={onClose}>Cancel</Button>
           <Button
             variant="destructive"
             loading={deleting}

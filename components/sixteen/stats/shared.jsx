@@ -1,5 +1,4 @@
 'use client';
-import * as SixteenNS from '@/components/sixteen';
 import { CATEGORY_TO_DOMAIN, domainLabel } from '@/lib/cb/domains';
 import { skillLabel } from '@/lib/cb/skills';
 
@@ -9,8 +8,7 @@ import { skillLabel } from '@/lib/cb/skills';
 
 export const SECTION_LABEL = { rw: 'Reading & Writing', math: 'Math' };
 export const SECTION_SHORT = { rw: 'R&W', math: 'Math' };
-export const MODE_LABEL = { drill: 'Drill', 'mock-m1': 'Module 1', 'mock-full': 'Full section' };
-export const MODE_VARIANT = { drill: 'neutral', 'mock-m1': 'brand', 'mock-full': 'success' };
+export const MODE_LABEL = { drill: 'Drill', 'mock-m1': 'Module 1', 'mock-full': 'Full section', 'mock-exam': 'Full SAT', review: 'Review' };
 
 const HOUR = 3600 * 1000;
 
@@ -114,17 +112,5 @@ export function recentAcc(t) {
 // Status tone for an accuracy percentage.
 export function accuracyTone(pct) {
   if (pct == null) return 'var(--text-secondary)';
-  return pct >= 75 ? 'var(--success)' : pct >= 60 ? 'var(--warning)' : 'var(--error)';
-}
-
-/** StatCardLite — compact labelled figure (kept for older callers; wraps Metric). */
-export function StatCardLite({ label, value, sublabel }) {
-  const { Metric } = SixteenNS;
-  return <Metric size="sm" label={label} value={value} hint={sublabel} />;
-}
-
-/** EmptyState — kept for older callers; wraps the core EmptyState (hint → body). */
-export function EmptyState({ title, hint, action, icon }) {
-  const { EmptyState: CoreEmpty } = SixteenNS;
-  return <CoreEmpty icon={icon} title={title} body={hint} action={action} />;
+  return pct >= 75 ? 'var(--success)' : pct >= 60 ? 'var(--text-primary)' : 'var(--error)';
 }

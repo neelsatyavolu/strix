@@ -60,7 +60,7 @@ export default function FullLengthTab({ go, initial = {}, readOnly = false, stud
               onClick={() => setKind(k.value)}
               className={s.kind}
             >
-              <span className={s.kindIcon} data-on={sel || undefined}><Icon name={k.icon} size={16} /></span>
+              <Icon name={k.icon} size={20} className={s.kindIcon} />
               <span className={s.kindTitle}>{k.title}</span>
               <span className={s.kindFigures}>
                 {shape.questions} questions · {formatMinutes(shape.minutes)}

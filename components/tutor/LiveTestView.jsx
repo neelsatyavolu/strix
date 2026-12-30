@@ -8,6 +8,8 @@ import DesmosPanel from '@/components/sixteen/test/DesmosPanel';
 import TeachRegion from '@/components/tutor/TeachRegion';
 import { useTeach } from '@/components/tutor/TeachContext';
 import { regionId } from '@/lib/tutor/anchors';
+import { PaletteOverlay } from '@/components/sixteen/test/PaletteOverlay';
+import chrome from '@/components/sixteen/test/chrome.module.css';
 import f from '@/components/sixteen/test/dialogs.module.css';
 import s from './LiveTestView.module.css';
 
@@ -20,13 +22,14 @@ const NOOP = () => {};
 export default function LiveTestView({ live, studentName = 'your student' }) {
   const {
     TestHeader, DirectionsBar, Timer, TestFooter,
-    OptionRow, QuestionPalette, FlagButton, QuestionNumberBadge, ToolButton,
+    OptionRow, FlagButton, QuestionNumberBadge, ToolButton,
   } = SixteenNS;
   const first = studentName && studentName !== 'your student'
     ? String(studentName).trim().split(/\s+/)[0]
     : 'Your student';
   const teach = useTeach();
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const closePalette = React.useCallback(() => setPaletteOpen(false), []);
   // { correct: string[] } once loaded for the current live.id; null while idle
   // or still fetching. Keyed only by question id so timer ticks don't re-fetch.
   const [answerKey, setAnswerKey] = React.useState(null);
@@ -124,19 +127,19 @@ export default function LiveTestView({ live, studentName = 'your student' }) {
         />
         <DirectionsBar onDirections={NOOP} />
 
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: (!isMath && live.stimulusHtml) ? '1fr 1px 1fr' : '1fr', overflow: 'hidden' }}>
+        <div className={cx(chrome.split, !isMath && live.stimulusHtml && chrome.splitTwo)}>
           {!isMath && live.stimulusHtml && (
             <>
-              <div style={{ overflow: 'auto', padding: '36px 56px 48px' }}>
+              <div className={chrome.passagePane}>
                 <TeachRegion id={regionId(live.id, 'passage')}>
                   <Highlightable className="cb-passage" html={live.stimulusHtml} active={false} value={live.marks?.passage} onChange={NOOP} />
                 </TeachRegion>
               </div>
-              <div style={{ background: 'var(--test-divider)' }} />
+              <div className={chrome.splitRule} />
             </>
           )}
-          <div style={{ overflow: 'auto', padding: isMath ? '32px 24px 48px' : '24px 56px 48px', position: 'relative' }}>
-            <div style={{ maxWidth: isMath ? 760 : undefined, margin: isMath ? '0 auto' : undefined }}>
+          <div className={chrome.questionPane}>
+            <div>
               <QuestionNumberBadge
                 n={(live.index ?? 0) + 1}
                 flag={<FlagButton marked={!!live.flagged} onClick={NOOP} />}
@@ -166,7 +169,7 @@ export default function LiveTestView({ live, studentName = 'your student' }) {
                   </div>
                 </TeachRegion>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
+                <div className={chrome.choices}>
                   {(live.choices || []).map((o) => {
                     const isCorrectChoice = correctSet.has(o.letter);
                     const isStudentPick = live.selected === o.letter;
@@ -212,12 +215,7 @@ export default function LiveTestView({ live, studentName = 'your student' }) {
           </TeachRegion>
         )}
 
-        {paletteOpen && (
-          <div style={{ position: 'absolute', bottom: 'calc(var(--test-footer-height) + 12px)', left: '50%', transform: 'translateX(-50%)', zIndex: 20 }}>
-            <QuestionPalette items={items} title={sectionLabel} onSelect={NOOP} onReviewAll={NOOP} />
-          </div>
-        )}
-        {paletteOpen && <div onClick={() => setPaletteOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.10)', zIndex: 10 }} />}
+        <PaletteOverlay open={paletteOpen} onClose={closePalette} items={items} title={sectionLabel} onSelect={NOOP} onReviewAll={NOOP} />
 
         <TestFooter
           studentName={studentName}
@@ -228,7 +226,7 @@ export default function LiveTestView({ live, studentName = 'your student' }) {
           onBack={NOOP}
           onNext={NOOP}
           nextDisabled
-          nextLabel="—"
+          nextLabel="Next"
         />
       </div>
     </div>

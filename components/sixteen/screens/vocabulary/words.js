@@ -69,6 +69,6 @@ export function leitnerSegments(words) {
       count: count((w) => !w.known && w.box === b),
       level: b,
     })),
-    { id: 'known', label: 'Known', hint: 'Learned — out of rotation', count: count((w) => w.known) },
+    { id: 'known', label: 'Known', hint: 'Learned, out of rotation', count: count((w) => w.known) },
   ];
 }

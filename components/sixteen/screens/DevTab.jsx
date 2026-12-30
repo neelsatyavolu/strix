@@ -120,12 +120,12 @@ export default function DevTab() {
 
             {error && (
               <p role="alert" style={{ margin: 0, font: 'var(--role-body)', color: 'var(--error)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Icon name="circle-alert" size={14} /> {error}
+                <Icon name="circle-alert" size={16} /> {error}
               </p>
             )}
 
             <div>
-              <Button type="submit" loading={busy} icon={<Icon name="plus" size={14} />}>
+              <Button type="submit" loading={busy}>
                 {kind === 'test' ? 'Add full test (R&W + Math)' : `Add ${kindLabel(kind).toLowerCase()}`}
               </Button>
             </div>

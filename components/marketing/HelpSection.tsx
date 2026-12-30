@@ -100,28 +100,25 @@ export default function HelpSection() {
     <section id="help" className={s.section} aria-labelledby="help-title">
       <div className={s.wrap}>
         <div className={s.head}>
-          <p className={s.kicker}>Tutoring</p>
           <h2 id="help-title" className={s.h2}>
             Help when you want it.
           </h2>
           <p className={s.lede}>
             Bring your own AI, or bring in a real tutor. Either way, the help sits beside the
-            question — the answer is always yours to give.
+            question, and the answer is always yours to give.
           </p>
         </div>
-        <div className={h.grid}>
+        <div className={h.grid} data-rise>
           <article className={h.card}>
-            <p className={h.label}>AI tutor</p>
-            <h3 className={h.title}>Use the ChatGPT or Grok you already pay for.</h3>
+            <h3 className={h.title}>An AI tutor on the ChatGPT or Grok you already pay for.</h3>
             <p className={h.body}>
-              Connect your own subscription — no API keys, no extra fees. It’s calm and Socratic,
+              Connect your own subscription, with no API keys and no extra fees. It’s calm and Socratic,
               and it won’t hand you the answer during a scored module.
             </p>
             <AiTutorVisual />
           </article>
           <article className={h.card}>
-            <p className={h.label}>Live tutor</p>
-            <h3 className={h.title}>Invite a tutor to watch live.</h3>
+            <h3 className={h.title}>A live tutor who sees your screen as you work.</h3>
             <p className={h.body}>
               Share a link and your tutor sees your question, answers and timer as you work. They
               can point, draw and highlight right on your screen, but can never answer for you.

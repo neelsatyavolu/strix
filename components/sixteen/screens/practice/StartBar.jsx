@@ -13,7 +13,7 @@ export default function StartBar({ title, detail, label, onStart, readOnly = fal
       <div className={s.startText}>
         <span className={s.startTitle}>{title}</span>
         {readOnly ? (
-          <span className={s.startDetail}>Read-only — {who} starts their own practice.</span>
+          <span className={s.startDetail}>Read-only. {who} starts their own practice.</span>
         ) : (
           detail && <span className={s.startDetail}>{detail}</span>
         )}
@@ -23,7 +23,7 @@ export default function StartBar({ title, detail, label, onStart, readOnly = fal
         size="lg"
         disabled={readOnly || disabled}
         onClick={readOnly ? undefined : onStart}
-        icon={<Icon name="play" size={14} />}
+        icon={<Icon name="play" size={15} />}
       >
         {label}
       </Button>

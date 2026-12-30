@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { Button } from '../core/Button';
 import { cx } from '../core/cx';
 import s from './QuestionPalette.module.css';
 
@@ -22,18 +23,14 @@ export function QuestionPalette({
         <Legend swatch={<span className={cx(s.swatch, s.swatchCurrent)} />} label="Current" />
         <Legend swatch={<span className={cx(s.swatch, s.swatchUnanswered)} />} label="Unanswered" />
         <Legend
-          swatch={<span className={cx(s.swatch, s.swatchMarked)}><Flag size={11} /></span>}
-          label="For Review"
+          swatch={<span className={s.swatch}><Flag size={13} /></span>}
+          label="For review"
         />
       </div>
-      <div className={s.grid}>
+      <div className={s.grid} data-fives={items.length % 5 === 0 || undefined}>
         {items.map((it) => <PaletteCell key={it.n} {...it} onClick={() => onSelect?.(it.n)} />)}
       </div>
-      <div className={s.foot}>
-        <button type="button" onClick={onReviewAll} className={s.reviewBtn}>
-          Go to Review Page
-        </button>
-      </div>
+      <Button variant="secondary" fullWidth onClick={onReviewAll}>Go to review page</Button>
     </div>
   );
 }
@@ -53,6 +50,7 @@ function PaletteCell({ n, status, marked, onClick }) {
       onClick={onClick}
       aria-label={label}
       aria-current={status === 'current' ? 'step' : undefined}
+      data-autofocus={status === 'current' || undefined}
     >
       {n}
       {marked && (
@@ -62,7 +60,7 @@ function PaletteCell({ n, status, marked, onClick }) {
   );
 }
 
-function Flag({ size = 12, color = 'var(--test-flag)' }) {
+function Flag({ size = 12, color = 'var(--accent)' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden>
       <path d="M3 1.5v13" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/>

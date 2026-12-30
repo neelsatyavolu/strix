@@ -18,8 +18,7 @@ export function TutorPresence({
 }) {
   return (
     <span className={cx(s.presence, className)} style={styleProp}>
-      <span className={cx(s.presenceDot, status === 'online' && s.online, status === 'idle' && s.idle)}>
-        {watching && <span className={s.ring} />}
+      <span className={cx(s.presenceDot, watching && s.online, status === 'online' && s.online, status === 'idle' && s.idle)}>
       </span>
       {name && <span className={s.presenceName}>{name}</span>}
       <span className={s.presenceStatus}>{watching ? 'Watching' : (STATUS_TEXT[status] || 'Offline')}</span>

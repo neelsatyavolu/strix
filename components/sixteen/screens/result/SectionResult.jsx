@@ -2,7 +2,7 @@
 import { Section } from '@/components/sixteen';
 import { DomainBreakdown } from './DomainBreakdown';
 import { QuestionList } from './QuestionList';
-import { SECTION_COLOR, SECTION_LABEL, finiteRange } from './format';
+import { SECTION_LABEL, finiteRange } from './format';
 import s from './SectionResult.module.css';
 
 const ROUTED = { hard: 'Module 2B (harder)', easy: 'Module 2A (easier)' };
@@ -26,7 +26,7 @@ export function SectionResult({ result: r, filter, onFilterChange }) {
       description={description}
       action={(
         <span className={s.score}>
-          <span className={s.value} style={{ color: SECTION_COLOR[r.section] }}>{r.scaled ?? '—'}</span>
+          <span className={s.value}>{r.scaled ?? '—'}</span>
           <span className={s.max}>/ 800</span>
         </span>
       )}

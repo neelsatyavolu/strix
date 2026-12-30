@@ -711,7 +711,7 @@ export function PracticeSessionProvider({ children }) {
     // abandon a module to a transient network failure. Submitting retries.
     const revertToActive = () => {
       setState((prev) => ({ ...prev, status: 'active', phase: retryingM2 ? 'm1' : s.phase }));
-      window.alert("We couldn't submit right now — check your connection and try again.");
+      window.alert("We couldn't submit right now. Check your connection and try again.");
     };
 
     if (isFullSection(s.mode) && (s.phase === 'm1' || retryingM2)) {

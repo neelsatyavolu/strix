@@ -21,7 +21,7 @@ const TYPE_HINT = {
   'drill': 'Untimed practice questions, on one topic or the whole section.',
   'mock-m1': 'One timed module, from the Question Bank or an official Bluebook test.',
   'mock-full': 'Both modules of one section, timed like the real test.',
-  'mock-exam': 'The whole SAT — Reading & Writing, then Math.',
+  'mock-exam': 'The whole SAT: Reading & Writing, then Math.',
 };
 const SECTIONS = [{ value: 'rw', label: 'R&W' }, { value: 'math', label: 'Math' }];
 const DIFFICULTIES = [
@@ -220,10 +220,8 @@ export default function AssignForm({ studentId, firstName, onCreated }) {
           </Field>
         )}
 
-        <div className={s.divider} />
-
         <div className={s.grid}>
-          <Field label="Title" htmlFor={`${id}-title`} hint="Optional — leave blank to use the suggestion.">
+          <Field label="Title" htmlFor={`${id}-title`} hint="Optional. Leave blank to use the suggestion.">
             <Input id={`${id}-title`} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={defaultTitle(titleArgs)} />
           </Field>
           <Field label="Due date" htmlFor={`${id}-due`} error={dueError} hint="Optional">
@@ -233,9 +231,9 @@ export default function AssignForm({ studentId, firstName, onCreated }) {
 
         <div className={s.footer}>
           <span className={s.status} aria-live="polite">
-            {error ? <span className={s.error}>{error}</span> : notice && <span className={s.notice}><Icon name="check" size={13} /> {notice}</span>}
+            {error ? <span className={s.error}>{error}</span> : notice && <span className={s.notice}><Icon name="check" size={15} /> {notice}</span>}
           </span>
-          <Button type="submit" variant="primary" disabled={!studentId || busy || invalid} loading={busy} icon={<Icon name="plus" size={14} />}>
+          <Button type="submit" variant="primary" disabled={!studentId || busy || invalid} loading={busy}>
             {firstName ? `Assign to ${firstName}` : 'Assign'}
           </Button>
         </div>

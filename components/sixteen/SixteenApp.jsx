@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import * as SixteenNS from '@/components/sixteen';
-import { Icon } from '@/components/sixteen';
+import { Icon, Slide, usePresence } from '@/components/sixteen';
 import Onboarding from './screens/Onboarding';
 import Dashboard from './screens/Dashboard';
 import QuestionRW from './screens/QuestionRW';
@@ -34,6 +34,8 @@ import { useTeachTutor } from '@/lib/tutor/useTeachMode';
 import { TeachProvider } from '@/components/tutor/TeachContext';
 import TeachLayer from '@/components/tutor/TeachLayer';
 import TeachToolbar from '@/components/tutor/TeachToolbar';
+import shell from './layout/Shell.module.css';
+import s from './SixteenApp.module.css';
 
 // App — top-level shell. Sidebar + screen router + tutor pane.
 
@@ -101,6 +103,11 @@ function App() {
   const [tutorOn, setTutorOn] = React.useState(false);
   // The stats card would cover the question on a phone, so it starts collapsed there.
   const [statsOn, setStatsOn] = React.useState(() => typeof window === 'undefined' || window.innerWidth > 720);
+  // Opening the chat in a small window narrows the question, so the stats card folds to its button.
+  const toggleTutor = (on) => {
+    setTutorOn(on);
+    if (on && window.innerWidth < 1060) setStatsOn(false);
+  };
   const [navOpen, setNavOpen] = React.useState(false); // phone-only slide-out sidebar
   const closeNav = React.useCallback(() => setNavOpen(false), []);
   const [role, setRole] = React.useState('student');   // 'student' | 'tutor'
@@ -377,7 +384,7 @@ function App() {
   const inModule = !isTutor && (view === 'rw-question' || view === 'math-question');
   const inDrill = inModule && (viewProps.kind || 'drill') === 'drill';
 
-  const I = (n) => React.createElement(Icon, { name: n, size: 17 });
+  const I = (n) => React.createElement(Icon, { name: n, size: 18 });
 
   const onboarding = view === 'onboarding';
 
@@ -437,9 +444,10 @@ function App() {
           live={tutorWatch.liveStudents}
         />
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '2px 6px' }}>
-          <img src="/assets/app-icon.svg" width="22" height="22" alt="" style={{ borderRadius: 6 }} />
-          <span style={{ font: 'var(--role-title-sm)', letterSpacing: '-0.01em', color: 'var(--text-primary)' }}>Strix</span>
+        <div className={shell.brand}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/app-icon.svg" width="24" height="24" alt="" />
+          <span>Strix</span>
         </div>
       )}
       footer={accountMenu}
@@ -453,27 +461,22 @@ function App() {
   const titlebar = (
     <Titlebar
       inset={onboarding || inModule}
-      title={titleFor(view, viewProps)}
+      quiet={!inModule && view !== 'live-session'}
+      title={inModule ? null : titleFor(view, viewProps)}
       crumb={isTutor && watchedStudentId ? watchedName : (isDrillIn ? titleFor(PARENT[view], {}) : null)}
       onMenu={onboarding || inModule ? null : () => setNavOpen(true)}
       onBack={showBack ? () => nav.back(PARENT[view] || 'dashboard') : null}
       trailing={!onboarding && (
-        <span style={{ position: 'relative', display: 'inline-flex' }}>
+        <span className={s.chatToggle}>
           <IconButton
             size="sm"
             active={tutorOn}
             label={tutorOn ? (isTutor ? 'Hide chat' : 'Hide tutor') : (isTutor ? 'Show chat' : 'Show tutor')}
-            onClick={() => setTutorOn(!tutorOn)}
+            onClick={() => toggleTutor(!tutorOn)}
           >
-            <Icon name="panel-right" size={16} />
+            <Icon name="panel-right" size={18} />
           </IconButton>
-          {tutorUnread && !tutorOn && (
-            <span style={{
-              position: 'absolute', top: 2, right: 2, width: 8, height: 8, borderRadius: '50%',
-              background: 'var(--brand-blue)', boxShadow: '0 0 0 2px var(--surface-titlebar)',
-              pointerEvents: 'none',
-            }} />
-          )}
+          {tutorUnread && !tutorOn && <span className={s.unread} />}
         </span>
       )}
     />
@@ -508,8 +511,8 @@ function App() {
     case 'plan':            screen = <PlanHub go={go} role={role} {...watchProps} />; break;
     case 'tutor':           screen = <TutorHub go={go} params={viewProps} chat={chat} />; break;
     case 'vocabulary':      screen = <Vocabulary />; break;
-    case 'rw-question':     screen = <QuestionRW key={sessionLive.activeModule?.key || 'rw'} go={go} tutorOn={tutorOn} setTutorOn={setTutorOn} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
-    case 'math-question':   screen = <QuestionMath key={sessionLive.activeModule?.key || 'math'} go={go} tutorOn={tutorOn} setTutorOn={setTutorOn} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
+    case 'rw-question':     screen = <QuestionRW key={sessionLive.activeModule?.key || 'rw'} go={go} tutorOn={tutorOn} setTutorOn={toggleTutor} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
+    case 'math-question':   screen = <QuestionMath key={sessionLive.activeModule?.key || 'math'} go={go} tutorOn={tutorOn} setTutorOn={toggleTutor} statsOn={statsOn} setStatsOn={setStatsOn} kind={viewProps.kind || 'drill'} role={role} />; break;
     case 'score-report':    screen = <ScoreReport go={go} />; break;
     case 'review':          screen = <Review go={go} {...watchProps} />; break;
     case 'exam-break':      screen = <ExamBreak go={go} />; break;
@@ -522,6 +525,12 @@ function App() {
     case 'dev':             screen = devEnabled ? <DevTab go={go} /> : <Dashboard go={go} />; break;
     default:                screen = <Dashboard go={go} />;
   }
+
+  // Where this screen sits, so it can arrive from that side: sidebar pages by
+  // their place in the list, drill-ins from the right.
+  const screenId = [view, viewProps.id, viewProps.domain, viewProps.rwId].filter(Boolean).join(':');
+  const place = { id: screenId, row: allSidebarItems.findIndex((it) => it.id === sidebarId), depth: isDrillIn ? 1 : 0 };
+  const from = useArrival(place);
 
   const navValue = { ...nav, view, params: viewProps, go };
 
@@ -575,10 +584,13 @@ function App() {
           />
         ) : null}
         variant={inModule ? 'test' : 'app'}
+        screenId={screenId}
       >
         <TeachProvider value={teach}>
           <LiveBroadcastProvider report={report}>
-            {mainContent}
+            <Slide id={screenId} from={from} className={inModule || view === 'live-session' ? s.fill : s.screen}>
+              {mainContent}
+            </Slide>
           </LiveBroadcastProvider>
           <TeachLayer />
           {isTutor ? <TeachToolbar /> : <TeachingChip active={!!teach?.on} />}
@@ -588,18 +600,27 @@ function App() {
   );
 }
 
+// The side a screen arrives from, worked out when the screen changes.
+function useArrival(place) {
+  const [seen, setSeen] = React.useState({ ...place, from: 'right' });
+  if (seen.id !== place.id) {
+    const deeper = place.depth - seen.depth;
+    const from = deeper ? (deeper > 0 ? 'right' : 'left')
+      : place.row === seen.row ? 'right'
+        : place.row > seen.row ? 'down' : 'up';
+    setSeen({ ...place, from });
+    return from;
+  }
+  return seen.from;
+}
+
 // Quiet marker so the student knows the pointer on their screen is their tutor's.
 function TeachingChip({ active }) {
-  if (!active) return null;
+  const shown = usePresence(active);
+  if (!shown) return null;
   return (
-    <div style={{
-      position: 'fixed', left: '50%', bottom: 18, transform: 'translateX(-50%)', zIndex: 70,
-      display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 14px',
-      background: 'var(--surface-popover)', border: '1px solid var(--border-1)', borderRadius: 999,
-      boxShadow: 'var(--shadow-md)', font: 'var(--role-label)', color: 'var(--text-secondary)',
-      pointerEvents: 'none',
-    }}>
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--error)' }} />
+    <div className={`rise ${s.teaching}`} data-leaving={!active || undefined} role="status">
+      <span className={s.teachingDot} />
       Your tutor is pointing at your screen
     </div>
   );
@@ -607,27 +628,25 @@ function TeachingChip({ active }) {
 
 // Shown to a tutor with several students before they pick one to watch.
 function PickStudentPrompt({ students, onPick }) {
-  const { EmptyState, List, ListRow, Avatar } = SixteenNS;
+  const { Page, PageHeader, List, ListRow, Avatar } = SixteenNS;
   return (
-    <div style={{ display: 'grid', placeItems: 'center', height: '100%', padding: 24 }}>
-      <div style={{ width: '100%', maxWidth: 380 }}>
-        <EmptyState
-          icon="users"
-          title="Choose a student"
-          body="You'll see their progress here, and their live question when they start practicing."
-        />
-        <List>
-          {students.map((s) => (
-            <ListRow
-              key={s.id}
-              leading={<Avatar name={s.name} size="sm" />}
-              title={s.name}
-              onClick={() => onPick(s.id)}
-            />
-          ))}
-        </List>
-      </div>
-    </div>
+    <Page width="narrow">
+      <PageHeader
+        title="Choose a student"
+        subtitle="You'll see their progress here, and their live question when they start practicing."
+      />
+      <List>
+        {students.map((st) => (
+          <ListRow
+            key={st.id}
+            leading={<Avatar name={st.name} />}
+            title={st.name}
+            subtitle={st.targetScore ? `Target ${st.targetScore}` : null}
+            onClick={() => onPick(st.id)}
+          />
+        ))}
+      </List>
+    </Page>
   );
 }
 

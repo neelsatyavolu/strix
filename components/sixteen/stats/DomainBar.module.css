@@ -1,0 +1,7 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.track { display: flex; gap: 2px; width: 100%; border-radius: var(--radius-pill); overflow: hidden; background: var(--track); }
+.fill { display: block; border-radius: var(--radius-pill); transition: width var(--dur-spring) var(--spring); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.key { display: inline-flex; align-items: center; gap: 6px; font: var(--role-caption); color: var(--text-secondary); }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.share { font-variant-numeric: tabular-nums; color: var(--text-tertiary); }

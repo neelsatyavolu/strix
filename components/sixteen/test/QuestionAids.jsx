@@ -1,8 +1,11 @@
 'use client';
 import React from 'react';
 import { Icon } from '../Icon';
+import { Reveal, usePresence } from '../motion';
+import { IconButton } from '../core/IconButton';
 import { cx } from '../core/cx';
 import c from './chrome.module.css';
+import { useModal } from '../core/useModal';
 import s from './dialogs.module.css';
 
 // Small pieces shared by the Reading & Writing and Math question screens.
@@ -29,16 +32,17 @@ export function EliminatorToggle({ on, onClick }) {
  */
 export function DrillFeedback({ solved, triedAny, rationaleHtml, answer = null, onShowAnswer = null }) {
   const [state, setState] = React.useState('idle'); // 'idle' | 'loading' | 'failed'
-  if (!solved && !triedAny) return null;
   const done = solved || answer != null;
-  const message = solved ? 'Correct.' : answer != null ? `Answer: ${answer}` : 'Not quite — try again.';
+  const message = solved ? 'Correct.' : answer != null ? `Answer: ${answer}` : 'Not quite. Try again.';
   const show = async () => {
     setState('loading');
     setState((await onShowAnswer()) ? 'idle' : 'failed');
   };
+  const kind = solved ? 'ok' : answer != null ? null : 'bad';
   return (
-    <div className={c.feedback}>
+    <Reveal open={solved || triedAny} className={c.feedback}>
       <p role="status" className={cx(c.feedbackMsg, solved ? c.feedbackOk : answer == null && c.feedbackBad)}>
+        {kind && <Icon name={kind === 'ok' ? 'circle-check' : 'circle-x'} size={18} />}
         {message}
       </p>
       {!done && onShowAnswer && (
@@ -46,15 +50,15 @@ export function DrillFeedback({ solved, triedAny, rationaleHtml, answer = null, 
           {state === 'failed' ? 'Couldn’t load the answer. Try again' : 'Show answer'}
         </button>
       )}
-      {done && rationaleHtml && (
+      <Reveal open={!!(done && rationaleHtml)}>
         <div
           className={cx('cb-stem', c.rationale)}
           // Inline so it beats the global .cb-stem size/color regardless of CSS order.
-          style={{ fontSize: 14, color: 'var(--text-body)' }}
+          style={{ fontSize: 15, color: 'var(--text-body)' }}
           dangerouslySetInnerHTML={{ __html: rationaleHtml }}
         />
-      )}
-    </div>
+      </Reveal>
+    </Reveal>
   );
 }
 
@@ -76,17 +80,18 @@ export function DoneAlreadyButton({ busy, onClick }) {
 }
 
 /** DirectionsModal — section directions opened from the Directions bar. */
-export function DirectionsModal({ onClose, title = 'Section Directions', children }) {
+export function DirectionsModal({ open, onClose, title = 'Section directions', children }) {
+  const shown = usePresence(open);
+  const ref = useModal(open, onClose);
+  if (!shown) return null;
   return (
-    <div className={s.scrim} style={{ zIndex: 50 }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="test-directions-title" className={cx(s.dialog, s.dialogWide)}>
+    <div className={`scrim ${s.scrim}`} data-leaving={!open || undefined} onClick={onClose}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="test-directions-title" className={cx('rise', s.dialog, s.dialogWide)} onClick={(e) => e.stopPropagation()}>
         <div className={s.dialogHead}>
           <h2 id="test-directions-title" className={s.dialogTitle}>{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close directions" className={s.close}>
-            <Icon name="x" size={16} />
-          </button>
+          <IconButton label="Close directions" data-autofocus onClick={onClose}><Icon name="x" size={17} /></IconButton>
         </div>
-        <div className={s.dialogBody} style={{ paddingBottom: 20 }}>{children}</div>
+        {children}
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ export function AccuracyMeta({ pct, color, bar = true }) {
     <span className={s.barMeta}>
       {bar && (
         <span className={s.barTrack}>
-          <DomainBar segments={[{ value: pct ?? 0, label: 'Accuracy', color }]} total={100} height={6} showLegend={false} />
+          <DomainBar segments={[{ value: pct ?? 0, label: 'Accuracy', color }]} total={100} showLegend={false} />
         </span>
       )}
       <span className={s.pct} style={{ color: pct == null ? 'var(--text-tertiary)' : accuracyTone(pct) }}>

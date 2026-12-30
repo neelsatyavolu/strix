@@ -1,11 +1,10 @@
 'use client';
-import { Page, PageHeader, Tabs } from '@/components/sixteen';
+import { Page, PageHeader, TabSlide, Tabs } from '@/components/sixteen';
 import { useNav } from '@/components/sixteen/session/Navigation';
 import DrillTab from './DrillTab';
 import FullLengthTab from './FullLengthTab';
 import QuestionBank from './QuestionBank';
 import { MODE_TO_KIND } from './practiceConfig';
-import s from './Practice.module.css';
 
 // Practice — everything you can start: skill drills, full-length practice
 // (module / section / full SAT), and the question bank.
@@ -18,7 +17,7 @@ const TABS = [
 
 const SUBTITLE = {
   drill: 'Pick a topic or a single skill and work through a short set of questions.',
-  full: 'Timed practice in the real SAT format — one module, a section, or the whole test.',
+  full: 'Timed practice in the real SAT format: one module, a section, or the whole test.',
   bank: 'Look up any real College Board question and check the answer.',
 };
 
@@ -38,12 +37,12 @@ export default function PracticeHub({ go, params = {}, readOnly = false, student
   return (
     <Page>
       <PageHeader title="Practice" subtitle={SUBTITLE[tab]} />
-      <Tabs tabs={TABS} value={tab} onChange={setTab} style={{ marginBottom: 28 }} />
-      <div className={s.body}>
+      <Tabs tabs={TABS} value={tab} onChange={setTab} />
+      <TabSlide index={TABS.findIndex((t) => t.value === tab)}>
         {tab === 'drill' && <DrillTab {...shared} studentId={studentId} />}
         {tab === 'full' && <FullLengthTab {...shared} />}
         {tab === 'bank' && <QuestionBank initialId={typeof params.id === 'string' ? params.id : ''} />}
-      </div>
+      </TabSlide>
     </Page>
   );
 }

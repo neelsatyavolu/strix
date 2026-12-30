@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Button, Icon, List, Section } from '@/components/sixteen';
+import { Button, List, Section } from '@/components/sixteen';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useAssignments } from '@/lib/data/hooks';
 import { AssignmentItem, FeedbackNote, GroupLabel, ScoreCell } from './AssignmentBits';
@@ -25,8 +25,6 @@ export default function FromYourTutor({ go }) {
   if (list.length === 0) return null;
   const { overdue, upcoming, done } = groupAssignments(list, now);
   const doneShown = showAllDone ? done : done.slice(0, DONE_PREVIEW);
-  // One primary action: the most pressing open assignment.
-  const nextId = (overdue[0] || upcoming[0])?.id;
 
   const start = (a) => {
     if (a.mode === 'mock-exam') {
@@ -59,7 +57,7 @@ export default function FromYourTutor({ go }) {
         </>
       }
       trailing={
-        <Button variant={a.id === nextId ? 'primary' : 'secondary'} size="sm" icon={<Icon name="play" size={12} />} onClick={() => start(a)}>
+        <Button variant="secondary" size="sm" onClick={() => start(a)}>
           Start
         </Button>
       }

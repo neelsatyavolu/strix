@@ -1,4 +1,4 @@
-import { Bookmark, ChevronDown, EllipsisVertical, Highlighter } from "lucide-react";
+import { ChevronDown, ChevronUp, Flag, EllipsisVertical, Highlighter } from "lucide-react";
 import t from "./TestMock.module.css";
 
 const OPTIONS = [
@@ -15,7 +15,7 @@ function optionClass(state: (typeof OPTIONS)[number]["state"]) {
 }
 
 // A Bluebook-style Reading and Writing question, drawn with the app's test
-// palette (--test-*): navy header with the timer, passage | question split,
+// tokens: header with the timer, passage | question split,
 // question palette pill and Next in the footer.
 export default function TestMock() {
   return (
@@ -62,7 +62,7 @@ export default function TestMock() {
           <div className={t.qbar}>
             <span className={t.qnum}>8</span>
             <span className={t.mark}>
-              <Bookmark />
+              <Flag />
               Mark for Review
             </span>
             <span className={t.abc}>ABC</span>
@@ -82,7 +82,7 @@ export default function TestMock() {
       <div className={t.foot}>
         <span className={t.student}>Maya Rao</span>
         <span className={t.palette}>
-          Question 8 of 27 <ChevronDown />
+          Question 8 of 27 <ChevronUp />
         </span>
         <span className={t.nav}>
           <span className={`${t.navBtn} ${t.back}`}>Back</span>

@@ -4,7 +4,7 @@ import s from './chrome.module.css';
 
 /**
  * FlagButton — Bluebook "Mark for Review" control. Outline flag when idle;
- * solid orange flag when marked, with the wording flipping to
+ * solid gold flag when marked, with the wording flipping to
  * "Marked for Review".
  */
 export function FlagButton({ marked = false, onClick, style: styleProp }) {
@@ -16,7 +16,7 @@ export function FlagButton({ marked = false, onClick, style: styleProp }) {
       className={s.flag}
       style={styleProp}
     >
-      <FlagIcon size={14} filled={marked} color={marked ? 'var(--test-flag)' : 'var(--test-ink)'} />
+      <FlagIcon size={15} filled={marked} color={marked ? 'var(--accent)' : 'currentColor'} />
       {marked ? 'Marked for Review' : 'Mark for Review'}
     </button>
   );

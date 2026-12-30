@@ -1,29 +1,91 @@
-/* Sixteen — Motion. Short, Apple-y. No bounces. */
+/* Strix — motion. One spring for travel and size, a short ease for color.
+ * JS side: components/sixteen/motion.jsx. Rules: DESIGN.md, Motion. */
 
 :root {
-  --ease-out:      cubic-bezier(0.22, 1, 0.36, 1);   /* @kind other */
-  --ease-in:       cubic-bezier(0.55, 0, 0.84, 0);   /* @kind other */
-  --ease-in-out:   cubic-bezier(0.65, 0, 0.35, 1);   /* @kind other */
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);     /* @kind other */
-
-  --dur-instant: 80ms;     /* @kind other */
-  --dur-fast:    140ms;    /* @kind other */
-  --dur-base:    220ms;    /* @kind other */
-  --dur-slow:    360ms;    /* @kind other */
-  --dur-slower:  520ms;    /* @kind other */
-
-  /* Common compound transitions */
-  --xn-color: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);  /* @kind other */
-  --xn-press: transform var(--dur-fast) var(--ease-out);  /* @kind other */
-  --xn-elev:  box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);  /* @kind other */
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+  --spring: linear(0, 0.0503, 0.1665, 0.3098, 0.4554, 0.5889, 0.7032, 0.796, 0.868, 0.9213, 0.9591, 0.9846, 1.0005, 1.0096, 1.014, 1.0152, 1.0145, 1.0127, 1.0105, 1.0083, 1.0063, 1.0046, 1.0031, 1.002, 1.0012, 1.0006, 1.0002, 1, 1);
+  --dur-spring: 420ms;
+  --dur-color: 150ms;
+  --dur-leave: 160ms;
+  --xn-color: color var(--dur-color) var(--ease), background-color var(--dur-color) var(--ease), border-color var(--dur-color) var(--ease), box-shadow var(--dur-color) var(--ease), opacity var(--dur-color) var(--ease);
+  --xn-press: scale var(--dur-color) var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-instant: 0ms;  /* @kind other */
-    --dur-fast:    0ms;  /* @kind other */
-    --dur-base:    0ms;  /* @kind other */
-    --dur-slow:    0ms;  /* @kind other */
-    --dur-slower:  0ms;  /* @kind other */
+    --dur-spring: 0ms;
+    --dur-color: 0ms;
+    --dur-leave: 0ms;
   }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}
+
+/* One highlight that travels between siblings (useGlide). */
+.glide { isolation: isolate; }
+.glide > * { position: relative; }
+.glide > [data-on]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glide, var(--surface-card));
+}
+.glide-line > [data-on]::before {
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--text-primary);
+}
+
+/* Unfolds between nothing and its own height (Reveal). */
+.reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-spring) var(--spring),
+    opacity 200ms var(--ease),
+    visibility 0s var(--dur-spring);
+}
+.reveal[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.reveal > * { min-height: 0; overflow: hidden; }
+.reveal[data-settled] > * { overflow: visible; }
+
+/* Menus grow from the control that opened them. */
+@keyframes pop {
+  from { opacity: 0; scale: 0.95; translate: 0 var(--pop-y, -6px); }
+  45% { opacity: 1; }
+}
+.pop {
+  transform-origin: var(--from, top left);
+  animation: pop var(--dur-spring) var(--spring) backwards;
+  box-shadow: var(--shadow-float);
+}
+.pop[data-leaving] {
+  opacity: 0;
+  scale: 0.97;
+  pointer-events: none;
+  transition: opacity var(--dur-leave) var(--ease), scale var(--dur-leave) var(--ease);
+}
+
+/* Dialogs rise over a fading scrim. */
+@keyframes rise { from { opacity: 0; translate: 0 18px; scale: 0.98; } 45% { opacity: 1; } }
+@keyframes fade { from { opacity: 0; } }
+.scrim { animation: fade 200ms var(--ease) backwards; }
+.rise { animation: rise var(--dur-spring) var(--spring) backwards; box-shadow: var(--shadow-dialog); }
+[data-leaving].scrim { opacity: 0; pointer-events: none; transition: opacity var(--dur-leave) var(--ease); }
+[data-leaving] .rise,
+[data-leaving].rise {
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+  transition: opacity var(--dur-leave) var(--ease), translate var(--dur-leave) var(--ease);
 }

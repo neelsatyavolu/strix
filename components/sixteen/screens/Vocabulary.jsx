@@ -1,10 +1,12 @@
 'use client';
 import React from 'react';
-import { Button, Icon, Page, PageHeader, Section, Skeleton } from '@/components/sixteen';
+import { Button, Card, List, Page, PageHeader, Section, Skeleton, Slide } from '@/components/sixteen';
 import LeitnerStrip from './vocabulary/LeitnerStrip';
 import WordBrowser from './vocabulary/WordBrowser';
-import StudySession from './vocabulary/StudySession';
+import StudySession, { SessionBar } from './vocabulary/StudySession';
 import SessionSummary from './vocabulary/SessionSummary';
+import { RowSkeleton } from './home/HomeSkeleton';
+import s from './vocabulary/Study.module.css';
 
 // Vocabulary — flashcard (know / flip) + “which passage uses the word correctly?”
 // Bank: AODEFEN SAT 500. Progress in Supabase (Leitner boxes).
@@ -13,14 +15,14 @@ function LoadingState() {
   return (
     <>
       <Section title="Progress">
-        <Skeleton height={10} radius={999} />
-        <Skeleton width="70%" height={12} style={{ marginTop: 14 }} />
+        <Card padding="lg">
+          <Skeleton height={10} radius={999} />
+          <Skeleton width="70%" height={14} style={{ marginTop: 18 }} />
+        </Card>
       </Section>
       <Section title="Words">
-        <Skeleton width={360} height={32} radius={8} style={{ maxWidth: '100%', marginBottom: 14 }} />
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} height={44} radius={8} style={{ marginBottom: 6 }} />
-        ))}
+        <Skeleton width={420} height={38} radius={11} style={{ marginBottom: 16 }} />
+        <List>{Array.from({ length: 6 }, (_, i) => <RowSkeleton key={i} />)}</List>
       </Section>
     </>
   );
@@ -120,23 +122,26 @@ function Vocabulary() {
   const knownCount = React.useMemo(() => (words || []).filter((w) => w.known).length, [words]);
   const bankSize = summary?.total ?? hub?.bankSize ?? 0;
 
+  let screen;
   if (phase === 'practice' && items[idx]) {
-    return (
+    screen = (
       <Page width="narrow">
-        <StudySession
-          key={items[idx].wordId + idx}
-          item={items[idx]}
-          index={idx}
-          total={items.length}
-          onDone={onItemDone}
-          onExit={backToHub}
-        />
+        <div className={s.session}>
+          <SessionBar index={idx} total={items.length} onExit={backToHub} />
+          <Slide id={idx} from="right">
+            <StudySession
+              key={items[idx].wordId + idx}
+              item={items[idx]}
+              index={idx}
+              total={items.length}
+              onDone={onItemDone}
+            />
+          </Slide>
+        </div>
       </Page>
     );
-  }
-
-  if (phase === 'done') {
-    return (
+  } else if (phase === 'done') {
+    screen = (
       <Page width="narrow">
         <SessionSummary
           results={results}
@@ -147,63 +152,63 @@ function Vocabulary() {
         />
       </Page>
     );
+  } else {
+    const loadFailed = !hub && !loading && error;
+    screen = (
+      <Page>
+        <PageHeader
+          title="Vocabulary"
+          subtitle={headerSubtitle(summary, knownCount, bankSize)}
+          actions={hub && (
+            <Button
+              variant="primary"
+              loading={sessionLoading}
+              onClick={() => startPractice()}
+            >
+              {startLabel(summary)}
+            </Button>
+          )}
+        />
+
+        {loadFailed && (
+          <Card className={s.loadError} role="alert">
+            <span>Couldn’t load your words ({error}).</span>
+            <Button variant="secondary" size="sm" onClick={retryLoad}>Try again</Button>
+          </Card>
+        )}
+
+        {hub && error && (
+          <p className={s.hubError} role="alert">
+            {error}
+          </p>
+        )}
+
+        {loading && !hub && <LoadingState />}
+
+        {hub && (
+          <>
+            <Section
+              title="Progress"
+              description="Each correct answer moves a word up a box. Know it without flipping to mark it learned."
+            >
+              <Card padding="lg"><LeitnerStrip words={words || []} /></Card>
+            </Section>
+            <Section title="Words">
+              <WordBrowser
+                words={words || []}
+                filter={filter}
+                onFilter={setFilter}
+                query={query}
+                onQuery={setQuery}
+              />
+            </Section>
+          </>
+        )}
+      </Page>
+    );
   }
 
-  const loadFailed = !hub && !loading && error;
-
-  return (
-    <Page>
-      <PageHeader
-        title="Vocabulary"
-        subtitle={headerSubtitle(summary, knownCount, bankSize)}
-        actions={hub && (
-          <Button
-            variant="primary"
-            icon={<Icon name="play" size={13} />}
-            loading={sessionLoading}
-            onClick={() => startPractice()}
-          >
-            {startLabel(summary)}
-          </Button>
-        )}
-      />
-
-      {loadFailed && (
-        <p style={{ margin: 0, font: 'var(--role-body)', color: 'var(--error)' }} role="alert">
-          Couldn’t load your words ({error}).{' '}
-          <Button variant="ghost" size="sm" onClick={retryLoad}>Try again</Button>
-        </p>
-      )}
-
-      {hub && error && (
-        <p style={{ margin: '0 0 20px', font: 'var(--role-body)', color: 'var(--error)' }} role="alert">
-          {error}
-        </p>
-      )}
-
-      {loading && !hub && <LoadingState />}
-
-      {hub && (
-        <>
-          <Section
-            title="Progress"
-            description="Each correct answer moves a word up a box. Know it without flipping to mark it learned."
-          >
-            <LeitnerStrip words={words || []} />
-          </Section>
-          <Section title="Words">
-            <WordBrowser
-              words={words || []}
-              filter={filter}
-              onFilter={setFilter}
-              query={query}
-              onQuery={setQuery}
-            />
-          </Section>
-        </>
-      )}
-    </Page>
-  );
+  return <Slide id={phase} from={phase === 'hub' ? 'left' : 'right'}>{screen}</Slide>;
 }
 
 export default Vocabulary;

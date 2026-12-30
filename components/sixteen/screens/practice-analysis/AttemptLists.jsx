@@ -21,7 +21,7 @@ export function AttemptList({ attempts, kind, go }) {
       {attempts.map((sess) => (
         <ListRow
           key={sess.id}
-          leading={<span className={s.lead}><Badge variant={sess.section} size="sm">{SECTION_SHORT[sess.section] ?? sess.section}</Badge></span>}
+          leading={<span className={s.lead}><Badge variant={sess.section}>{SECTION_SHORT[sess.section] ?? sess.section}</Badge></span>}
           title={`${SECTION_LABEL[sess.section] ?? sess.section} ${kind === 'sections' ? 'section' : 'module'}`}
           subtitle={`${relTime(sess.created_at)} · ${sess.score_correct ?? 0} of ${sess.score_total ?? 0} correct`}
           meta={
@@ -48,7 +48,7 @@ export function TestList({ tests, go }) {
       {tests.map((t) => (
         <ListRow
           key={t.key}
-          leading={<span className={s.lead}><Badge variant="brand" size="sm">SAT</Badge></span>}
+          leading={<span className={s.lead}><Badge variant="neutral">SAT</Badge></span>}
           title="Full SAT"
           subtitle={`${relTime(new Date(t.at).toISOString())} · ${halfText(t.rw, 'R&W')} · ${halfText(t.math, 'Math')}`}
           meta={<span className={s.figures}><Figure value={t.composite ?? '—'} label="Total" /></span>}

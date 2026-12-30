@@ -21,18 +21,20 @@ export function PrimaryCtas({ authed }: { authed: boolean }) {
 export default function Hero({ authed }: { authed: boolean }) {
   return (
     <section className={s.hero} aria-labelledby="hero-title">
-      <div className={s.wrap}>
+      <div className={`${s.wrap} ${s.heroGrid}`}>
         <h1 id="hero-title" className={s.heroTitle}>
           Practice the real SAT.
         </h1>
+        <div>
         <p className={s.heroSub}>
           Real College Board questions, a test screen that works like Bluebook, and adaptive
-          modules scored on the 400–1600 scale. On your Mac or in your browser.
+          modules scored on the 400 to 1600 scale. On your Mac or in your browser.
         </p>
         <PrimaryCtas authed={authed} />
         <p className={s.fineprint}>Free. Sign in with email or Google to save your progress.</p>
+        </div>
       </div>
-      <div className={`${s.stage} reveal`}>
+      <div className={`${s.wrap} ${s.stage}`}>
         <AppWindowMock />
       </div>
     </section>

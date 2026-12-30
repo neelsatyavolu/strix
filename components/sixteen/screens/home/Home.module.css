@@ -1,154 +1,87 @@
-/* Home (dashboard) — hero, score summary, list marks, skeletons. */
+/* Home — one next step and where you stand, then two lists. */
 
-/* ── Up next hero ─────────────────────────────────────────── */
-.hero { container-type: inline-size; overflow: hidden; }
-.heroMain {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px 20px;
-  padding: 24px;
+.layout { container-type: inline-size; display: flex; flex-direction: column; gap: var(--section-gap); }
+.layout > * { margin-top: 0; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap) 20px; align-items: start; }
+.columns > * { margin-top: 0; }
+
+@container (min-width: 680px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; }
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.heroIcon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  align-self: start;
-  border-radius: var(--radius-lg);
-  background: var(--brand-blue-soft);
-  color: var(--brand-blue);
-}
-.heroText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.kicker { font: var(--role-label); color: var(--brand-blue); }
-.heroTitle {
-  font: var(--role-title-lg);
-  letter-spacing: -0.015em;
+
+.label { font: var(--role-label); color: var(--text-secondary); }
+
+/* ── Up next ──────────────────────────────────────────────── */
+.next { display: flex; flex-direction: column; justify-content: space-between; }
+.nextMain { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; }
+.nextTitle {
+  margin-top: 10px;
+  max-width: 24ch;
+  font: 600 28px/1.2 var(--font-sans);
+  letter-spacing: -0.012em;
   color: var(--text-primary);
-  margin: 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.heroBody {
-  font: var(--role-body-lg);
-  color: var(--text-secondary);
-  margin: 0;
-  max-width: 60ch;
-}
-.heroActions { display: flex; align-items: center; gap: 8px; }
+.nextBody { margin-top: 8px; max-width: 54ch; font: var(--role-body-lg); color: var(--text-secondary); text-wrap: pretty; }
+.nextActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
 
-.heroMore {
+.pending { display: flex; flex-direction: column; padding: 18px 10px 10px; }
+.pendingRows { flex: 1; display: flex; flex-direction: column; }
+.pendingRows > button { flex: 1; max-height: 88px; }
+.pendingTitle { padding: 0 14px 10px; font: var(--role-title-md); color: var(--text-primary); }
+
+.more { list-style: none; margin: 0; padding: 0 10px 10px; }
+.moreRow {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 24px;
-  border-top: 1px solid var(--border-1);
-  background: var(--surface-subtle);
-}
-.moreLabel { font: var(--role-label); color: var(--text-tertiary); margin-right: 4px; }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  height: 28px;
-  padding: 0 12px;
-  font: var(--role-label);
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font: var(--role-body);
   color: var(--text-primary);
-  background: var(--surface-card);
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
+  text-align: left;
   transition: var(--xn-color);
 }
-.chip svg { color: var(--text-secondary); flex-shrink: 0; }
-.chip:hover { background: var(--hover); border-color: var(--border-3); }
-.chip:active { background: var(--pressed); }
-.chip:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); border-color: var(--brand-blue); }
-.chipText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.moreRow:hover { background: var(--hover); }
+.moreRow:focus-visible { outline-offset: -2px; }
+.moreIcon { color: var(--text-secondary); flex-shrink: 0; }
+.moreText { flex: 1; min-width: 0; }
+.moreChev { color: var(--text-tertiary); flex-shrink: 0; }
 
-@container (max-width: 600px) {
-  .heroMain { grid-template-columns: auto minmax(0, 1fr); padding: 20px; }
-  .heroActions { grid-column: 1 / -1; justify-content: flex-end; }
-  .heroMore { padding: 12px 20px; }
-}
-
-/* ── Score summary ────────────────────────────────────────── */
-.scoreCard { container-type: inline-size; }
-.scores {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 24px 32px;
-  padding: 24px;
-}
-.scoreTotal { padding-right: 32px; border-right: 1px solid var(--border-1); }
-.scoreSection { min-width: 0; }
-
-@container (max-width: 640px) {
-  .scores { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .scoreTotal { grid-column: 1 / -1; padding: 0 0 20px; border-right: 0; border-bottom: 1px solid var(--border-1); }
-}
-
-/* ── Row marks ────────────────────────────────────────────── */
-.mark,
-.pendingMark {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  flex-shrink: 0;
-}
-.markRw { background: var(--rw-soft); color: var(--rw-color); }
-.markMath { background: var(--math-soft); color: var(--math-color); }
-.pendingMark { background: var(--sunken); color: var(--text-secondary); }
+/* ── Estimated score ──────────────────────────────────────── */
+.score { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.score .label { align-self: center; }
+.total { display: flex; align-items: baseline; justify-content: center; gap: 7px; margin-top: -8px; font-variant-numeric: tabular-nums; }
+.totalValue { font: var(--role-metric-lg); letter-spacing: -0.02em; color: var(--text-primary); }
+.totalNone { font: var(--role-title-lg); color: var(--text-primary); }
+.totalMax { font: var(--role-body); color: var(--text-tertiary); }
+.up { font: var(--role-label); color: var(--success); }
+.down { font: var(--role-label); color: var(--error); }
+.scoreNote { max-width: 30ch; font: var(--role-caption); color: var(--text-secondary); text-wrap: balance; }
 
 /* ── How it works (new students) ──────────────────────────── */
-.how {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 24px 32px; }
 .howItem { display: flex; flex-direction: column; gap: 4px; }
-.howIcon {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 6px;
-  border-radius: var(--radius-md);
-  background: var(--sunken);
-  color: var(--text-secondary);
-}
+.howIcon { display: flex; margin-bottom: 8px; color: var(--text-secondary); }
 .howTitle { font: var(--role-title-sm); color: var(--text-primary); }
-.howBody { font: var(--role-body); color: var(--text-secondary); }
+.howBody { font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
 
-@media (max-width: 900px) {
-  .how { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-}
-
-/* ── Status line / error ──────────────────────────────────── */
-.error {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 0 0 24px;
-  font: var(--role-body);
-  color: var(--text-secondary);
-}
-
-/* ── Skeletons ────────────────────────────────────────────── */
-.skelRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 10px 16px;
-}
-.skelRow + .skelRow { border-top: 1px solid var(--border-1); }
+/* ── Error and loading ────────────────────────────────────── */
+.error { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; font: var(--role-body); color: var(--text-secondary); }
+.skelRow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 9px 14px; }
 .skelStack { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.skelEyes { display: flex; gap: 16px; margin-bottom: 34px; }
+
+@media (max-width: 720px) {
+  .nextMain { padding: 20px 16px; }
+  .nextTitle { font-size: 24px; }
+  .more { padding: 0 4px 6px; }
+  .moreRow { padding-inline: 12px; }
+  .nextActions { align-self: stretch; }
+  .nextActions > * { flex: 1 1 auto; }
+}

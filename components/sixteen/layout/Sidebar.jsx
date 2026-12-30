@@ -1,4 +1,5 @@
 'use client';
+import { useGlide } from '../motion';
 import s from './Shell.module.css';
 import { cx } from '../core/cx';
 
@@ -14,6 +15,7 @@ export function Sidebar({
   footer,
   style,
 }) {
+  const navRef = useGlide('[data-on]');
   const groups = items.reduce((acc, it) => {
     const g = it.group ?? '';
     const last = acc[acc.length - 1];
@@ -27,9 +29,9 @@ export function Sidebar({
     <aside className={s.sidebar} style={style}>
       <div className={s.dragZone} />
       {header && <div className={s.sideHeader}>{header}</div>}
-      <nav className={s.nav} aria-label="Main">
+      <nav ref={navRef} className={s.nav} aria-label="Main">
         {groups.map(({ group, items: groupItems }, gi) => (
-          <div key={gi} className={s.group}>
+          <div key={gi} className={cx('glide', s.group)}>
             {group && <div className={s.groupLabel}>{group}</div>}
             {groupItems.map((it) => (
               <SidebarItem
@@ -53,7 +55,8 @@ function SidebarItem({ item, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={cx(s.item, active && s.active)}
+      data-on={active || undefined}
+      className={s.item}
     >
       <span className={s.itemIcon}>
         {item.icon}

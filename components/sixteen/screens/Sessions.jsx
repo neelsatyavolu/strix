@@ -60,7 +60,7 @@ function rowMatches(row, filter) {
 function rowView(row) {
   if (row.type === 'exam') {
     return {
-      badge: 'brand', badgeLabel: 'SAT', title: 'Full SAT',
+      badge: 'neutral', badgeLabel: 'SAT', title: 'Full SAT',
       sub: `Full SAT · ${row.score_total} questions · ${relTime(new Date(row.at).toISOString())}`,
       estimate: row.composite, accuracy: row.accuracy,
     };
@@ -111,7 +111,6 @@ function Sessions({ go, studentId = null, readOnly = false, studentName = null }
   if (!sessions.length) {
     return (
       <EmptyState
-        icon="history"
         title="No sessions yet"
         body={readOnly
           ? `${studentName || 'This student'} hasn't finished a session yet.`
@@ -136,8 +135,8 @@ function Sessions({ go, studentId = null, readOnly = false, studentName = null }
         </div>
       </Card>
 
-      <div>
-        <div className={p.toolbar} style={{ marginBottom: 12 }}>
+      <div className={p.listBlock}>
+        <div className={p.toolbar}>
           <div className={p.scrollX}>
             <SegmentedControl size="sm" label="Filter sessions" options={FILTERS} value={filter} onChange={setFilter} />
           </div>
@@ -145,10 +144,10 @@ function Sessions({ go, studentId = null, readOnly = false, studentName = null }
         </div>
         {filtered.length === 0 ? (
           <Card padding="none">
-            <EmptyState compact icon="filter" title="Nothing here" body="No sessions match this filter." />
+            <EmptyState compact title="Nothing here" body="No sessions match this filter." />
           </Card>
         ) : (
-          <List>
+          <List key={filter}>
             {filtered.map((row) => (
               <HistoryRow
                 key={row.key}
@@ -174,7 +173,7 @@ function HistoryRow({ row, canDelete, onOpen, onDelete }) {
   return (
     <div className={`${s.row} ${canDelete ? s.deletable : ''}`}>
       <button type="button" className={s.main} onClick={onOpen}>
-        <span className={s.lead}><Badge variant={v.badge} size="sm">{v.badgeLabel}</Badge></span>
+        <span className={s.lead}><Badge variant={v.badge}>{v.badgeLabel}</Badge></span>
         <span className={s.text}>
           <span className={s.title}>{v.title}</span>
           <span className={s.sub}>{v.sub}</span>
@@ -191,12 +190,12 @@ function HistoryRow({ row, canDelete, onOpen, onDelete }) {
             <span className={s.figureLabel}>Accuracy</span>
           </span>
         </span>
-        {!canDelete && <Icon name="chevron-right" size={15} className={s.chev} />}
+        {!canDelete && <Icon name="chevron-right" size={16} className={s.chev} />}
       </button>
       {canDelete && (
         <span className={s.delete}>
           <IconButton size="sm" label="Delete session" className={s.deleteBtn} onClick={onDelete}>
-            <Icon name="trash-2" size={14} />
+            <Icon name="trash-2" size={16} />
           </IconButton>
         </span>
       )}

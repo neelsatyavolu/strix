@@ -55,8 +55,7 @@ export default function TutorJoin({ token }: { token: string }) {
   if (phase === "loading" || phase === "joining") {
     return (
       <Shell>
-        <div className={s.status} role="status" aria-live="polite">
-          <span className={s.spinner} aria-hidden="true" />
+        <div role="status" aria-live="polite">
           <p className={s.statusText}>{phase === "loading" ? "Checking your invite…" : "Connecting you to your student…"}</p>
         </div>
       </Shell>

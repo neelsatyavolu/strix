@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Button, Icon, Kbd } from '@/components/sixteen';
+import { Button, Icon, Kbd, Slide } from '@/components/sixteen';
 import Flashcard from './Flashcard';
 import UsageQuiz from './UsageQuiz';
 import { useStudyKeys } from './useStudyKeys';
@@ -9,11 +9,11 @@ import s from './Study.module.css';
 const PICK_KEYS = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
 const NEXT_KEYS = new Set(['Enter', 'ArrowRight']);
 
-function SessionBar({ index, total, onExit }) {
+export function SessionBar({ index, total, onExit }) {
   const pct = total ? ((index + 1) / total) * 100 : 0;
   return (
     <div className={s.bar}>
-      <Button variant="ghost" size="sm" icon={<Icon name="x" size={14} />} onClick={onExit}>
+      <Button variant="ghost" size="sm" icon={<Icon name="x" size={16} />} onClick={onExit}>
         End session
       </Button>
       <div className={s.progress} aria-hidden="true">
@@ -25,7 +25,7 @@ function SessionBar({ index, total, onExit }) {
 }
 
 /** One word: flip card (“I know it” / flip) → usage quiz → onDone. */
-export default function StudySession({ item, index, total, onDone, onExit }) {
+export default function StudySession({ item, index, total, onDone }) {
   const [step, setStep] = React.useState('card'); // card | usage
   const [flipped, setFlipped] = React.useState(false);
   const [picked, setPicked] = React.useState(null);
@@ -84,9 +84,7 @@ export default function StudySession({ item, index, total, onDone, onExit }) {
   });
 
   return (
-    <div className={s.session}>
-      <SessionBar index={index} total={total} onExit={onExit} />
-
+    <Slide id={step} from="right">
       {step === 'card' ? (
         <div className={s.stack}>
           <Flashcard
@@ -97,7 +95,7 @@ export default function StudySession({ item, index, total, onDone, onExit }) {
             memoryTip={item.memoryTip}
           />
           <div className={s.actions}>
-            <Button variant="secondary" size="lg" icon={<Icon name="refresh-cw" size={14} />} onClick={flip}>
+            <Button variant="secondary" size="lg" onClick={flip}>
               {flipped ? 'Flip back' : 'Show definition'}
             </Button>
             <Button variant="primary" size="lg" onClick={goUsage}>
@@ -122,6 +120,6 @@ export default function StudySession({ item, index, total, onDone, onExit }) {
           isLast={index + 1 >= total}
         />
       )}
-    </div>
+    </Slide>
   );
 }

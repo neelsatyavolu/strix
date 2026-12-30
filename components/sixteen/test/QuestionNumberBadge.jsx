@@ -3,9 +3,8 @@ import React from 'react';
 import s from './chrome.module.css';
 
 /**
- * QuestionNumberBadge — dark filled rounded-square chip with the question
- * number, plus a dashed horizontal rule that extends across the row.
- * `flag` is rendered at the right end of the rule (typically a FlagButton).
+ * QuestionNumberBadge — the question's number, with its controls (cross-out,
+ * mark for review) on the same row, passed as `flag`.
  */
 export function QuestionNumberBadge({
   n,

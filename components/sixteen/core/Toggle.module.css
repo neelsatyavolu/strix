@@ -1,41 +1,37 @@
 .switch {
   position: relative;
   flex-shrink: 0;
-  border: 0;
+  width: 40px;
+  height: 24px;
   padding: 0;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--ink-5);
+  background: color-mix(in srgb, var(--text-primary) 26%, transparent);
   cursor: pointer;
   transition: var(--xn-color);
 }
 .switch:disabled { opacity: 0.4; cursor: not-allowed; }
-.switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
-.on { background: var(--brand-blue); }
-
-.sm { width: 28px; height: 16px; }
-.md { width: 36px; height: 22px; }
+.on { background: var(--action); }
+.sm { width: 34px; height: 20px; }
 
 .knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  transition: transform var(--dur-fast) var(--ease-out);
+  background: var(--knob, var(--surface-card));
+  box-shadow: var(--shadow-knob);
+  transition: translate var(--dur-spring) var(--spring), background-color var(--dur-color) var(--ease);
 }
-.sm .knob { width: 12px; height: 12px; }
-.md .knob { width: 18px; height: 18px; }
-.sm.on .knob { transform: translateX(12px); }
-.md.on .knob { transform: translateX(14px); }
+.sm .knob { width: 14px; height: 14px; }
+.on .knob { translate: 16px 0; background: var(--on-action); }
+.sm.on .knob { translate: 14px 0; }
+:global([data-theme='dark']) .switch:not(.on) { --knob: var(--text-primary); }
 
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
+.row { display: flex; align-items: center; gap: 16px; min-height: 44px; cursor: pointer; }
 .rowDisabled { cursor: not-allowed; }
-.text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.label { font: var(--role-body); color: var(--text-primary); }
-.desc { font: var(--role-caption); color: var(--text-tertiary); margin-top: 2px; }
+.text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.label { font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); }
+.desc { font: var(--role-caption); color: var(--text-secondary); }

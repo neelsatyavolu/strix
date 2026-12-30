@@ -15,7 +15,7 @@ export function HowItWorks() {
       <ol className={s.how}>
         {STEPS.map((st) => (
           <li key={st.title} className={s.howItem}>
-            <span className={s.howIcon} aria-hidden="true"><Icon name={st.icon} size={16} /></span>
+            <span className={s.howIcon} aria-hidden="true"><Icon name={st.icon} size={20} /></span>
             <span className={s.howTitle}>{st.title}</span>
             <span className={s.howBody}>{st.body}</span>
           </li>

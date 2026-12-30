@@ -1,100 +1,43 @@
 /* Shared layout for the Progress hub tabs, CategoryDetail and PracticeAnalysis. */
 
-.tabBody { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.tabBody { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }
 /* Doubled class beats Layout's .section margin regardless of load order. */
 .tabBody.tabBody > * { margin-top: 0; margin-bottom: 0; }
 
-/* Row of headline figures inside one hairline card. */
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 20px 24px;
-  align-items: end;
-}
-.metricsHero {
-  grid-template-columns: minmax(180px, 1.4fr) repeat(auto-fit, minmax(120px, 1fr));
-}
-.metricsWithLead {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
-}
+/* Row of headline figures inside one card. */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 24px; align-items: start; }
+.metricsHero { grid-template-columns: minmax(200px, 1.5fr) repeat(auto-fit, minmax(92px, 1fr)); align-items: end; }
+.metricsWithLead { display: flex; align-items: center; gap: 24px 36px; flex-wrap: wrap; }
 .metricsWithLead > .metrics { flex: 1 1 320px; }
+.metricsWithLead > .metricsHero { flex-basis: min(100%, 560px); }
+.chartFigures { margin-top: 20px; }
 
-.twoCol {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 24px;
-  align-items: start;
-}
+.twoCol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--section-gap) 20px; align-items: start; }
 .twoCol.twoCol > * { margin-top: 0; }
+.cards { row-gap: 20px; }
+.cards > button { height: 100%; }
 
 /* Subject summary cards (R&W vs Math). */
-.subject {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-}
-.subjectHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font: var(--role-title-sm);
-  color: var(--text-primary);
-}
-.subjectLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font: var(--role-label);
-  color: var(--text-tertiary);
-}
-.subjectFigures {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
+.subject { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+.subjectHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: var(--role-title-sm); color: var(--text-primary); }
+.subjectName { display: inline-flex; align-items: center; gap: 9px; }
+.subjectLink { display: inline-flex; align-items: center; gap: 2px; margin-right: -4px; font: var(--role-label); color: var(--text-secondary); }
+.subjectFigures { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 16px; }
 
 /* Right side of a domain / skill row: accuracy bar + figure. */
-.barMeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-.barTrack { width: 112px; }
-.pct {
-  min-width: 38px;
-  text-align: right;
-  font: var(--role-numeric);
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 820px) {
-  .barTrack { width: 72px; }
-}
+.barMeta { display: inline-flex; align-items: center; gap: 14px; }
+.barTrack { width: 160px; }
+.pct { min-width: 40px; text-align: right; font: var(--role-numeric); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.chevSpacer { display: inline-block; width: 15px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.chevSpacer { display: inline-block; width: 16px; }
 
 /* Toolbar above a list / view (segmented control + description). */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.toolbarText { margin: 0; font: var(--role-body); color: var(--text-secondary); }
-.scrollX { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.toolbarText { font: var(--role-body); color: var(--text-secondary); }
+.listBlock { display: flex; flex-direction: column; gap: 14px; }
+.scrollX { max-width: 100%; overflow-x: auto; scrollbar-width: none; margin: -3px; padding: 3px; }
+.scrollX::-webkit-scrollbar { display: none; }
 
 /* Inline error with retry. */
 .error {
@@ -102,17 +45,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--border-1);
+  flex-wrap: wrap;
+  padding: 16px 20px;
   border-radius: var(--radius-lg);
+  background: var(--surface-card);
   font: var(--role-body);
   color: var(--text-secondary);
 }
 
 /* Skeleton layouts. */
 .skelStack { display: flex; flex-direction: column; gap: 10px; }
-.skelRow { display: flex; align-items: center; gap: 12px; }
+.skelGrow { flex: 1; gap: 8px; }
+.skelRow { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 9px 14px; }
 
-.caption { margin: 0; font: var(--role-caption); color: var(--text-tertiary); }
-.loadMore { display: flex; justify-content: center; margin-top: 16px; }
-.tnum { font-variant-numeric: tabular-nums; }
+.skillTitle { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.caption { font: var(--role-caption); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.loadMore { display: flex; justify-content: center; padding: 12px 0 8px; }
+
+@media (max-width: 720px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .metricsHero { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+  .metricsHero > :first-child { grid-column: 1 / -1; }
+  .barTrack { width: 72px; }
+  .skillRows .barTrack { display: none; }
+  .metrics:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .subjectFigures { gap: 12px; }
+}

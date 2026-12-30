@@ -23,7 +23,7 @@ const ALIASES = {
   'check-circle-2': 'circle-check',
 };
 
-export function Icon({ name, size = 16, strokeWidth = 2, color, style, className, ...rest }) {
+export function Icon({ name, size = 16, strokeWidth = 1.75, color, style, className, ...rest }) {
   const canonical = ALIASES[name] || name;
   const Cmp = icons[toPascal(canonical)] || icons.Circle;
   return (

@@ -2,61 +2,43 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
+  flex-shrink: 0;
   border: 0;
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   line-height: 1;
   white-space: nowrap;
   user-select: none;
   cursor: pointer;
   -webkit-app-region: no-drag;
-  transition: var(--xn-color), var(--xn-press), box-shadow var(--dur-fast) var(--ease-out);
+  transition: var(--xn-color), var(--xn-press);
 }
-.btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--focus-ring);
-}
-.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:active:not(:disabled) { scale: 0.97; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.sm { height: 26px; padding: 0 10px; font-size: 12px; }
-.md { height: 32px; padding: 0 14px; font-size: 13px; }
-.lg { height: 40px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.md { height: 36px; padding: 0 15px; font-size: 14px; }
+.lg { height: 42px; padding: 0 20px; font-size: 15px; }
 .full { width: 100%; }
 
-.primary {
-  background: var(--brand-blue);
-  color: #fff;
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 1.5px rgba(0, 0, 0, 0.08);
-}
-.primary:hover:not(:disabled) { background: var(--brand-blue-hover); }
+.primary { background: var(--action); color: var(--on-action); }
+.primary:hover:not(:disabled) { background: var(--action-hover); }
 
-.secondary {
-  background: var(--sunken);
-  color: var(--text-primary);
-}
-.secondary:hover:not(:disabled) { background: var(--border-1); }
+.secondary { background: var(--pressed); color: var(--text-primary); }
+.secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--text-primary) 14%, transparent); }
 
-.ghost {
-  background: transparent;
-  color: var(--text-primary);
-}
-.ghost:hover:not(:disabled) { background: var(--hover); }
+.ghost { background: transparent; color: var(--text-secondary); }
+.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text-primary); }
 
-.outline {
-  background: var(--surface-card);
-  color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--border-2);
-}
-.outline:hover:not(:disabled) { background: var(--hover); }
-
-.destructive {
-  background: var(--error);
-  color: #fff;
-}
-.destructive:hover:not(:disabled) { filter: brightness(0.92); }
+.destructive { background: var(--error); color: var(--on-error); }
+.destructive:hover:not(:disabled) { background: var(--error-hover); }
 
 .spinner { animation: spin 700ms linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin { to { rotate: 360deg; } }
+
+@media (max-width: 720px) {
+  .sm { height: 36px; }
+  .md, .lg { height: 44px; }
+}

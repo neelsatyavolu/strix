@@ -38,10 +38,10 @@ function Report({ go, session }) {
     ? `You answered ${r.correct} of ${r.total} correctly`
     : isEstimate ? 'You finished the section' : 'You finished Module 1';
   const subtitle = isDrill
-    ? 'Review what you missed — the explanations are what move your score.'
+    ? 'Review what you missed. The explanations are what move your score.'
     : isEstimate
       ? `A calibrated estimate with a likely range${routedLabel ? `; you were routed to ${routedLabel}` : ''}. Official scores use College Board’s item-level scoring.`
-      : 'Module 1 shows raw accuracy only — a section score needs both modules.';
+      : 'Module 1 shows raw accuracy only. A section score needs both modules.';
 
   const score = isEstimate
     ? { value: r.scaled, max: 800, label: 'Estimated score', hint: rangeHint(r.scaledRange), domain: r.section }

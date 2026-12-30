@@ -1,15 +1,18 @@
 'use client';
-import { Badge, Metric, ScoreBadge } from '@/components/sixteen';
+import { Badge, Card, Cascade, Metric, ScoreEyes } from '@/components/sixteen';
+import { Ring } from '@/components/sixteen/stats/Ring';
+import { AccuracyRing } from '@/components/sixteen/stats/AccuracyRing';
 import { SECTION_LABEL } from './format';
 import s from './ResultHeader.module.css';
 
 /**
  * ResultHeader — the top of every result / review screen: what this was
- * (section · mode · date), a title, the big score, outcome counts, and the
+ * (section · mode · date), a title, the score, outcome counts, and the
  * next action.
  *
- * score: { value, max?, label, hint?, domain? } — with `max` it renders a
- *   ScoreBadge (scaled score); without, a Metric with a % unit (accuracy).
+ * score: { value, max?, label, hint?, eyes? } — `max` 800 draws a section score
+ *   as one ring; `eyes` ({ rw, math }) adds both rings beside a total; without
+ *   `max` it is an accuracy percentage.
  * stats: [{ label, value, color? }]
  */
 export function ResultHeader({ section, meta = [], title, subtitle, score, stats = [], actions }) {
@@ -20,9 +23,7 @@ export function ResultHeader({ section, meta = [], title, subtitle, score, stats
         <div className={s.text}>
           {(section || metaText) && (
             <div className={s.meta}>
-              {section && (
-                <Badge variant={section} dot size="sm">{SECTION_LABEL[section]}</Badge>
-              )}
+              {section && <Badge variant={section}>{SECTION_LABEL[section]}</Badge>}
               {metaText && <span>{metaText}</span>}
             </div>
           )}
@@ -33,36 +34,44 @@ export function ResultHeader({ section, meta = [], title, subtitle, score, stats
       </div>
 
       {(score || stats.length > 0) && (
-        <div className={s.band}>
-          {score && <ScoreBlock score={score} />}
-          {stats.length > 0 && (
-            <div className={s.stats}>
-              {stats.map((st) => (
-                <Metric key={st.label} size="sm" label={st.label} value={st.value} color={st.color} />
-              ))}
-            </div>
-          )}
-        </div>
+        <Card padding="lg">
+          <Cascade className={s.band}>
+            {score && <ScoreBlock score={score} />}
+            {stats.length > 0 && (
+              <div className={s.stats}>
+                {stats.map((st) => (
+                  <Metric key={st.label} label={st.label} value={st.value} color={st.color} />
+                ))}
+              </div>
+            )}
+          </Cascade>
+        </Card>
       )}
     </header>
   );
 }
 
 function ScoreBlock({ score }) {
+  const { value, max, label, hint, eyes } = score;
+  if (eyes) {
+    return (
+      <div className={s.score}>
+        <ScoreEyes rw={eyes.rw} math={eyes.math} size={112} />
+        <Metric size="lg" label={label} value={value} unit={`/ ${max}`} hint={hint} />
+      </div>
+    );
+  }
   return (
     <div className={s.score}>
-      {score.max ? (
-        <ScoreBadge value={score.value} max={score.max} label={score.label} domain={score.domain} size="lg" />
-      ) : (
-        <Metric
-          size="lg"
-          label={score.label}
-          value={score.value}
-          unit="%"
-          color={score.domain ? `var(--${score.domain}-color)` : undefined}
-        />
-      )}
-      {score.hint && <span className={s.hint}>{score.hint}</span>}
+      {max ? (
+        <Ring pct={((value - 200) / (max - 200)) * 100} size={104} stroke={9}>
+          <span className={s.ringValue}>{value}</span>
+        </Ring>
+      ) : <AccuracyRing value={value} size={104} stroke={9} />}
+      <div className={s.scoreText}>
+        <span className={s.scoreLabel}>{label}</span>
+        <span className={s.hint}>{hint || (max ? `Out of ${max}` : 'Of the questions answered')}</span>
+      </div>
     </div>
   );
 }

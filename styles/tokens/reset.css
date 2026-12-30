@@ -1,5 +1,4 @@
-/* Sixteen — Minimal reset. Loaded last via styles.css. */
-
+/* Strix — reset */
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -11,44 +10,20 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "ss01", "ss02", "cv11";
 }
 
-button, input, select, textarea {
-  font: inherit;
-  color: inherit;
-}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
 
-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
+a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
 
-a { color: var(--text-link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+::selection { background: var(--test-highlight); color: var(--test-highlight-ink); }
 
-::selection {
-  background: var(--brand-blue-soft);
-  color: var(--brand-ink);
-}
-
-[data-theme="dark"] ::selection,
-.dark ::selection {
-  background: rgba(77, 120, 255, 0.40);
-  color: #FFFFFF;
-}
-
-/* Keyboard focus — visible for keyboard users only. Components with their own
-   focus treatment override this. */
-:focus-visible {
-  outline: 2px solid var(--focus-ring-strong);
-  outline-offset: 2px;
-}
+/* Keyboard focus. Fields draw their own on the wrapper. */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 :focus:not(:focus-visible) { outline: none; }
 
-/* Tabular figures for numbers that update or line up in columns. */
 .tnum { font-variant-numeric: tabular-nums; }
 
 h1, h2, h3, h4, p { margin: 0; }

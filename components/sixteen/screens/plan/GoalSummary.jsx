@@ -22,7 +22,6 @@ export default function GoalSummary({ plan, go, readOnly = false, firstName = nu
         <Card padding="none">
           <EmptyState
             compact
-            icon="flag"
             title={firstName ? `${firstName} hasn’t set a goal yet` : 'Set your goal'}
             body={firstName
               ? 'Once they add a target score and test date, the plan works toward them.'
@@ -43,20 +42,17 @@ export default function GoalSummary({ plan, go, readOnly = false, firstName = nu
       <Card padding="lg">
         <div className={s.metrics}>
           <Metric
-            size="sm"
             label="Target score"
             value={plan.target ?? '—'}
             hint={plan.target == null ? 'Not set' : undefined}
           />
           <Metric
-            size="sm"
             label="Current estimate"
             value={plan.currentEstimate ?? '—'}
             hint={plan.currentEstimate == null ? 'Finish a section to get one' : 'Latest total'}
           />
           {gap != null && (
             <Metric
-              size="sm"
               label="To go"
               value={gap > 0 ? `+${gap}` : '0'}
               unit="pts"
@@ -65,7 +61,6 @@ export default function GoalSummary({ plan, go, readOnly = false, firstName = nu
             />
           )}
           <Metric
-            size="sm"
             label="Test in"
             value={plan.daysUntilTest ?? '—'}
             unit={plan.daysUntilTest != null ? (plan.daysUntilTest === 1 ? 'day' : 'days') : undefined}

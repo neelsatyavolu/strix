@@ -7,8 +7,8 @@ import s from './Plan.module.css';
 
 // Section/type badge — a full SAT has no single section, so it gets a 'SAT' chip.
 export function TypeBadge({ assignment: a }) {
-  if (a.mode === 'mock-exam') return <Badge variant="neutral" dot>SAT</Badge>;
-  return <Badge variant={a.section} dot>{a.section === 'rw' ? 'R&W' : 'Math'}</Badge>;
+  if (a.mode === 'mock-exam') return <Badge variant="neutral">SAT</Badge>;
+  return <Badge variant={a.section}>{a.section === 'rw' ? 'R&W' : 'Math'}</Badge>;
 }
 
 // Completed-score figure — exam/section show the scaled estimate; drill/module raw.
@@ -29,7 +29,7 @@ export function FeedbackNote({ text }) {
   if (!text) return null;
   return (
     <div className={s.feedback}>
-      <Icon name="message-circle" size={15} className={s.feedbackIcon} />
+      <Icon name="message-circle" size={16} className={s.feedbackIcon} />
       <div>
         <p className={s.feedbackLabel}>Tutor feedback</p>
         <p className={s.feedbackText}>{text}</p>
@@ -41,9 +41,9 @@ export function FeedbackNote({ text }) {
 // One assignment: a standard row, with an optional body (feedback) beneath it.
 export function AssignmentItem({ assignment, subtitle, meta, trailing, children }) {
   return (
-    <div className={s.item}>
+    <div>
       <ListRow
-        leading={<TypeBadge assignment={assignment} />}
+        leading={<span className={s.lead}><TypeBadge assignment={assignment} /></span>}
         title={assignment.title}
         subtitle={subtitle}
         meta={meta}
@@ -69,12 +69,12 @@ export function SkeletonList({ rows = 3 }) {
     <List>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={s.skelRow}>
-          <Skeleton width={32} height={32} radius={16} />
+          <Skeleton width={60} height={24} radius={12} />
           <div className={s.skelText}>
             <Skeleton width="45%" height={13} />
             <Skeleton width="30%" height={11} />
           </div>
-          <Skeleton width={64} height={26} radius={8} />
+          <Skeleton width={64} height={32} radius="var(--radius-md)" />
         </div>
       ))}
     </List>

@@ -7,9 +7,12 @@ import {
   ChartLine,
   BookA,
   MessageCircle,
-  Play,
+  ChevronRight,
+  Repeat,
+  Target,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { ScoreEyes } from "@/components/sixteen/stats/ScoreEyes";
 import m from "./AppMock.module.css";
 
 type NavItem = { label: string; icon: LucideIcon; badge?: number; active?: boolean };
@@ -26,16 +29,21 @@ const TOOLS: readonly NavItem[] = [
   { label: "Tutor", icon: MessageCircle },
 ];
 
+const NEXT = [
+  { icon: Repeat, label: "12 reviews due" },
+  { icon: Target, label: "Drill Nonlinear functions" },
+] as const;
+
 const FOCUS = [
-  { skill: "Boundaries", domain: "rw", area: "Standard English Conventions", pct: 58 },
-  { skill: "Nonlinear functions", domain: "math", area: "Advanced Math", pct: 61 },
-  { skill: "Inferences", domain: "rw", area: "Information and Ideas", pct: 64 },
+  { skill: "Boundaries", area: "Reading & Writing", pct: 58, low: true },
+  { skill: "Nonlinear functions", area: "Math", pct: 61, low: false },
+  { skill: "Inferences", area: "Reading & Writing", pct: 64, low: false },
 ] as const;
 
 const RECENT = [
-  { title: "Math · Module 2 (harder)", when: "Yesterday", value: "690" },
-  { title: "Transitions drill", when: "Sep 20", value: "9/10" },
-  { title: "Vocabulary · 20 words", when: "Sep 19", value: "18/20" },
+  { title: "Math section", when: "Yesterday · 44 questions · Score 700", pct: 86 },
+  { title: "Transitions", when: "2 days ago · 10 questions", pct: 90 },
+  { title: "Review", when: "3 days ago · 12 questions", pct: 83 },
 ] as const;
 
 function NavRow({ item }: { item: NavItem }) {
@@ -79,7 +87,7 @@ function Sidebar() {
         ))}
       </div>
       <div className={m.account}>
-        <span className={m.avatar}>M</span>
+        <span className={m.avatar}>MR</span>
         <span className={m.who}>
           Maya Rao
           <small>Target 1500</small>
@@ -94,72 +102,64 @@ function Dashboard() {
     <div className={m.content}>
       <div>
         <div className={m.pageTitle}>Good evening, Maya</div>
-        <div className={m.pageSub}>12 reviews due · 24 days until test day</div>
+        <div className={m.pageSub}>24 days until test day</div>
       </div>
 
-      <div className={m.grid}>
+      <div className={m.lead}>
         <div className={`${m.card} ${m.upNext}`}>
           <div className={m.caption}>Up next</div>
-          <div className={m.cardTitle}>Boundaries drill</div>
-          <div className={m.cardSub}>Reading and Writing · 6 of 10 answered</div>
-          <div className={m.bar}>
-            <i style={{ width: "60%" }} />
-          </div>
-          <div className={m.actions}>
-            <span className={m.btnPrimary}>
-              <Play />
-              Resume
-            </span>
-            <span className={m.btnSecondary}>Review 12 due</span>
+          <div className={m.cardTitle}>Finish your Boundaries drill</div>
+          <div className={m.cardSub}>Reading &amp; Writing · 6 of 10 answered</div>
+          <span className={m.btnPrimary}>Resume</span>
+          <div className={m.next}>
+            {NEXT.map(({ icon: Icon, label }) => (
+              <span key={label}>
+                <Icon />
+                {label}
+                <ChevronRight />
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className={m.card}>
+        <div className={`${m.card} ${m.score}`}>
           <div className={m.caption}>Estimated score</div>
-          <div className={m.metricRow}>
-            <span className={m.metric}>1410</span>
-            <span className={m.delta}>+60 this month</span>
+          <div className={m.metric}>
+            1410 <small>/ 1600</small>
           </div>
-          <div className={m.split}>
-            <span>
-              <i className={m.dotRw} />
-              Reading and Writing <b>710</b>
-            </span>
-            <span>
-              <i className={m.dotMath} />
-              Math <b>700</b>
-            </span>
+          <ScoreEyes rw={710} math={700} size={108} />
+        </div>
+      </div>
+
+      <div className={m.pair}>
+        <div>
+          <div className={m.heading}>Skills to focus on</div>
+          <div className={m.list}>
+            {FOCUS.map((f) => (
+              <div key={f.skill} className={m.row}>
+                <span className={m.rowText}>
+                  {f.skill}
+                  <small>{f.area}</small>
+                </span>
+                <span className={f.low ? m.low : m.value}>{f.pct}%</span>
+                <span className={m.btnSecondary}>Practice</span>
+              </div>
+            ))}
           </div>
         </div>
-
-        <div className={`${m.card} ${m.listCard}`}>
-          <div className={m.cardHead}>Focus skills</div>
-          {FOCUS.map((f) => (
-            <div key={f.skill} className={m.row}>
-              <i className={f.domain === "rw" ? m.dotRw : m.dotMath} />
-              <span className={m.rowText}>
-                {f.skill}
-                <small>{f.area}</small>
-              </span>
-              <span className={m.meter}>
-                <i style={{ width: `${f.pct}%` }} />
-              </span>
-              <span className={m.rowValue}>{f.pct}%</span>
-            </div>
-          ))}
-        </div>
-
-        <div className={`${m.card} ${m.listCard} ${m.recent}`}>
-          <div className={m.cardHead}>Recent</div>
-          {RECENT.map((r) => (
-            <div key={r.title} className={m.row}>
-              <span className={m.rowText}>
-                {r.title}
-                <small>{r.when}</small>
-              </span>
-              <span className={m.rowValue}>{r.value}</span>
-            </div>
-          ))}
+        <div className={m.recent}>
+          <div className={m.heading}>Recent activity</div>
+          <div className={m.list}>
+            {RECENT.map((r) => (
+              <div key={r.title} className={m.row}>
+                <span className={m.rowText}>
+                  {r.title}
+                  <small>{r.when}</small>
+                </span>
+                <span className={m.high}>{r.pct}%</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -179,7 +179,6 @@ export default function AppWindowMock() {
       <div className={m.main}>
         <div className={m.toolbar}>
           <TrafficLights />
-          Home
         </div>
         <Dashboard />
       </div>

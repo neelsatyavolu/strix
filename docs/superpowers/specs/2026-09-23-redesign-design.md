@@ -1,5 +1,7 @@
 # Strix redesign — design spec (2026-09-23)
 
+> Superseded by [`DESIGN.md`](../../../DESIGN.md). Kept for history.
+
 Full redesign of the app + landing page. Direction: **refined Mac-native** — calm,
 quiet chrome, strong type hierarchy, fewer boxes, one confident accent (Strix blue).
 Test-taking screens stay **Bluebook-faithful** (polish only). Visuals **and** IA change;

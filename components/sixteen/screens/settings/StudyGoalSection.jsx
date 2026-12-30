@@ -54,7 +54,7 @@ function TargetRow() {
 
   return (
     <ListRow
-      leading={<span className={s.iconWell}><Icon name="target" size={15} /></span>}
+      leading={<Icon name="target" size={18} />}
       title="Target score"
       subtitle={f.error ? <span className={s.error}>{f.error}</span> : 'Between 400 and 1600'}
       trailing={(
@@ -107,11 +107,11 @@ function TestDateRow() {
 
   const subtitle = f.error
     ? <span className={s.error}>{f.error}</span>
-    : (saved ? 'Clear it if your date changes' : "Optional — add it when you've registered");
+    : (saved ? 'Clear it if your date changes' : "Optional. Add it when you've registered.");
 
   return (
     <ListRow
-      leading={<span className={s.iconWell}><Icon name="calendar" size={15} /></span>}
+      leading={<Icon name="calendar" size={18} />}
       title="Test date"
       subtitle={subtitle}
       trailing={(

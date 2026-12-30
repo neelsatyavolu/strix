@@ -1,9 +1,8 @@
-/* Sixteen Design System — global entry point
+/* Strix design tokens — global entry point
  * Consumers link this single file. Only @imports live here.
  */
 
 @import "./tokens/colors.css";
-@import "./tokens/fonts.css";
 @import "./tokens/typography.css";
 @import "./tokens/spacing.css";
 @import "./tokens/radius.css";

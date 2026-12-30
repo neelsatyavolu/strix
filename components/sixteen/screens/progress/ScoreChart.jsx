@@ -49,10 +49,9 @@ function useWidth() {
   return [ref, width];
 }
 
-export default function ScoreChart({ points, color = 'var(--brand-blue)', scaleMin = 400, scaleMax = 1600, height = 220 }) {
+export default function ScoreChart({ points, color = 'var(--text-primary)', scaleMin = 400, scaleMax = 1600, height = 220 }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = React.useState(null);
-  const gradId = `score-fill-${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const scores = points.map((p) => p.score);
   const { lo, hi, ticks } = yScale(scores, scaleMin, scaleMax);
@@ -63,7 +62,6 @@ export default function ScoreChart({ points, color = 'var(--brand-blue)', scaleM
   const yAt = (v) => PAD.top + innerH - ((v - lo) / (hi - lo)) * innerH;
 
   const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(p.score).toFixed(1)}`).join(' ');
-  const area = `${line} L${xAt(n - 1).toFixed(1)},${PAD.top + innerH} L${xAt(0).toFixed(1)},${PAD.top + innerH} Z`;
   const xLabels = labelIndices(n, Math.max(2, Math.floor(innerW / 72)));
   const last = n - 1;
   const active = hover ?? last;
@@ -87,13 +85,6 @@ export default function ScoreChart({ points, color = 'var(--brand-blue)', scaleM
           onMouseMove={onMove}
           onMouseLeave={() => setHover(null)}
         >
-          <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.14 }} />
-              <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
-            </linearGradient>
-          </defs>
-
           {ticks.map((t) => (
             <g key={t}>
               <line x1={PAD.left} x2={width - PAD.right} y1={yAt(t)} y2={yAt(t)} className={s.grid} />
@@ -113,8 +104,7 @@ export default function ScoreChart({ points, color = 'var(--brand-blue)', scaleM
             </text>
           ))}
 
-          {n > 1 && <path d={area} fill={`url(#${gradId})`} />}
-          {n > 1 && <path d={line} className={s.line} style={{ stroke: color }} />}
+          {n > 1 && <path key={line} d={line} pathLength="1" className={s.line} style={{ stroke: color }} />}
 
           {hover != null && (
             <line x1={xAt(hover)} x2={xAt(hover)} y1={PAD.top} y2={PAD.top + innerH} className={s.cursor} />

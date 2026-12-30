@@ -92,7 +92,7 @@ export function pasteHelp(desktop, kind) {
   const label = PROVIDER_LABEL[kind] || 'the provider';
   if (desktop) return `Finish signing in to ${label} in your browser. If it shows an authorization code, paste it here.`;
   return kind === 'chatgpt'
-    ? "Sign in to ChatGPT in the new tab. It'll redirect to a page that won't load — copy that page's full address and paste it here."
+    ? "Sign in to ChatGPT in the new tab. It'll redirect to a page that won't load. Copy that page's full address and paste it here."
     : 'Sign in to Grok in the new tab, then paste the authorization code it shows you here.';
 }
 

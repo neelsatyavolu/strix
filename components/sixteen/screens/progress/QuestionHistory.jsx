@@ -1,13 +1,12 @@
 'use client';
 import React from 'react';
-import { Badge, Icon } from '@/components/sixteen';
+import { Icon, Reveal } from '@/components/sixteen';
 import s from './QuestionHistory.module.css';
 
 // One answered question in a category's history. Expands in place to show the
 // full stem, choices (yours vs correct) and the explanation.
 
 export const DIFF_LABEL = { E: 'Easy', M: 'Medium', H: 'Hard' };
-const DIFF_VARIANT = { E: 'success', M: 'warning', H: 'error' };
 
 function ago(iso) {
   if (!iso) return '';
@@ -49,10 +48,10 @@ export function AttemptRow({ a }) {
     : {};
 
   return (
-    <div className={s.item}>
+    <div>
       <div {...buttonProps} className={`${s.head} ${canExpand ? s.headButton : ''}`}>
         <span className={`${s.mark} ${a.isCorrect ? s.right : s.wrong}`} aria-label={a.isCorrect ? 'Correct' : 'Incorrect'}>
-          <Icon name={a.isCorrect ? 'check' : 'x'} size={13} strokeWidth={2.5} />
+          <Icon name={a.isCorrect ? 'circle-check' : 'circle-x'} size={18} />
         </span>
         <div className={s.main}>
           {open && q?.stemHtml ? (
@@ -61,10 +60,7 @@ export function AttemptRow({ a }) {
             <span className={s.stem}>{a.stem || `${a.skillLabel} question`}</span>
           )}
           <span className={s.meta}>
-            {a.difficulty && (
-              <Badge variant={DIFF_VARIANT[a.difficulty] || 'neutral'} size="sm">{DIFF_LABEL[a.difficulty] || a.difficulty}</Badge>
-            )}
-            <span>{a.skillLabel}</span>
+            <span>{[DIFF_LABEL[a.difficulty] || a.difficulty, a.skillLabel].filter(Boolean).join(' · ')}</span>
             <span>
               Your answer <b className={a.isCorrect ? s.okText : s.badText}>{a.yourAnswer || '—'}</b>
               {!a.isCorrect && a.correct ? <> · Correct <b className={s.plainText}>{a.correct}</b></> : null}
@@ -74,10 +70,10 @@ export function AttemptRow({ a }) {
         <span className={s.side}>
           <span>{ago(a.at)}</span>
           {t && <span>{t}</span>}
-          {canExpand && <Icon name={open ? 'chevron-up' : 'chevron-down'} size={15} />}
         </span>
+        {canExpand && <Icon name="chevron-down" size={16} className={`${s.chev} ${open ? s.chevOpen : ''}`} />}
       </div>
-      {open && q && <ExpandedReview q={q} yourAnswer={a.yourAnswer} isCorrect={a.isCorrect} />}
+      {q && <Reveal open={open}><ExpandedReview q={q} yourAnswer={a.yourAnswer} isCorrect={a.isCorrect} /></Reveal>}
     </div>
   );
 }
@@ -121,12 +117,12 @@ function ExpandedReview({ q, yourAnswer, isCorrect }) {
       {q.rationaleHtml && (
         <div>
           <button type="button" onClick={() => setShowExp((v) => !v)} className={s.expToggle} aria-expanded={showExp}>
-            <Icon name={showExp ? 'chevron-down' : 'chevron-right'} size={14} />
+            <Icon name="chevron-right" size={16} className={`${s.turn} ${showExp ? s.turned : ''}`} />
             {showExp ? 'Hide explanation' : 'Show explanation'}
           </button>
-          {showExp && (
+          <Reveal open={showExp}>
             <div className={`cb-stem ${s.rationale}`} dangerouslySetInnerHTML={{ __html: q.rationaleHtml }} />
-          )}
+          </Reveal>
         </div>
       )}
     </div>

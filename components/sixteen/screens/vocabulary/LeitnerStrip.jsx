@@ -3,12 +3,12 @@ import React from 'react';
 import { leitnerSegments } from './words';
 import s from './LeitnerStrip.module.css';
 
-/** Segment fill: New = neutral, boxes = deepening blue, Known = success. */
+/** Segment fill: New = neutral, boxes = deepening ink, Known = success. */
 function segmentColor(seg) {
-  if (seg.id === 'new') return 'var(--border-2)';
+  if (seg.id === 'new') return 'var(--line-strong)';
   if (seg.id === 'known') return 'var(--success)';
   const pct = 22 + seg.level * 14;
-  return `color-mix(in srgb, var(--brand-blue) ${pct}%, var(--surface-card))`;
+  return `color-mix(in srgb, var(--text-primary) ${pct}%, var(--surface-card))`;
 }
 
 /** Leitner boxes as one segmented bar with a legend of counts. */
@@ -28,7 +28,7 @@ export default function LeitnerStrip({ words }) {
           <span
             key={seg.id}
             className={s.segment}
-            title={`${seg.label} · ${seg.count} — ${seg.hint}`}
+            title={`${seg.label} · ${seg.count} · ${seg.hint}`}
             style={{ flexGrow: seg.count, background: segmentColor(seg) }}
           />
         ))}

@@ -22,7 +22,7 @@ const KINDS = [
 
 const KIND = {
   tests:    { blurb: 'Complete practice SATs, scored 400–1600.', scope: 'tests', noun: 'full SATs', emptyTitle: 'No full SATs yet' },
-  sections: { blurb: 'Full sections — Module 1 plus adaptive Module 2, scored out of 800.', scope: 'sections', noun: 'full sections', emptyTitle: 'No full sections yet' },
+  sections: { blurb: 'Full sections: Module 1 plus adaptive Module 2, scored out of 800.', scope: 'sections', noun: 'full sections', emptyTitle: 'No full sections yet' },
   modules:  { blurb: 'Single timed modules.', scope: 'modules', noun: 'modules', emptyTitle: 'No modules yet' },
 };
 
@@ -117,8 +117,8 @@ function TestsSummary({ tests, go }) {
             unit={composite != null ? '/ 1600' : undefined}
             hint={composite == null ? 'Finish both sections for a total' : relTime(new Date(at).toISOString())}
           />
-          <Metric label="Reading & Writing" value={rw?.scaled_score ?? '—'} color={rw?.scaled_score != null ? 'var(--rw-color)' : undefined} />
-          <Metric label="Math" value={math?.scaled_score ?? '—'} color={math?.scaled_score != null ? 'var(--math-color)' : undefined} />
+          <Metric label="Reading & Writing" value={rw?.scaled_score ?? '—'} hint="Out of 800" />
+          <Metric label="Math" value={math?.scaled_score ?? '—'} hint="Out of 800" />
           <Metric label="Best total" value={composites.length ? Math.max(...composites) : '—'} hint={`${tests.length} taken`} />
         </div>
         {(rw || math) && (
@@ -155,7 +155,6 @@ function DiagnosticEmpty({ cfg, go, readOnly, studentName }) {
   };
   return (
     <EmptyState
-      icon="clipboard-list"
       title={cfg.emptyTitle}
       body={readOnly
         ? `${studentName || 'This student'} hasn’t taken any ${cfg.noun} yet.`

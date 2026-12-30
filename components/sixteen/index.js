@@ -2,6 +2,8 @@
 export * from './Icon';
 export { default as Icon } from './Icon';
 
+export * from './motion';
+
 export * from './core/Avatar';
 export * from './core/Badge';
 export * from './core/Button';
@@ -9,7 +11,6 @@ export * from './core/Card';
 export * from './core/IconButton';
 export * from './core/Input';
 export * from './core/Kbd';
-export * from './core/ScoreBadge';
 export * from './core/SegmentedControl';
 export * from './core/Tabs';
 export * from './core/Toggle';
@@ -31,7 +32,7 @@ export * from './test/Timer';
 
 export * from './stats/AccuracyRing';
 export * from './stats/DomainBar';
-export * from './stats/StatCard';
+export * from './stats/ScoreEyes';
 
 export * from './chat/ChatComposer';
 export * from './chat/MessageBubble';

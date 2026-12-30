@@ -129,9 +129,9 @@ function OffscreenHint({ strokes, laser }) {
       style={{
         position: 'fixed', left: '50%', transform: 'translateX(-50%)',
         [up ? 'top' : 'bottom']: 64, zIndex: 71,
-        display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 14px',
-        background: 'var(--paper)', border: '1px solid #ff3b30', borderRadius: 999,
-        boxShadow: 'var(--shadow-md)', cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', gap: 7, height: 44, padding: '0 18px',
+        background: 'var(--surface-popover)', border: 0, borderRadius: 999,
+        boxShadow: 'var(--shadow-float)', cursor: 'pointer',
         font: 'var(--role-label)', color: 'var(--text-primary)',
       }}
     >
@@ -191,9 +191,9 @@ function TextInput({ teach }) {
       style={{
         position: 'fixed', left: pos.px, top: pos.py, zIndex: 42,
         font: 'var(--role-label)', color: teach.color,
-        background: 'var(--paper)', border: `1.5px solid ${teach.color}`,
-        borderRadius: 6, padding: '4px 8px', minWidth: 160, outline: 'none',
-        boxShadow: 'var(--shadow-md)',
+        background: 'var(--surface-popover)', border: `1.5px solid ${teach.color}`,
+        borderRadius: 'var(--radius-sm)', padding: '6px 10px', minWidth: 160, outline: 'none',
+        boxShadow: 'var(--shadow-float)',
       }}
     />
   );

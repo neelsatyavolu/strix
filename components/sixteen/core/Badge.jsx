@@ -2,20 +2,11 @@
 import s from './Badge.module.css';
 import { cx } from './cx';
 
-/** Badge — small status pill. Variants: neutral, brand, success, warning, error, info, rw, math, solid, outline. */
-export function Badge({
-  variant = 'neutral',
-  size = 'md',
-  dot = false,
-  icon = null,
-  children,
-  className,
-  style,
-  ...rest
-}) {
+/** Badge — a short word on a quiet chip. variant: neutral | success | error | rw | math | solid. */
+export function Badge({ variant = 'neutral', icon = null, children, className, style, ...rest }) {
   return (
-    <span className={cx(s.badge, s[size], s[variant], className)} style={style} {...rest}>
-      {dot && <span className={s.dot} />}
+    <span className={cx(s.badge, s[variant], className)} style={style} {...rest}>
+      {(variant === 'rw' || variant === 'math') && <span className={s.dot} />}
       {icon}
       {children}
     </span>

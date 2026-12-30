@@ -29,8 +29,8 @@ function categoryBaseline(label, skills, totals) {
   const same = best.skill === worst.skill;
   return {
     summary: `You're at ${totals.accuracy}% across ${totals.done} ${label} question${totals.done === 1 ? '' : 's'}.`,
-    strength: `${best.label} — ${best.accuracy}%.`,
-    focus: same ? '' : `${worst.label} — ${worst.accuracy}%. This is your weakest skill in ${label}.`,
+    strength: `${best.label}, ${best.accuracy}%.`,
+    focus: same ? '' : `${worst.label}, ${worst.accuracy}%. This is your weakest skill in ${label}.`,
     actions: same
       ? [`Keep practicing ${label} to build a fuller picture`]
       : [`Target ${worst.label} questions next`, `Re-attempt the ${worst.label} ones you missed below`],
@@ -140,8 +140,8 @@ function CategoryDetail({ go, section = 'rw', domain, label, studentId = null, r
       <div className={p.tabBody}>
         <Card padding="lg">
           <div className={p.metricsWithLead}>
-            <AccuracyRing value={totals.accuracy} color={accent} size={76} stroke={7} label="Accuracy" />
-            <div className={p.metrics}>
+            <AccuracyRing value={totals.accuracy} size={88} stroke={8} />
+            <div className={p.metrics} role="group" aria-label={`${totals.accuracy}% accuracy`}>
               <Metric label="Answered" value={totals.done} />
               <Metric label="Correct" value={totals.correct} />
               <Metric label="Incorrect" value={totals.done - totals.correct} />
@@ -149,19 +149,19 @@ function CategoryDetail({ go, section = 'rw', domain, label, studentId = null, r
           </div>
         </Card>
 
-        <InsightCard title="Insight" accent={accent} {...ins} />
+        <InsightCard title="Insight" {...ins} />
 
         {skills.length > 0 && (
           <Section title="By skill">
-            <List>
+            <List className={p.skillRows}>
               {skills.map((sk, i) => (
                 <ListRow
                   key={sk.skill + i}
                   title={
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    <span className={p.skillTitle}>
                       {sk.label}
-                      {i === 0 && skills.length > 1 && <Badge variant="success" size="sm">Strongest</Badge>}
-                      {i === skills.length - 1 && skills.length > 1 && <Badge variant="warning" size="sm">Focus</Badge>}
+                      {i === 0 && skills.length > 1 && <Badge variant="success">Strongest</Badge>}
+                      {i === skills.length - 1 && skills.length > 1 && <Badge variant="neutral">Focus</Badge>}
                     </span>
                   }
                   subtitle={`${sk.correct} of ${sk.done} correct`}

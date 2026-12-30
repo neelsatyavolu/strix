@@ -1,10 +1,9 @@
 'use client';
-import { Button, EmptyState, List, ListRow, Section, Skeleton } from '@/components/sixteen';
-import { SectionMark } from './SectionMark';
-import s from './Home.module.css';
+import { Button, EmptyState, List, ListRow, Section } from '@/components/sixteen';
+import { RowSkeleton } from './HomeSkeleton';
 import { SECTION_LABEL, accuracyColor, plural, relTime, sessionTitle } from './helpers';
 
-const RECENT_COUNT = 5;
+const RECENT_COUNT = 3;
 
 function subtitle(sess) {
   const parts = [SECTION_LABEL[sess.section] || sess.section, relTime(sess.created_at)];
@@ -25,16 +24,10 @@ export function RecentActivity({ sessions, loading = false, readOnly, firstName,
     >
       <List>
         {recent.length === 0 && loading ? (
-          [0, 1, 2].map((i) => (
-            <div key={i} className={s.skelRow}>
-              <Skeleton width={32} height={32} radius={8} />
-              <Skeleton width="45%" height={13} />
-            </div>
-          ))
+          [0, 1, 2].map((i) => <RowSkeleton key={i} />)
         ) : recent.length === 0 ? (
           <EmptyState
             compact
-            icon="history"
             title="No sessions yet"
             body={readOnly
               ? `${firstName}'s drills and full sections will show up here.`
@@ -45,7 +38,6 @@ export function RecentActivity({ sessions, loading = false, readOnly, firstName,
           return (
             <ListRow
               key={sess.id}
-              leading={<SectionMark section={sess.section} />}
               title={sessionTitle(sess)}
               subtitle={subtitle(sess)}
               meta={<span style={{ color: accuracyColor(acc) }}>{acc}%</span>}

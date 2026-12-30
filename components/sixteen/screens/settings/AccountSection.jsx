@@ -76,12 +76,14 @@ export default function AccountSection({ onSignedOut }) {
             </Button>
           )}
         />
+      </List>
+      <List className={s.nextList}>
         <XanomRows userId={user?.id} />
         <ListRow
-          leading={<span className={s.iconWell}><Icon name="log-out" size={15} /></span>}
+          leading={<Icon name="log-out" size={18} />}
           title="Sign out"
           subtitle="You can sign back in any time."
-          trailing={<Button variant="outline" size="sm" loading={signingOut} onClick={handleSignOut}>Sign out</Button>}
+          trailing={<Button variant="secondary" size="sm" loading={signingOut} onClick={handleSignOut}>Sign out</Button>}
         />
       </List>
       <input

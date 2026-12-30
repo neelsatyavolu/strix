@@ -1,5 +1,5 @@
 'use client';
-import { Badge, Button, Card, Icon } from '@/components/sixteen';
+import { Badge, Button, Card, Icon, Reveal } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import s from './QuestionBank.module.css';
 
@@ -23,7 +23,7 @@ export default function QuestionResult({ question, showAnswer, onToggleAnswer })
         <div className={cx('cb-stem', s.stem)} dangerouslySetInnerHTML={{ __html: question.stemHtml }} />
 
         {question.type === 'spr' ? (
-          <div className={s.spr}>Student-produced response — no answer choices.</div>
+          <div className={s.spr}>Student-produced response, with no answer choices.</div>
         ) : (
           <div className={s.choices}>
             {question.choices.map((choice) => (
@@ -41,18 +41,17 @@ export default function QuestionResult({ question, showAnswer, onToggleAnswer })
             size="sm"
             disabled={!hasAnswer}
             onClick={onToggleAnswer}
-            icon={<Icon name={showAnswer ? 'eye-off' : 'eye'} size={13} />}
+            icon={<Icon name={showAnswer ? 'eye-off' : 'eye'} size={15} />}
           >
             {showAnswer ? 'Hide' : 'Reveal'}
           </Button>
         </div>
-        {showAnswer ? (
-          <AnswerPanel question={question} />
-        ) : (
+        <Reveal open={!showAnswer}>
           <p className={s.answerHidden}>
             {hasAnswer ? 'Try it first, then reveal the answer and explanation.' : 'The answer isn’t available for this question.'}
           </p>
-        )}
+        </Reveal>
+        <Reveal open={showAnswer}><AnswerPanel question={question} /></Reveal>
       </Card>
     </div>
   );
@@ -77,7 +76,7 @@ function ChoiceRow({ choice, correct }) {
     <div className={cx(s.choice, correct && s.choiceCorrect)}>
       <span className={s.letter}>{choice.letter}</span>
       <span className={cx('cb-choice', s.choiceText)} dangerouslySetInnerHTML={{ __html: choice.html }} />
-      {correct && <Badge variant="success" size="sm">Correct</Badge>}
+      {correct && <Badge variant="success">Correct</Badge>}
     </div>
   );
 }

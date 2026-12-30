@@ -11,7 +11,7 @@ export default function BluebookPicker({ available, completed, loading = false, 
       <Chip active={value == null} disabled={!allowQuestionBank} onClick={() => onChange(null)}>
         Question Bank
       </Chip>
-      {loading && [0, 1, 2].map((i) => <Skeleton key={i} width={84} height={28} radius={8} />)}
+      {loading && [0, 1, 2].map((i) => <Skeleton key={i} width={84} height={36} radius="var(--radius-md)" />)}
       {available.map((t) => (
         <Chip key={t} active={value === t} muted={completed.includes(t)} onClick={() => onChange(t)}>
           Bluebook {t}{completed.includes(t) ? ' · taken' : ''}

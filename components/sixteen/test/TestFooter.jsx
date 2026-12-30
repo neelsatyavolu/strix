@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { Icon } from '../Icon';
+import { Button } from '../core/Button';
 import { cx } from '../core/cx';
 import s from './chrome.module.css';
 
@@ -32,22 +33,12 @@ export function TestFooter({
       >
         Question {current} of {total}
         <span className={cx(s.chevron, paletteOpen && s.chevronOpen)}>
-          <Icon name="chevron-up" size={14} strokeWidth={2.5} />
+          <Icon name="chevron-up" size={15} strokeWidth={2} />
         </span>
       </button>
       <div className={s.footerRight}>
-        <button type="button" onClick={onBack} className={cx(s.pill, s.pillOutline)}>
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={nextDisabled}
-          title={nextTitle}
-          className={cx(s.pill, s.pillPrimary)}
-        >
-          {nextLabel}
-        </button>
+        <Button variant="secondary" onClick={onBack}>Back</Button>
+        <Button onClick={onNext} disabled={nextDisabled} title={nextTitle}>{nextLabel}</Button>
       </div>
     </footer>
   );

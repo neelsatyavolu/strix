@@ -4,7 +4,7 @@ import { usePracticeSession } from '@/components/sixteen/session/SessionContext'
 import { compositeScore, compositeRange } from '@/lib/scoring/curve';
 import { ResultHeader } from './result/ResultHeader';
 import { SectionResult } from './result/SectionResult';
-import { SECTION_COLOR, SECTION_LABEL, finiteRange, outcomeStats, rangeHint, tally } from './result/format';
+import { finiteRange, outcomeStats, rangeHint, tally } from './result/format';
 
 // ExamReport — full SAT composite (400–1600) from the two section snapshots.
 
@@ -44,10 +44,8 @@ function ExamReport({ go }) {
         meta={['Full SAT', 'Today']}
         title="You finished the full test"
         subtitle="A calibrated estimate with a likely range. Official scores use College Board’s item-level scoring."
-        score={{ value: total, max: 1600, label: 'Estimated score', hint: rangeHint(totalRange) }}
-        stats={outcomeStats(counts, {
-          extra: ordered.map((s) => ({ label: SECTION_LABEL[s.section], value: s.scaled, color: SECTION_COLOR[s.section] })),
-        })}
+        score={{ value: total, max: 1600, label: 'Estimated score', hint: rangeHint(totalRange), eyes: { rw: rw?.scaled, math: math?.scaled } }}
+        stats={outcomeStats(counts)}
         actions={(
           <>
             <Button variant="secondary" onClick={() => leave('dashboard')}>Back to home</Button>

@@ -4,6 +4,8 @@ export const SECTION_LABEL = { rw: 'Reading & Writing', math: 'Math' };
 
 export const SECTION_COLOR = { rw: 'var(--rw-color)', math: 'var(--math-color)' };
 
+export const DIFFICULTY_LABEL = { E: 'Easy', M: 'Medium', H: 'Hard' };
+
 export const MODE_LABEL = {
   drill: 'Drill',
   review: 'Review',
@@ -63,12 +65,11 @@ export function formatDate(iso) {
 
 /**
  * Standard header stats: correct / incorrect / skipped (only when any) /
- * time (only when known). `extra` stats go first (e.g. section scores).
+ * time (only when known).
  */
-export function outcomeStats(counts, { timeMs = counts.timeMs, extra = [] } = {}) {
+export function outcomeStats(counts, { timeMs = counts.timeMs } = {}) {
   const time = formatDuration(timeMs);
   return [
-    ...extra,
     { label: 'Correct', value: counts.correct, color: 'var(--success)' },
     { label: 'Incorrect', value: counts.incorrect, color: counts.incorrect ? 'var(--error)' : undefined },
     ...(counts.skipped ? [{ label: 'Skipped', value: counts.skipped }] : []),

@@ -13,7 +13,7 @@ export default function Flashcard({ flipped, onFlip, word, definition, memoryTip
         aria-pressed={flipped}
         onClick={onFlip}
       >
-        <span className={cx(s.face, s.front)} aria-hidden={flipped}>
+        <span className={s.face} aria-hidden={flipped}>
           <span className={s.word}>{word}</span>
           <span className={s.hint}>Do you know this word?</span>
         </span>

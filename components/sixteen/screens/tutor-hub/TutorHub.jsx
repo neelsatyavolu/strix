@@ -1,10 +1,9 @@
 'use client';
 import React from 'react';
-import { Page, PageHeader, Tabs } from '@/components/sixteen';
+import { Page, PageHeader, TabSlide, Tabs } from '@/components/sixteen';
 import { useNav } from '@/components/sixteen/session/Navigation';
 import TutorMessages from './TutorMessages';
 import TutorManage from './TutorManage';
-import s from './TutorHub.module.css';
 
 // Tutor — the student's tutoring home: chat with your tutor (Messages) and
 // manage who can follow your practice (Tutors). `params.tab` picks the tab
@@ -51,7 +50,6 @@ export default function TutorHub({ params = {}, chat = null }) {
         subtitle="Chat with your tutor and choose who can follow your practice."
       />
       <Tabs
-        className={s.tabs}
         value={tab}
         onChange={setTab}
         tabs={[
@@ -59,6 +57,7 @@ export default function TutorHub({ params = {}, chat = null }) {
           { value: 'tutors', label: 'Tutors', count: status === 'ready' && tutors.length ? tutors.length : undefined },
         ]}
       />
+      <TabSlide index={tab === 'chat' ? 0 : 1}>
       {tab === 'chat' ? (
         <TutorMessages
           chat={chat}
@@ -76,6 +75,7 @@ export default function TutorHub({ params = {}, chat = null }) {
           onToken={(t) => setState((prev) => ({ ...prev, token: t }))}
         />
       )}
+      </TabSlide>
     </Page>
   );
 }

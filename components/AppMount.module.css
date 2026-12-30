@@ -1,0 +1,11 @@
+/* The splash is the signature movement: two eyes open. */
+.splash {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--surface-app);
+  -webkit-app-region: drag;
+}
+.pupil { width: 16px; height: 16px; border-radius: 50%; background: var(--text-primary); }

@@ -3,38 +3,20 @@
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-md);
-  transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  background: var(--field, var(--sunken));
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: var(--xn-color);
 }
+.wrap:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.wrap:focus-within { background: var(--surface-card); box-shadow: inset 0 0 0 2px var(--focus); }
 .full { width: 100%; }
 .disabled { opacity: 0.5; }
 
-.sm { height: 28px; }
-.md { height: 34px; }
-.lg { height: 40px; }
+.sm { height: 32px; }
+.md { height: 38px; }
+.lg { height: 44px; }
 
-.default {
-  background: var(--surface-card);
-  box-shadow: inset 0 0 0 1px var(--border-3);
-}
-.default:focus-within {
-  box-shadow: inset 0 0 0 1px var(--brand-blue), 0 0 0 3px var(--focus-ring);
-}
-.sunken { background: var(--sunken); }
-.sunken:focus-within {
-  background: var(--surface-card);
-  box-shadow: inset 0 0 0 1px var(--brand-blue), 0 0 0 3px var(--focus-ring);
-}
-.flat {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: 0 1px 0 0 var(--border-2);
-}
-.flat:focus-within { box-shadow: 0 1px 0 0 var(--brand-blue); }
-
-.invalid,
-.invalid:focus-within {
-  box-shadow: inset 0 0 0 1px var(--error), 0 0 0 3px var(--error-soft);
-}
+.invalid, .invalid:hover { box-shadow: inset 0 0 0 1.5px var(--error); }
 
 .input {
   flex: 1;
@@ -43,23 +25,20 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-family: var(--font-sans);
+  font: var(--role-body);
   color: var(--text-primary);
-  padding: 0 10px;
+  padding: 0 12px;
 }
-.input::placeholder { color: var(--text-tertiary); }
-.sm .input { font-size: 12px; padding: 0 8px; }
-.md .input { font-size: 13px; }
-.lg .input { font-size: 14px; padding: 0 12px; }
-.hasIcon .input { padding-left: 32px; }
-.hasTrailing .input { padding-right: 32px; }
+.input:focus-visible { outline: none; }
+.input::placeholder { color: var(--text-tertiary); opacity: 1; }
+.lg .input { font-size: 15px; }
+.hasIcon .input { padding-left: 36px; }
+.hasTrailing .input { padding-right: 36px; }
 
-.icon,
-.trailing {
-  position: absolute;
-  display: flex;
-  color: var(--text-tertiary);
-  pointer-events: none;
+.icon, .trailing { position: absolute; display: flex; color: var(--text-tertiary); pointer-events: none; }
+.icon { left: 12px; }
+.trailing { right: 12px; pointer-events: auto; }
+
+@media (max-width: 720px) {
+  .sm, .md { height: 44px; }
 }
-.icon { left: 10px; }
-.trailing { right: 10px; pointer-events: auto; }

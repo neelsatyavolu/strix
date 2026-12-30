@@ -43,7 +43,8 @@ There is **no `.env.example`**. Pull env vars from Vercel: `vercel env pull .env
 - **Mixed language by layer:** API routes / `lib` are TypeScript (`.ts`); UI components are mostly JS/JSX (`.jsx`). Match the extension of the file you're editing — don't convert JSX to TSX.
 - 2-space indentation. Client components start with `'use client'`. Functional components only; prefer immutable patterns (no in-place mutation).
 - `tsconfig.json` has `strict: true` — keep new TS strict-clean.
-- No Tailwind/Prettier. Styling is CSS-in-JS + design tokens in `styles/`.
+- No Tailwind/Prettier. Styling is CSS Modules + design tokens in `styles/tokens/`.
+- **Read `DESIGN.md` before changing anything visual.** It sets the colors, type, spacing and motion. Movement comes from the helpers in `components/sixteen/motion.jsx`; dialogs use `core/useModal.js` for focus and Escape.
 
 ## Database
 

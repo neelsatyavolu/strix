@@ -50,7 +50,7 @@ export default function LandingNav({ authed }: { authed: boolean }) {
             {authed ? "Dashboard" : "Sign in"}
           </a>
           <a
-            className={`${s.btn} ${s.primary} ${s.navDownload}`}
+            className={`${s.btn} ${s.secondary} ${s.navDownload}`}
             href={DOWNLOAD_URL}
             aria-label="Download Strix Prep for Mac"
           >

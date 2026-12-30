@@ -1,52 +1,25 @@
-/* SessionStats — floating drill-mode stats card, bottom-left above the footer. */
-
-.dock {
-  position: absolute;
-  left: 18px;
-  bottom: calc(var(--test-footer-height) + 12px);
-  z-index: 5;
-}
-
+/* SessionStats — floating drill-mode stats, bottom-left above the footer. */
+.dock { --from: bottom left; --pop-y: 6px; position: absolute; left: 16px; bottom: 16px; z-index: 5; }
 .fab {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--border-hairline);
   border-radius: 50%;
   background: var(--surface-popover);
-  color: var(--brand-blue);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
   transition: var(--xn-color), var(--xn-press);
 }
-.fab:hover { background: var(--hover); }
-.fab:active { transform: scale(0.94); }
-.fab:focus-visible { outline: none; box-shadow: var(--shadow-md), 0 0 0 3px var(--focus-ring); }
-
-.card {
-  width: 252px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 12px 14px 14px;
-  background: var(--surface-popover);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.head { display: flex; align-items: center; justify-content: space-between; margin-right: -6px; }
-.title { font: var(--role-label); font-weight: 600; color: var(--text-primary); }
-
-.summary { display: flex; align-items: center; gap: 14px; }
-.figures { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-
-.section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-hairline); }
-.label { font: var(--role-caption); color: var(--text-secondary); }
-
-/* Phones: sit after the question instead of floating over its text. */
-@media (max-width: 720px) {
-  .dock { position: static; width: auto; margin: 4px 16px 24px; }
+.fab:hover { background: var(--surface-app); }
+.fab:active { scale: 0.94; }
+.card { width: 272px; display: flex; flex-direction: column; gap: 16px; padding: 12px 16px 16px; border-radius: var(--radius-lg); background: var(--surface-popover); }
+.head { display: flex; align-items: center; justify-content: space-between; margin-right: -8px; }
+.title { font: var(--role-title-sm); color: var(--text-primary); }
+.summary { display: flex; align-items: center; gap: 20px; }
+.figures { display: flex; gap: 20px; min-width: 0; }
+/* One column: bottom right, clear of the choice letters. */
+@container test (max-width: 720px) {
+  .dock { --from: bottom right; left: auto; right: 16px; }
   .fab { width: 44px; height: 44px; }
 }

@@ -58,7 +58,6 @@ export default function OverviewTab({ stats, sessions, go, studentId, readOnly, 
   if (!overall.done && !sessions.length) {
     return (
       <EmptyState
-        icon="chart-line"
         title={readOnly ? `${who} hasn't practiced yet` : 'No practice yet'}
         body="Scores, strengths, and history show up here after the first session."
         action={readOnly ? null : <Button onClick={() => go('practice', { tab: 'drill' })}>Start practicing</Button>}
@@ -71,14 +70,14 @@ export default function OverviewTab({ stats, sessions, go, studentId, readOnly, 
       <HeadlineMetrics stats={stats} />
       <ScoreSection overTime={stats.overTime} />
       <Section title="Reading & Writing vs Math" description="Recent accuracy and latest estimate for each section.">
-        <div className={s.twoCol}>
+        <div className={`${s.twoCol} ${s.cards}`} data-reflow>
           <SubjectCard section="rw" stats={stats} onOpen={() => onTabChange('rw')} />
           <SubjectCard section="math" stats={stats} onOpen={() => onTabChange('math')} />
         </div>
       </Section>
       <OverallInsight cats={skills.all} studentId={studentId} />
       {skills.strongest.length > 0 && (
-        <div className={s.twoCol}>
+        <div className={s.twoCol} data-reflow>
           <Section title="Strongest skills">
             <DomainList cats={skills.strongest} go={go} showSection bar={false} />
           </Section>
@@ -86,7 +85,7 @@ export default function OverviewTab({ stats, sessions, go, studentId, readOnly, 
             {skills.weakest.length ? (
               <DomainList cats={skills.weakest} go={go} showSection bar={false} />
             ) : (
-              <Card padding="none"><EmptyState compact icon="target" title="Not enough data yet" body="Practice a few more skills to compare." /></Card>
+              <Card padding="none"><EmptyState compact title="Not enough data yet" body="Practice a few more skills to compare." /></Card>
             )}
           </Section>
         </div>
@@ -135,7 +134,6 @@ function ScoreSection({ overTime }) {
         {points.length < 2 ? (
           <EmptyState
             compact
-            icon="chart-line"
             title="Not enough full sections yet"
             body={isTotal
               ? 'Finish full sections in both Reading & Writing and Math to see your total over time.'
@@ -145,11 +143,11 @@ function ScoreSection({ overTime }) {
           <>
             <ScoreChart
               points={points}
-              color={isTotal ? 'var(--brand-blue)' : sectionColor(which)}
+              color={isTotal ? 'var(--text-primary)' : sectionColor(which)}
               scaleMin={isTotal ? 400 : 200}
               scaleMax={isTotal ? 1600 : 800}
             />
-            <div className={s.metrics} style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border-1)' }}>
+            <div className={`${s.metrics} ${s.chartFigures}`}>
               <Metric size="sm" label="Latest" value={scores[scores.length - 1]} />
               <Metric size="sm" label="Change" value={change > 0 ? `+${change}` : change}
                 color={change > 0 ? 'var(--success)' : change < 0 ? 'var(--error)' : undefined} />
@@ -170,21 +168,21 @@ function SubjectCard({ section, stats, onOpen }) {
   const pct = tot.done ? recentAcc(tot) : null;
   const color = sectionColor(section);
   return (
-    <Card as="button" type="button" interactive padding="lg" onClick={onOpen} style={{ width: '100%' }} aria-label={`Open ${section === 'rw' ? 'Reading & Writing' : 'Math'} breakdown`}>
+    <Card as="button" type="button" interactive padding="lg" onClick={onOpen} aria-label={`Open ${section === 'rw' ? 'Reading & Writing' : 'Math'} breakdown`}>
       <div className={s.subject}>
         <div className={s.subjectHead}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span className={s.subjectName}>
             <span className={s.dot} style={{ background: color }} />
             {section === 'rw' ? 'Reading & Writing' : 'Math'}
           </span>
-          <span className={s.subjectLink}>Breakdown <Icon name="chevron-right" size={14} /></span>
+          <span className={s.subjectLink}>Breakdown <Icon name="chevron-right" size={16} /></span>
         </div>
         <div className={s.subjectFigures}>
-          <Metric label="Estimate" value={score ?? '—'} unit={score != null ? '/ 800' : undefined} delta={trend ?? null} color={score != null ? color : undefined} />
-          <Metric size="sm" label="Accuracy" value={pct ?? '—'} unit={pct != null ? '%' : undefined} />
-          <Metric size="sm" label="Questions" value={tot.done ?? 0} />
+          <Metric label="Estimate" value={score ?? '—'} unit={score != null ? '/ 800' : undefined} delta={trend ?? null} />
+          <Metric label="Accuracy" value={pct ?? '—'} unit={pct != null ? '%' : undefined} />
+          <Metric label="Questions" value={tot.done ?? 0} />
         </div>
-        <DomainBar segments={[{ value: pct ?? 0, label: 'Accuracy', color }]} total={100} height={6} showLegend={false} />
+        <DomainBar segments={[{ value: pct ?? 0, label: 'Accuracy', color }]} total={100} showLegend={false} />
       </div>
     </Card>
   );

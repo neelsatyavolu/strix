@@ -65,13 +65,13 @@ export function FeedbackEditor({ assignment, onSaved }) {
     if (!assignment.feedback) {
       return (
         <button type="button" className={s.link} onClick={() => setEditing(true)}>
-          <Icon name="message-circle" size={13} /> Add feedback
+          <Icon name="message-circle" size={15} /> Add feedback
         </button>
       );
     }
     return (
       <div className={s.note}>
-        <Icon name="message-circle" size={14} className={s.noteIcon} />
+        <Icon name="message-circle" size={16} className={s.noteIcon} />
         <p className={s.noteText}>{assignment.feedback}</p>
         <button type="button" className={s.link} onClick={() => setEditing(true)}>Edit</button>
       </div>

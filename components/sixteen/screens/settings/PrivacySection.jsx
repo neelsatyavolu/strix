@@ -1,7 +1,6 @@
 'use client';
 import React from 'react';
 import { Icon, List, ListRow, Section, Toggle } from '@/components/sixteen';
-import s from './Settings.module.css';
 
 // Privacy — the Mac app's anonymous usage stats opt-out (window.strix.analytics).
 // Hidden on the web and in older desktop builds that don't have the bridge.
@@ -36,7 +35,7 @@ export default function PrivacySection() {
     <Section title="Privacy">
       <List>
         <ListRow
-          leading={<span className={s.iconWell}><Icon name="shield-check" size={15} /></span>}
+          leading={<Icon name="shield-check" size={18} />}
           title="Share anonymous usage stats"
           subtitle="Sends a daily ping with a random install ID, app version and macOS version. No personal data."
           trailing={<Toggle checked={enabled} onChange={change} />}

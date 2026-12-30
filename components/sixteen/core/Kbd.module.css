@@ -1,0 +1,13 @@
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--pressed);
+  color: var(--text-secondary);
+  font: var(--role-caption);
+  font-weight: var(--weight-medium);
+}

@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Button, List, ListRow, Section } from '@/components/sixteen';
+import { Button, List, ListRow, Reveal, Section } from '@/components/sixteen';
 import { useAiConnection, CodeEntry, ProviderMark, PROVIDER_LABEL, statusKey } from '@/components/sixteen/chat/AiConnect';
 import { aiStatus, isDesktop } from '@/lib/ai/bridge';
 import s from './Settings.module.css';
@@ -45,11 +45,9 @@ function ProviderRow({ kind, conn, connected, desktop }) {
           <Button variant="secondary" size="sm" loading={conn.busy} onClick={conn.connect}>Connect</Button>
         )}
       />
-      {conn.pasteOpen && !connected && (
-        <div className={s.extra}>
-          <CodeEntry kind={kind} desktop={desktop} conn={conn} />
-        </div>
-      )}
+      <Reveal open={!!conn.pasteOpen && !connected} className={s.extra}>
+        <CodeEntry kind={kind} desktop={desktop} conn={conn} />
+      </Reveal>
     </>
   );
 }

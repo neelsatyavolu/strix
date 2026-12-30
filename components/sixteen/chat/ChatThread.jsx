@@ -2,6 +2,7 @@
 import React from 'react';
 import s from './Chat.module.css';
 import { cx } from '../core/cx';
+import { SPRING, SPRING_MS, canAnimate } from '../motion';
 import { MessageBubble, TypingBubble, ThinkingBubble } from './MessageBubble';
 
 // Distance from the bottom (px) that still counts as "reading the latest".
@@ -23,6 +24,20 @@ export const ChatThread = React.forwardRef(function ChatThread(
   const pinnedRef = React.useRef(true);
 
   React.useImperativeHandle(ref, () => ({ pin: () => { pinnedRef.current = true; } }), []);
+
+  // A new bubble settles in from its own side. History arriving in bulk doesn't.
+  const countRef = React.useRef(messages.length);
+  React.useLayoutEffect(() => {
+    const grew = messages.length - countRef.current;
+    countRef.current = messages.length;
+    const el = elRef.current;
+    if (!el || grew !== 1 || !canAnimate()) return;
+    const bubble = el.children[messages.length - 1];
+    bubble?.animate(
+      [{ opacity: 0, transform: 'translateY(10px) scale(0.96)' }, { opacity: 1, transform: 'none' }],
+      { duration: SPRING_MS, easing: SPRING },
+    );
+  }, [messages.length]);
 
   React.useLayoutEffect(() => {
     const el = elRef.current;

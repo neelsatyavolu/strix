@@ -4,7 +4,7 @@ import { cx } from '../core/cx';
 import s from './chrome.module.css';
 
 /**
- * Timer — mm:ss countdown in tabular figures. Pulses softly when under 5 minutes.
+ * Timer — mm:ss countdown in tabular figures. Turns red when under 5 minutes.
  * "Hide" button sits *below* the time (Bluebook layout), not beside it.
  */
 export function Timer({

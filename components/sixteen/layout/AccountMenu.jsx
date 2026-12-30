@@ -22,13 +22,13 @@ export function AccountMenu({
   onSettings,
   extraItems = [],
 }) {
-  const { open, setOpen, toggle, ref } = usePopover();
+  const { open, shown, setOpen, toggle, ref } = usePopover();
   const run = (fn) => () => { setOpen(false); fn(); };
 
   return (
     <div ref={ref}>
-      {open && (
-        <div className={cx(s.menu, s.menuUp)} role="menu">
+      {shown && (
+        <div className={cx('pop', s.menu, s.menuUp)} data-leaving={!open || undefined} inert={!open} role="menu">
           <div className={s.menuLabel}>Appearance</div>
           <div className={s.menuSeg}>
             <SegmentedControl
@@ -44,21 +44,20 @@ export function AccountMenu({
               ]}
             />
           </div>
-          <div className={s.menuSep} />
           {canTutor && (
             <button type="button" role="menuitem" className={s.menuItem} onClick={run(() => onSwitchRole(role === 'tutor' ? 'student' : 'tutor'))}>
-              <span className={s.menuIcon}><Icon name={role === 'tutor' ? 'user' : 'users'} size={15} /></span>
+              <span className={s.menuIcon}><Icon name={role === 'tutor' ? 'user' : 'users'} size={16} /></span>
               {role === 'tutor' ? 'Switch to my practice' : 'Switch to tutor view'}
             </button>
           )}
           {extraItems.map((it) => (
             <button key={it.label} type="button" role="menuitem" className={s.menuItem} onClick={run(it.onClick)}>
-              <span className={s.menuIcon}><Icon name={it.icon} size={15} /></span>
+              <span className={s.menuIcon}><Icon name={it.icon} size={16} /></span>
               {it.label}
             </button>
           ))}
           <button type="button" role="menuitem" className={s.menuItem} onClick={run(onSettings)}>
-            <span className={s.menuIcon}><Icon name="settings" size={15} /></span>
+            <span className={s.menuIcon}><Icon name="settings" size={16} /></span>
             Settings
           </button>
         </div>

@@ -1,0 +1,33 @@
+.ring { position: relative; display: inline-grid; flex-shrink: 0; }
+.ring svg { display: block; }
+.track, .arc { fill: none; }
+.track { stroke: var(--track); }
+.arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  animation: open 900ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
+  transition: stroke-dashoffset 600ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+@keyframes open { from { stroke-dashoffset: var(--closed); } }
+@media (prefers-reduced-motion: reduce) { .arc { transition: none; } }
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text-primary);
+}
+.unit { color: var(--text-tertiary); font-weight: var(--weight-medium); font-size: 0.62em; margin-left: 1px; }
+
+/* Two eyes */
+.eyes { display: flex; gap: 16px; margin: 0; }
+.eye { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; margin: 0; text-align: center; }
+.eyeLabel { display: flex; flex-direction: column; gap: 1px; font: var(--role-label); color: var(--text-secondary); }
+.up { color: var(--success); }
+.down { color: var(--error); }
+.none { color: var(--text-tertiary); }

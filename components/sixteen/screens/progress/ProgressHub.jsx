@@ -1,5 +1,5 @@
 'use client';
-import { Page, PageHeader, Tabs } from '@/components/sixteen';
+import { Page, PageHeader, TabSlide, Tabs } from '@/components/sixteen';
 import { useNav } from '@/components/sixteen/session/Navigation';
 import Stats from '../Stats';
 import Sessions from '../Sessions';
@@ -35,12 +35,14 @@ export default function ProgressHub({ go, params = {}, studentId = null, readOnl
           ? `${studentName}'s scores, strengths, and practice history.`
           : 'Your scores, strengths, and practice history.'}
       />
-      <Tabs tabs={TABS} value={tab} onChange={setTab} style={{ marginBottom: 28 }} />
-      {tab === 'history' && <Sessions go={go} {...watch} />}
-      {tab === 'full' && <PracticeAnalysis go={go} kind={kind} onKindChange={setKind} {...watch} />}
-      {(tab === 'overview' || tab === 'rw' || tab === 'math') && (
-        <Stats go={go} tab={tab} onTabChange={setTab} {...watch} />
-      )}
+      <Tabs tabs={TABS} value={tab} onChange={setTab} />
+      <TabSlide index={TABS.findIndex((t) => t.value === tab)}>
+        {tab === 'history' && <Sessions go={go} {...watch} />}
+        {tab === 'full' && <PracticeAnalysis go={go} kind={kind} onKindChange={setKind} {...watch} />}
+        {(tab === 'overview' || tab === 'rw' || tab === 'math') && (
+          <Stats go={go} tab={tab} onTabChange={setTab} {...watch} />
+        )}
+      </TabSlide>
     </Page>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { Card } from '@/components/sixteen';
 import { DomainBar } from '@/components/sixteen/stats/DomainBar';
 import { SECTION_COLOR } from './format';
 import s from './DomainBreakdown.module.css';
@@ -8,20 +9,16 @@ import s from './DomainBreakdown.module.css';
  * the tally. domains: [{ domain, label, correct, total }]
  */
 export function DomainBreakdown({ domains = [], section }) {
-  const color = SECTION_COLOR[section] || 'var(--brand-blue)';
+  const color = SECTION_COLOR[section] || 'var(--text-primary)';
   if (!domains.length) return null;
   return (
-    <div className={s.list}>
+    <Card className={s.list}>
       {domains.map((d) => {
         const pct = d.total ? Math.round((d.correct / d.total) * 100) : 0;
-        const segments = [
-          { value: d.correct, label: 'Correct', color },
-          { value: d.total - d.correct, label: 'Missed', color: 'transparent' },
-        ].filter((seg) => seg.value > 0);
         return (
           <div key={d.domain || d.label} className={s.row}>
             <span className={s.label}>{d.label}</span>
-            <DomainBar segments={segments} height={6} showLegend={false} />
+            <DomainBar segments={[{ value: pct, label: 'Correct', color }]} total={100} showLegend={false} />
             <span className={s.figures}>
               <span className={s.pct}>{pct}%</span>
               <span className={s.count}>{d.correct} of {d.total}</span>
@@ -29,6 +26,6 @@ export function DomainBreakdown({ domains = [], section }) {
           </div>
         );
       })}
-    </div>
+    </Card>
   );
 }

@@ -1,5 +1,5 @@
 'use client';
-import { Button, Icon, Kbd } from '@/components/sixteen';
+import { Button, Icon, Kbd, Reveal } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import s from './UsageQuiz.module.css';
 
@@ -16,7 +16,7 @@ function optionState(i, { item, picked, feedback }) {
 function outcomeNote(feedback) {
   if (feedback.reason) return 'We couldn’t save this answer. It will come back next session.';
   if (!feedback.correct) return 'This word stays in rotation so you can try it again.';
-  if (feedback.known) return 'Learned — you knew it without flipping.';
+  if (feedback.known) return 'Learned. You knew it without flipping.';
   if (feedback.flipped) return 'Nice. It’ll come back until you know it without flipping.';
   return null;
 }
@@ -59,14 +59,14 @@ export default function UsageQuiz({ item, picked, feedback, submitting, onPick, 
         </p>
       )}
 
-      {feedback && (
-        <div className={cx(s.feedback, feedback.correct ? s.good : s.bad)} role="status">
+      <Reveal open={!!feedback}>
+        {feedback && <div className={cx(s.feedback, feedback.correct ? s.good : s.bad)} role="status">
           <div className={s.verdict}>
             <Icon name={feedback.correct ? 'circle-check' : 'circle-x'} size={18} />
             {feedback.correct ? 'Correct' : 'Not quite'}
           </div>
           <p className={s.definition}>
-            <strong>{feedback.word || item.word}</strong> — {feedback.definition || item.definition}
+            <strong>{feedback.word || item.word}</strong>: {feedback.definition || item.definition}
           </p>
           {!feedback.correct && correctPassage && (
             <p className={s.detail}>
@@ -87,8 +87,8 @@ export default function UsageQuiz({ item, picked, feedback, submitting, onPick, 
             </Button>
             <span className={s.keys}>or press <Kbd>Enter</Kbd></span>
           </div>
-        </div>
-      )}
+        </div>}
+      </Reveal>
     </div>
   );
 }

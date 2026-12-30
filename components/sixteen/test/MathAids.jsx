@@ -2,6 +2,7 @@
 import React from 'react';
 import { Icon } from '../Icon';
 import { Button } from '../core/Button';
+import { IconButton } from '../core/IconButton';
 import { cx } from '../core/cx';
 import s from './dialogs.module.css';
 
@@ -57,14 +58,12 @@ const FORMULAS = [
 ];
 
 /** FormulaSheet — the Math reference sheet, pinned top-right under the header. */
-export function FormulaSheet({ onClose }) {
+export function FormulaSheet({ onClose, leaving = false }) {
   return (
-    <div className={s.sheet} role="dialog" aria-labelledby="reference-sheet-title">
+    <div className={`pop ${s.sheet}`} data-leaving={leaving || undefined} role="dialog" aria-labelledby="reference-sheet-title">
       <div className={s.dialogHead}>
-        <span id="reference-sheet-title" className={s.dialogTitle}>Reference Sheet</span>
-        <button type="button" onClick={onClose} aria-label="Close reference sheet" className={s.close}>
-          <Icon name="x" size={16} />
-        </button>
+        <span id="reference-sheet-title" className={s.dialogTitle}>Reference sheet</span>
+        <IconButton label="Close reference sheet" onClick={onClose}><Icon name="x" size={17} /></IconButton>
       </div>
       <div className={s.sheetBody}>
         {FORMULAS.map(([name, formula]) => (

@@ -1,5 +1,5 @@
 'use client';
-import { Button, Icon, Page, PageHeader, Skeleton } from '@/components/sixteen';
+import { Button, Card, Cascade, Page, PageHeader, Skeleton } from '@/components/sixteen';
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useStats, useSessions, useReviewQueue, useAssignments } from '@/lib/data/hooks';
@@ -7,7 +7,7 @@ import { buildSteps } from './home/nextSteps';
 import { greeting, openAssignments, plural } from './home/helpers';
 import { UpNext } from './home/UpNext';
 import { PendingList } from './home/PendingList';
-import { ScoreSummary } from './home/ScoreSummary';
+import { ScoreCard } from './home/ScoreCard';
 import { FocusSkills } from './home/FocusSkills';
 import { RecentActivity } from './home/RecentActivity';
 import { HowItWorks } from './home/HowItWorks';
@@ -85,12 +85,12 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
     <PageHeader
       title={readOnly ? (studentName || 'Student') : `${greeting()}, ${firstName}`}
       subtitle={
-        loading ? <Skeleton width={260} height={14} style={{ marginTop: 4 }} />
+        loading ? <Skeleton width={260} height={15} style={{ margin: '4px 0' }} />
           : failed ? null
             : statusLine(stats, { readOnly, firstName })
       }
       actions={readOnly || !hasData ? null : (
-        <Button variant="secondary" onClick={() => go('practice')} icon={<Icon name="play" size={13} />}>
+        <Button variant="secondary" onClick={() => go('practice')}>
           Start practice
         </Button>
       )}
@@ -101,33 +101,34 @@ function Dashboard({ go, studentId = null, readOnly = false, studentName = null 
     return <Page>{header}<HomeSkeleton /></Page>;
   }
 
+  const next = readOnly
+    ? <PendingList studentId={studentId} firstName={firstName} reviewDue={reviewDue} focus={focus} go={go} />
+    : <UpNext steps={steps} />;
+  const recent = <RecentActivity sessions={sessions} loading={sessionsLoading} readOnly={readOnly} firstName={firstName} go={go} />;
+
   return (
     <Page>
       {header}
-      {failed && (
-        <div className={s.error} role="alert">
-          <span>We couldn&apos;t load {readOnly ? `${firstName}'s` : 'your'} progress just now.</span>
-          <Button variant="outline" size="sm" onClick={() => window.location.reload()}>Try again</Button>
-        </div>
-      )}
-
-      {readOnly ? (
-        <PendingList studentId={studentId} firstName={firstName} reviewDue={reviewDue} focus={focus} go={go} />
-      ) : (
-        <UpNext steps={steps} />
-      )}
-
-      {failed ? (
-        <RecentActivity sessions={sessions} loading={sessionsLoading} readOnly={readOnly} firstName={firstName} go={go} />
-      ) : !readOnly && !hasData ? (
-        <HowItWorks />
-      ) : (
-        <>
-          <ScoreSummary stats={stats} readOnly={readOnly} firstName={firstName} go={go} />
-          <FocusSkills focus={focus} readOnly={readOnly} firstName={firstName} onPractice={launchFocus} />
-          <RecentActivity sessions={sessions} loading={sessionsLoading} readOnly={readOnly} firstName={firstName} go={go} />
-        </>
-      )}
+      <div className={s.layout}>
+        {failed && (
+          <Card className={s.error} role="alert">
+            <span>{readOnly ? `${firstName}'s` : 'Your'} progress didn&apos;t load.</span>
+            <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>Try again</Button>
+          </Card>
+        )}
+        {failed ? next : (
+          <Cascade className={s.top} data-reflow>
+            {next}
+            <ScoreCard stats={stats} readOnly={readOnly} firstName={firstName} go={go} />
+          </Cascade>
+        )}
+        {failed ? recent : !readOnly && !hasData ? <HowItWorks /> : (
+          <div className={s.columns} data-reflow>
+            <FocusSkills focus={focus} readOnly={readOnly} onPractice={launchFocus} />
+            {recent}
+          </div>
+        )}
+      </div>
     </Page>
   );
 }

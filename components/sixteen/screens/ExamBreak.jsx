@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Button, EmptyState, Icon, Page } from '@/components/sixteen';
+import { Button, EmptyState, Page } from '@/components/sixteen';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { examBreakCanBegin } from '@/lib/practice/sessionLogic.mjs';
 import { SECTION_LABEL } from './result/format';
@@ -54,7 +54,6 @@ function ExamBreak({ go }) {
   return (
     <Page width="narrow">
       <div className={s.screen}>
-        <span className={s.icon}><Icon name="coffee" size={20} /></span>
         <p className={s.meta}>Full SAT · Break</p>
         <h1 className={s.title}>Take a 10-minute break</h1>
         <p className={s.subtitle}>

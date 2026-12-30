@@ -1,5 +1,5 @@
 'use client';
-import { Badge, Button, EmptyState, Icon, List, ListRow, Page, PageHeader, Section } from '@/components/sixteen';
+import { Badge, Button, Card, EmptyState, Icon, List, ListRow, Page, PageHeader, Section } from '@/components/sixteen';
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { usePlan } from '@/lib/data/hooks';
@@ -67,15 +67,15 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
           ? `Built from ${firstName}’s goal, weak spots, and what’s due for review.`
           : 'Built from your goal, weak spots, and what’s due for review.'}
       >
-        <div className={s.progress}>
+        <Card className={s.progress}>
           <div className={s.progressHead}>
             <span>Practice sessions this week</span>
             <span className="tnum">{done} of {goal}</span>
           </div>
-          <div className={s.track} role="progressbar" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={done}>
+          <div className={s.track} role="progressbar" aria-label="Practice sessions this week" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={done}>
             <div className={s.fill} style={{ width: `${pct}%` }} />
           </div>
-        </div>
+        </Card>
 
         {loading && plan.tasks.length === 0 ? (
           <SkeletonList rows={3} />
@@ -96,11 +96,11 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
             {plan.tasks.map((t, i) => (
               <ListRow
                 key={t.id}
-                leading={<span className={s.taskIcon}><Icon name={TASK_ICON[t.kind] || 'target'} size={15} /></span>}
+                leading={<Icon name={TASK_ICON[t.kind] || 'target'} size={18} />}
                 title={
                   <span className={s.titleWithBadge}>
                     {t.title}
-                    {t.kind !== 'review' && <Badge variant={t.section} dot size="sm">{t.section === 'rw' ? 'R&W' : 'Math'}</Badge>}
+                    {t.kind !== 'review' && <Badge variant={t.section}>{t.section === 'rw' ? 'R&W' : 'Math'}</Badge>}
                   </span>
                 }
                 subtitle={t.reason}
@@ -108,7 +108,6 @@ function StudyPlan({ go, studentId = null, readOnly = false, studentName = null,
                   <Button
                     variant={i === 0 ? 'primary' : 'secondary'}
                     size="sm"
-                    icon={<Icon name="play" size={12} />}
                     onClick={() => startTask(t)}
                   >
                     {t.kind === 'review' ? 'Review' : 'Start'}

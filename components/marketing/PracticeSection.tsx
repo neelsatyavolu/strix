@@ -55,9 +55,8 @@ function PracticeVisual() {
           <span className={p.title}>Focus skills</span>
           <span className={p.caption}>Accuracy, last 30 days</span>
         </div>
-        {SKILLS.map((k, i) => (
+        {SKILLS.map((k) => (
           <div key={k.name} className={p.row}>
-            <i className={k.domain === "rw" ? p.dotRw : p.dotMath} />
             <span className={p.rowText}>
               {k.name}
               <small>{k.area}</small>
@@ -66,18 +65,16 @@ function PracticeVisual() {
               <i style={{ width: `${k.pct}%` }} />
             </span>
             <span className={p.value}>{k.pct}%</span>
-            <span className={i === 0 ? p.drillPrimary : p.drill}>Drill</span>
+            <span className={p.drill}>Drill</span>
           </div>
         ))}
       </div>
 
       <div className={p.pair}>
         <div className={p.card}>
-          <span className={p.iconWell}>
-            <RotateCcw />
-          </span>
+          <div className={p.title}>Review</div>
           <div className={p.bigNum}>12</div>
-          <div className={p.caption}>Review questions due today</div>
+          <div className={p.caption}>questions due today</div>
         </div>
         <div className={p.card}>
           <div className={p.title}>This week</div>
@@ -100,7 +97,6 @@ export default function PracticeSection() {
     <section id="practice" className={s.section} aria-labelledby="practice-title">
       <div className={`${s.wrap} ${s.split}`}>
         <div>
-          <p className={s.kicker}>Practice</p>
           <h2 id="practice-title" className={s.h2}>
             Practice that knows what to fix.
           </h2>
@@ -116,7 +112,7 @@ export default function PracticeSection() {
             ))}
           </ul>
         </div>
-        <div className="reveal">
+        <div data-rise>
           <PracticeVisual />
         </div>
       </div>

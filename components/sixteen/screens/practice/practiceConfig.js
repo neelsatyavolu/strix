@@ -46,7 +46,7 @@ export function drillMinutes({ section, count, timing }) {
 }
 
 export function timingHint({ section, count, timing }) {
-  if (timing === 'untimed') return 'No countdown — work at your own pace.';
+  if (timing === 'untimed') return 'No countdown. Work at your own pace.';
   if (timing === 'per-q') return `A clock counts down ~${PACE_SEC[section]} seconds per question, matching SAT pace.`;
   return `One clock counts down ${drillTotalMinutes(count)} minutes for the whole drill.`;
 }

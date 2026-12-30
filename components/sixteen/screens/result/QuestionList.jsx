@@ -1,9 +1,9 @@
 'use client';
 import React from 'react';
-import { EmptyState, Icon, List, ListRow, Tabs } from '@/components/sixteen';
+import { EmptyState, Icon, List, ListRow, Reveal, SegmentedControl } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import { QuestionDetail } from './QuestionDetail';
-import { formatDuration, outcomeOf, tally } from './format';
+import { DIFFICULTY_LABEL, formatDuration, outcomeOf, tally } from './format';
 import s from './QuestionList.module.css';
 
 const MODULE_FALLBACK_LABELS = { m1: 'Module 1', m2: 'Module 2' };
@@ -83,10 +83,12 @@ export function QuestionList({ review = [], filter, onFilterChange, revealQid, r
 
   return (
     <div className={s.wrap}>
-      <Tabs variant="pill" tabs={tabs} value={current} onChange={setFilter} />
+      <div className={s.filter}>
+        <SegmentedControl label="Filter questions" options={tabs} value={current} onChange={setFilter} />
+      </div>
 
       {visible.length === 0 ? (
-        <EmptyState compact icon="circle-check" {...(EMPTY_FILTER[current] || { title: 'Nothing here' })} />
+        <EmptyState compact {...(EMPTY_FILTER[current] || { title: 'Nothing here' })} />
       ) : (
         visible.map((g, gi) => (
           <div key={g.label || gi} className={s.group}>
@@ -98,7 +100,7 @@ export function QuestionList({ review = [], filter, onFilterChange, revealQid, r
                 </span>
               </div>
             )}
-            <List>
+            <List key={current}>
               {g.shown.map((e) => (
                 <QuestionRow key={e.key} entry={e} open={open.has(e.key)} onToggle={() => toggle(e.key)} />
               ))}
@@ -116,7 +118,7 @@ function QuestionRow({ entry, open, onToggle }) {
   const outcome = OUTCOME[outcomeOf(item)];
   const time = formatDuration(item.timeMs);
   const title = q.skillLabel || q.domainLabel || 'Question';
-  const subtitle = [q.skillLabel ? q.domainLabel : null, q.difficulty ? `Difficulty ${q.difficulty}` : null]
+  const subtitle = [q.skillLabel ? q.domainLabel : null, DIFFICULTY_LABEL[q.difficulty] ?? null]
     .filter(Boolean)
     .join(' · ');
 
@@ -125,12 +127,11 @@ function QuestionRow({ entry, open, onToggle }) {
       <ListRow
         onClick={onToggle}
         chevron={false}
-        className={open ? s.rowOpen : undefined}
         leading={(
           <span className={s.lead}>
             <span className={s.num}>{n}</span>
             <span className={cx(s.outcome, outcome.className)} title={outcome.label}>
-              <Icon name={outcome.icon} size={16} />
+              <Icon name={outcome.icon} size={18} />
               <span className={s.srOnly}>{outcome.label}</span>
             </span>
           </span>
@@ -142,15 +143,15 @@ function QuestionRow({ entry, open, onToggle }) {
           <>
             {item.response?.flagged && (
               <span className={s.flag} title="Flagged">
-                <Icon name="flag" size={14} />
+                <Icon name="flag" size={16} fill="currentColor" />
                 <span className={s.srOnly}>Flagged</span>
               </span>
             )}
-            <Icon name="chevron-down" size={15} className={cx(s.chev, open && s.chevOpen)} />
+            <Icon name="chevron-down" size={16} className={cx(s.chev, open && s.chevOpen)} />
           </>
         )}
       />
-      {open && <QuestionDetail item={item} />}
+      <Reveal open={open}><QuestionDetail item={item} /></Reveal>
     </div>
   );
 }

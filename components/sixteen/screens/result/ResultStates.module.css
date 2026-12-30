@@ -1,18 +1,4 @@
-.head { display: flex; flex-direction: column; }
-.band {
-  display: flex;
-  align-items: flex-end;
-  gap: 36px;
-  flex-wrap: wrap;
-  margin: 24px 0 36px;
-  padding: 22px 0;
-  border-top: 1px solid var(--border-1);
-  border-bottom: 1px solid var(--border-1);
-}
-.rows {
-  margin-top: 14px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-lg);
-}
-.row { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 16px; }
-.row + .row { border-top: 1px solid var(--border-1); }
+.head { display: flex; flex-direction: column; margin-bottom: 26px; }
+.band { display: flex; align-items: center; gap: 24px 40px; flex-wrap: wrap; }
+.metric { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 14px; }

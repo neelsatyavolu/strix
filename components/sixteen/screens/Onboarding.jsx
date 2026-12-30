@@ -1,10 +1,11 @@
 'use client';
 import React from 'react';
-import { Button, Input, SegmentedControl, Icon } from '@/components/sixteen';
+import { Button, Icon, Input, SegmentedControl, Slide } from '@/components/sixteen';
 import { useProfile } from '@/components/sixteen/session/ProfileContext';
 import { signUp, signIn } from '@/lib/auth/actions';
 import { createClient } from '@/lib/supabase/client';
 import { startXanom, readXanomError, clearXanomParams } from '@/components/sixteen/session/xanom';
+import { Ring } from '@/components/sixteen/stats/Ring';
 import s from './Onboarding.module.css';
 
 // Loopback port the desktop app listens on to catch the Google OAuth redirect.
@@ -120,17 +121,23 @@ function Onboarding({ go }) {
   else if (cur === 'goal') content = <GoalStep {...shared} onSubmit={onCreateAccount} onBack={back} />;
   else content = <ReadyStep form={form} go={go} />;
 
+  // Sign-in sits to the left of the first step; the rest run left to right.
+  const screenIndex = mode === 'signin' ? -1 : step;
+  const [seen, setSeen] = React.useState({ index: screenIndex, from: 'right' });
+  if (seen.index !== screenIndex) setSeen({ index: screenIndex, from: screenIndex > seen.index ? 'right' : 'left' });
+  const from = seen.from;
+
   return (
     <div className={s.screen}>
       <div className={s.column}>
         {mode === 'onboard' && <ProgressDots step={step} />}
         {error && (
           <div className={s.alert} role="alert">
-            <Icon name="circle-alert" size={15} />
+            <Icon name="circle-alert" size={17} />
             <span>{error}</span>
           </div>
         )}
-        <div key={mode === 'signin' ? 'signin' : cur} className={s.step}>{content}</div>
+        <Slide id={screenIndex} from={from}>{content}</Slide>
       </div>
     </div>
   );
@@ -161,7 +168,7 @@ function WelcomeStep({ onStart, onSignIn, onXanom, xanomBusy }) {
   return (
     <div className={s.center}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/assets/app-icon.svg" width="88" height="88" alt="Strix" className={s.iconLg} />
+      <img src="/assets/app-icon.svg" width="80" height="80" alt="Strix" className={s.iconLg} />
       <div className={s.heading}>
         <h1 className={s.titleLg}>Welcome to Strix</h1>
         <p className={s.subtitle}>Official SAT questions, the real test interface, and a tutor who can actually watch you work.</p>
@@ -281,7 +288,7 @@ function GoalStep({ form, set, busy, onSubmit, onBack }) {
         />
         <div className={s.rangeScale}><span>800</span><span>1600</span></div>
       </div>
-      <TextField id="ob-date" label="Test date" type="date" min={today} hint="Optional — leave blank if you haven't registered yet." value={form.testDate} onChange={set('testDate')} />
+      <TextField id="ob-date" label="Test date" type="date" min={today} hint="Optional. Leave blank if you haven't registered yet." value={form.testDate} onChange={set('testDate')} />
       <div className={s.actions}>
         <Button variant="ghost" size="lg" onClick={onBack} disabled={busy}>Back</Button>
         <Button type="submit" variant="primary" size="lg" fullWidth loading={busy}>Create account</Button>
@@ -297,7 +304,7 @@ function ReadyStep({ form, go }) {
     : `Your target is ${form.target}. Start with a short drill so we can see where you are.`;
   return (
     <div className={s.center}>
-      <span className={s.check}><Icon name="check" size={30} strokeWidth={2.5} /></span>
+      <Eyes />
       <div className={s.heading}>
         <h1 className={s.titleLg}>You&rsquo;re all set{first ? `, ${first}` : ''}</h1>
         <p className={s.subtitle}>{body}</p>
@@ -307,6 +314,15 @@ function ReadyStep({ form, go }) {
         <Button variant="primary" size="lg" fullWidth onClick={() => go('practice-setup')} autoFocus>Start practicing</Button>
       </div>
     </div>
+  );
+}
+
+// The app's two eyes, opening.
+function Eyes() {
+  return (
+    <span className={s.eyes} aria-hidden="true">
+      {[0, 1].map((eye) => <Ring key={eye} pct={100} size={60} stroke={7}><span className={s.pupil} /></Ring>)}
+    </span>
   );
 }
 

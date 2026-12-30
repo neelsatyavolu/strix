@@ -61,7 +61,7 @@ export default function TestSourcePicker({ forms, bluebook, strixTest, onPick })
       />
       <p className={s.tilesLabel}>Official Bluebook tests</p>
       {forms.status === 'loading' && forms.available.length === 0 && [0, 1, 2].map((i) => (
-        <Skeleton key={`sk-${i}`} height={54} radius="var(--radius-md)" />
+        <Skeleton key={`sk-${i}`} height={62} radius="var(--radius-well)" />
       ))}
       {forms.available.map((t) => (
         <Tile
@@ -75,7 +75,7 @@ export default function TestSourcePicker({ forms, bluebook, strixTest, onPick })
       ))}
       {forms.status === 'error' && (
         <div className={s.inlineError} role="alert">
-          <Icon name="alert-circle" size={14} />
+          <Icon name="alert-circle" size={16} />
           <span>Couldn&rsquo;t load the Bluebook tests.</span>
           <Button variant="ghost" size="sm" onClick={forms.retry}>Retry</Button>
         </div>

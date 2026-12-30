@@ -2,32 +2,29 @@
 import React from 'react';
 import { Icon } from '../Icon';
 import { cx } from '../core/cx';
-import c from './chrome.module.css';
 import s from './dialogs.module.css';
 
+/** The "Check your work" page. Back and Submit are in the test footer. */
 export function ModuleReview({
   title,
   items,
   onSelect,
-  onBack,
-  onSubmit,
-  submitDisabled = false,
 }) {
-  const answered = items.filter((it) => it.status === 'answered').length;
+  const answered = items.filter((it) => it.answered).length;
   const marked = items.filter((it) => it.marked).length;
 
   return (
     <div className={s.review}>
       <div className={s.reviewInner}>
         <p className={s.reviewKicker}>{title}</p>
-        <h1 className={s.reviewTitle}>Check your work.</h1>
+        <h1 className={s.reviewTitle}>Check your work</h1>
         <p className={s.reviewSummary}>
           {answered} of {items.length} answered{marked ? ` · ${marked} marked for review` : ''}
         </p>
 
         <div className={s.reviewGrid}>
           {items.map((it) => {
-            const done = it.status === 'answered';
+            const done = it.answered;
             return (
               <button
                 key={it.n}
@@ -39,28 +36,14 @@ export function ModuleReview({
                 <span className={cx(s.reviewNum, done ? s.reviewNumDone : s.reviewNumOpen)}>{it.n}</span>
                 <span className={s.reviewMeta}>
                   <span className={s.reviewStatus}>{done ? 'Answered' : 'Unanswered'}</span>
-                  <span className={cx(s.reviewMark, it.marked && s.reviewMarked)}>
-                    {it.marked && <Icon name="flag" size={12} />}
+                  <span className={s.reviewMark}>
+                    {it.marked && <Icon name="flag" size={13} fill="currentColor" />}
                     {it.marked ? 'For review' : 'Not marked'}
                   </span>
                 </span>
               </button>
             );
           })}
-        </div>
-
-        <div className={s.reviewActions}>
-          <button type="button" onClick={onBack} className={cx(c.pill, c.pillOutline)}>
-            Back to questions
-          </button>
-          <button
-            type="button"
-            disabled={submitDisabled}
-            onClick={onSubmit}
-            className={cx(c.pill, c.pillPrimary)}
-          >
-            Submit module
-          </button>
         </div>
       </div>
     </div>

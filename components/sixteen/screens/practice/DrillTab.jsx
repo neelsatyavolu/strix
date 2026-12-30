@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { SegmentedControl, Section, Skeleton } from '@/components/sixteen';
+import { Reveal, SegmentedControl, Section, Skeleton } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useStats } from '@/lib/data/hooks';
@@ -44,7 +44,6 @@ export default function DrillTab({ go, initial = {}, readOnly = false, studentId
     timed === 'untimed' ? 'untimed' : 'timed',
     `~${minutes} min`,
   ].filter(Boolean).join(' · ');
-  const accuracyOwner = readOnly && studentName ? `${studentName}'s` : 'Your';
 
   return (
     <>
@@ -57,19 +56,24 @@ export default function DrillTab({ go, initial = {}, readOnly = false, studentId
       />
 
       <div className={s.drillGrid}>
-        <Section title="Topic" description={`${accuracyOwner} accuracy is shown for each topic and skill.`}>
+        <Section title={readOnly && studentName ? `Topic, with ${studentName}'s accuracy` : 'Topic'}>
           <div role="radiogroup" aria-label="Topic" className={s.options}>
             {cats.map((c) => (
-              <React.Fragment key={c.id}>
+              <div key={c.id} className={cx(s.topic, c.id === selected.id && s.topicOn)}>
                 <OptionRow
                   item={c}
                   selected={c.id === selected.id}
                   pending={statsPending}
                   onSelect={() => { setCat(c.id); setSkill(null); }}
                 />
-                {c.id === selected.id && (
+                <Reveal open={c.id === selected.id}>
                   <div role="radiogroup" aria-label={`Skill in ${c.label}`} className={s.skills}>
-                    <OptionRow item={{ label: 'All skills' }} selected={!selectedSkill} onSelect={() => setSkill(null)} nested />
+                    <OptionRow
+                      item={{ label: 'All skills' }}
+                      selected={c.id === selected.id && !selectedSkill}
+                      onSelect={() => setSkill(null)}
+                      nested
+                    />
                     {c.skills.map((sk) => (
                       <OptionRow
                         key={sk.code}
@@ -81,8 +85,8 @@ export default function DrillTab({ go, initial = {}, readOnly = false, studentId
                       />
                     ))}
                   </div>
-                )}
-              </React.Fragment>
+                </Reveal>
+              </div>
             ))}
           </div>
         </Section>
@@ -128,7 +132,7 @@ function OptionRow({ item, selected, pending = false, onSelect, nested = false }
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={cx(s.option, nested && s.skill, selected && s.optionSelected)}
+      className={cx(s.option, nested && s.skill)}
     >
       <span className={cx(s.radio, selected && s.radioOn)} aria-hidden="true" />
       <span className={s.optionMain}>

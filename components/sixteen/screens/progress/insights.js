@@ -21,8 +21,8 @@ export function sectionBaseline(sectionLabel, cats) {
     summary: same
       ? `You've answered ${total} ${sectionLabel} questions so far, all in ${best.label} (${recentAcc(best)}%). Practice the other categories to round out your profile.`
       : `You've answered ${total} ${sectionLabel} questions. Lately you're strongest in ${best.label} (${recentAcc(best)}%) and weakest in ${worst.label} (${recentAcc(worst)}%).`,
-    strength: `${best.label} — ${recentAcc(best)}% recently across ${best.done} question${best.done === 1 ? '' : 's'}.`,
-    focus: same ? '' : `${worst.label} — ${recentAcc(worst)}%. Put your next sessions here.`,
+    strength: `${best.label}, ${recentAcc(best)}% recently across ${best.done} question${best.done === 1 ? '' : 's'}.`,
+    focus: same ? '' : `${worst.label}, ${recentAcc(worst)}%. Put your next sessions here.`,
     actions: same
       ? ['Practice categories you haven\'t tried yet']
       : [`Drill ${worst.label} questions`, `Review the ones you missed in ${worst.label}`],
@@ -40,8 +40,8 @@ export function overallBaseline(allCats) {
   const same = best.key === worst.key;
   return {
     summary: `You've answered ${total} question${total === 1 ? '' : 's'} across ${pool.length} skill area${pool.length === 1 ? '' : 's'}.`,
-    strength: `${best.label} — ${recentAcc(best)}% recently.`,
-    focus: same ? '' : `${worst.label} — ${recentAcc(worst)}%. This is where the most points are.`,
+    strength: `${best.label}, ${recentAcc(best)}% recently.`,
+    focus: same ? '' : `${worst.label}, ${recentAcc(worst)}%. This is where the most points are.`,
     actions: same
       ? ['Try a drill in a different skill to round out your profile']
       : [`Drill ${worst.label} questions`, 'Take a full-length section to update your score estimate'],

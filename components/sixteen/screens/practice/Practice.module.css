@@ -3,194 +3,107 @@
 
 /* ── Drill ────────────────────────────────────────────────── */
 .sectionPicker { margin-bottom: 28px; }
-
-.drillGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.drillGrid .drillOptions { margin-top: 0; }
+.drillGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); align-items: start; }
+.drillGrid.drillGrid > * { margin-top: 0; }
 @container (min-width: 760px) {
-  .drillGrid { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 40px; }
+  .drillGrid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
+  .drillOptions { position: sticky; top: 16px; }
 }
 
-/* Skill options — one hairline card of radio rows */
-.options {
-  background: var(--surface-card);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
+/* Topics on one card; the chosen one opens into its skills. */
+.options { display: flex; flex-direction: column; gap: 2px; padding: 6px; background: var(--surface-card); border-radius: var(--radius-lg); }
+.topic { border-radius: 10px; transition: var(--xn-color); }
+.topicOn { background: var(--sunken); }
 .option {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
   min-height: 56px;
-  padding: 10px 16px;
-  background: transparent;
-  border: 0;
+  padding: 9px 14px;
+  border-radius: 10px;
   text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
   transition: var(--xn-color);
 }
-.option + .option { border-top: 1px solid var(--border-1); }
 .option:hover { background: var(--hover); }
-.option:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring-strong); }
-.option.optionSelected { background: var(--brand-blue-soft); }
-
-/* Skills inside the selected topic */
-.skills { border-top: 1px solid var(--border-1); background: var(--sunken); padding: 4px 0; }
-.skills + .option { border-top: 1px solid var(--border-1); }
-.option.skill { min-height: 40px; padding: 8px 16px 8px 44px; border-top: 0; }
-.option.skill.optionSelected { background: transparent; }
-.skill .optionTitle { font-weight: inherit; white-space: normal; }
-.skill .optionMeta { font: var(--role-label); font-variant-numeric: tabular-nums; }
+.option:focus-visible { outline-offset: -2px; }
+.skills { padding: 0 0 8px 32px; }
+.skill { min-height: 38px; padding-block: 7px; }
 
 .radio {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 1.5px solid var(--border-3);
-  background: var(--surface-card);
-  transition: border var(--dur-fast) var(--ease-out);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition: box-shadow var(--dur-color) var(--ease);
 }
-.radioOn { border: 5px solid var(--brand-blue); }
+.radioOn { box-shadow: inset 0 0 0 5.5px var(--action); }
 
-.optionMain { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-.optionTitle {
-  font: var(--role-body);
-  font-weight: var(--weight-medium);
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.optionMain { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.optionTitle { font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); }
+.skill .optionTitle { font-weight: var(--weight-regular); }
 .optionSub { font: var(--role-caption); color: var(--text-secondary); }
-.optionMeta {
-  flex-shrink: 0;
-  font: var(--role-title-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-.optionMetaUnit { font: var(--role-caption); color: var(--text-tertiary); }
+.optionMeta { flex-shrink: 0; font: var(--role-numeric); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.optionMetaUnit { font: var(--role-caption); color: var(--text-secondary); }
 
-.fields { display: flex; flex-direction: column; gap: 20px; }
+.fields { display: flex; flex-direction: column; gap: 24px; padding: 20px; background: var(--surface-card); border-radius: var(--radius-lg); }
 .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fieldLabel { font: var(--role-label); color: var(--text-secondary); }
-.fieldHint { font: var(--role-caption); color: var(--text-tertiary); }
+.fieldHint { font: var(--role-caption); color: var(--text-secondary); }
 
 /* ── Start bar (sticky footer) ────────────────────────────── */
 .startBar {
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 16px;
-  margin: 32px calc(-1 * var(--page-pad-x)) 0;
-  padding: 14px var(--page-pad-x);
+  margin: 28px 0 0;
+  padding: 16px 0;
   background: var(--surface-app);
-  border-top: 1px solid var(--border-1);
 }
-.startText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.startTitle {
-  font: var(--role-title-sm);
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.startText { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.startTitle { font: var(--role-title-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .startDetail { font: var(--role-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 /* ── Full-length kinds ────────────────────────────────────── */
-.kinds {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@container (min-width: 600px) {
-  .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.kind {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-}
-.kindIcon {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 8px;
-  border-radius: var(--radius-md);
-  background: var(--sunken);
-  color: var(--text-secondary);
-  transition: var(--xn-color);
-}
-.kindIcon[data-on] { background: var(--brand-blue-soft); color: var(--brand-blue); }
+.kinds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container (min-width: 600px) { .kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.kind { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; }
+.kindIcon { margin-bottom: 10px; color: var(--text-secondary); }
 .kindTitle { font: var(--role-title-sm); color: var(--text-primary); }
-.kindFigures {
-  font: var(--role-label);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-.kindSub { font: var(--role-caption); color: var(--text-secondary); line-height: 1.45; }
+.kindFigures { font: var(--role-label); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.kindSub { margin-top: 2px; font: var(--role-body); color: var(--text-secondary); text-wrap: pretty; }
 
 /* ── Test source tiles ────────────────────────────────────── */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-}
-.tilesLabel {
-  grid-column: 1 / -1;
-  margin: 10px 0 0;
-  font: var(--role-label);
-  color: var(--text-secondary);
-}
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tilesLabel { grid-column: 1 / -1; margin-top: 16px; font: var(--role-label); color: var(--text-secondary); }
 .tile {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
-  min-height: 54px;
-  padding: 10px 12px;
-  text-align: left;
-  font: inherit;
+  min-height: 62px;
+  padding: 10px 16px;
+  border-radius: var(--radius-well);
   background: var(--surface-card);
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-md);
-  cursor: pointer;
+  text-align: left;
   transition: var(--xn-color);
 }
 .tileWide { grid-column: 1 / -1; }
-.tile:hover { background: var(--hover); }
-.tile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
-.tile.tileSelected {
-  background: var(--brand-blue-soft);
-  border-color: var(--brand-blue);
-  box-shadow: 0 0 0 1px var(--brand-blue);
-}
-.tileMuted { opacity: 0.62; }
+.tile:hover { background: color-mix(in srgb, var(--text-primary) 3%, var(--surface-card)); }
+.tileSelected { box-shadow: inset 0 0 0 2px var(--action); }
 .tileTitle { font: var(--role-body); font-weight: var(--weight-medium); color: var(--text-primary); }
+.tileMuted .tileTitle { color: var(--text-secondary); }
 .tileSub { font: var(--role-caption); color: var(--text-secondary); }
-
-.inlineError {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--role-label);
-  color: var(--error);
-}
+.inlineError { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font: var(--role-label); color: var(--error); }
 
 @media (max-width: 720px) {
-  .optionTitle, .startTitle { white-space: normal; }
+  .skills { padding-left: 12px; }
+  .skill { min-height: 44px; }
+  .startBar { flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .fields { padding: 16px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

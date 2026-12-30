@@ -22,9 +22,9 @@ export default function TutorManage({ status, token, tutors, onRetry, onToken })
 
       <Section title="What your tutor can see" description="Tutors follow along. They can never answer or change anything for you.">
         <List>
-          <Capability icon="eye" title="The question you're on" subtitle="Live as you practice, with your highlights and timer" trailing={<Badge size="sm">Always</Badge>} />
-          <Capability icon="chart-line" title="Your progress" subtitle="Scores, skills, history, and review queue, view-only" trailing={<Badge size="sm">Always</Badge>} />
-          <Capability icon="calendar-check" title="Your plan" subtitle="They can add practice to it for you" trailing={<Badge size="sm">Always</Badge>} />
+          <Capability icon="eye" title="The question you're on" subtitle="Live as you practice, with your highlights and timer" trailing={<Badge>Always</Badge>} />
+          <Capability icon="chart-line" title="Your progress" subtitle="Scores, skills, history, and review queue, view-only" trailing={<Badge>Always</Badge>} />
+          <Capability icon="calendar-check" title="Your plan" subtitle="They can add practice to it for you" trailing={<Badge>Always</Badge>} />
           <Capability
             icon="message-circle"
             title="Chat with you"
@@ -37,7 +37,7 @@ export default function TutorManage({ status, token, tutors, onRetry, onToken })
             subtitle="Accuracy and time per question"
             trailing={<Toggle checked={canSeeStats} onChange={setCanSeeStats} />}
           />
-          <Capability icon="ban" title="Answer for you" subtitle="Never. Only you can answer questions." trailing={<Badge size="sm" variant="outline">Never</Badge>} />
+          <Capability icon="ban" title="Answer for you" subtitle="Never. Only you can answer questions." trailing={<Badge variant="neutral">Never</Badge>} />
         </List>
       </Section>
 
@@ -51,7 +51,7 @@ export default function TutorManage({ status, token, tutors, onRetry, onToken })
 function Capability({ icon, title, subtitle, trailing }) {
   return (
     <ListRow
-      leading={<span className={s.capIcon}><Icon name={icon} size={15} /></span>}
+      leading={<Icon name={icon} size={18} />}
       title={title}
       subtitle={subtitle}
       trailing={trailing}
@@ -87,14 +87,14 @@ function InviteLink({ token, loading, canChat, onToken }) {
   return (
     <Section title="Invite a tutor" description="Share this link. Whoever opens it and signs in becomes your tutor.">
       {loading ? (
-        <Skeleton height={34} radius={8} />
+        <Skeleton height={38} radius="var(--radius-md)" />
       ) : link ? (
         <div className={s.linkRow}>
-          <Input value={link} readOnly variant="sunken" aria-label="Invite link" onFocus={(e) => e.target.select()} />
+          <Input value={link} readOnly aria-label="Invite link" onFocus={(e) => e.target.select()} />
           <Button
             variant="primary"
             onClick={copy}
-            icon={<Icon name={copied ? 'check' : 'copy'} size={14} />}
+            icon={<Icon name={copied ? 'check' : 'copy'} size={16} />}
             className={s.copyBtn}
           >
             {copied ? 'Copied' : 'Copy link'}
@@ -102,7 +102,7 @@ function InviteLink({ token, loading, canChat, onToken }) {
         </div>
       ) : (
         <div className={s.linkEmpty}>
-          <Button variant="primary" loading={busy} onClick={generate} icon={<Icon name="link" size={14} />}>
+          <Button variant="primary" loading={busy} onClick={generate} icon={<Icon name="link" size={16} />}>
             Create invite link
           </Button>
           {error && <p className={s.inlineError} role="alert">{error}</p>}
@@ -138,7 +138,7 @@ function TutorList({ status, tutors, onRetry }) {
   if (tutors.length === 0) {
     return (
       <List>
-        <EmptyState compact icon="users" title="No tutors yet" body="Share your invite link to connect one." />
+        <EmptyState compact title="No tutors yet" body="Share your invite link to connect one." />
       </List>
     );
   }
@@ -152,7 +152,7 @@ function TutorList({ status, tutors, onRetry }) {
             leading={<Avatar name={p.name} />}
             title={p.name}
             subtitle={p.email}
-            trailing={<Badge size="sm" variant="success" dot>Connected</Badge>}
+            trailing={<Badge variant="success">Connected</Badge>}
           />
         );
       })}

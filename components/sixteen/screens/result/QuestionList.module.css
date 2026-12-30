@@ -1,43 +1,18 @@
-.wrap { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
-.wrap > [role='tablist'] { align-self: flex-start; }
-
-.group { display: flex; flex-direction: column; gap: 8px; }
-.group + .group { margin-top: 8px; }
-.groupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.wrap { display: flex; flex-direction: column; gap: 16px; }
+.filter { overflow-x: auto; scrollbar-width: none; margin: -3px; padding: 3px; }
+.filter::-webkit-scrollbar { display: none; }
+.group + .group { margin-top: 20px; }
+.groupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .groupTitle { font: var(--role-title-sm); color: var(--text-primary); }
-.groupMeta { font: var(--role-caption); font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
-
-.item + .item { border-top: 1px solid var(--border-1); }
+.groupMeta { font: var(--role-caption); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 .item { scroll-margin-top: 16px; }
-
-.item .rowOpen { background: var(--hover); }
-
-.lead { display: inline-flex; align-items: center; gap: 10px; }
-.num {
-  min-width: 20px;
-  text-align: right;
-  font: var(--role-label);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-tertiary);
-}
+.lead { display: inline-flex; align-items: center; gap: 12px; }
+.num { min-width: 18px; text-align: right; font: var(--role-label); font-variant-numeric: tabular-nums; color: var(--text-tertiary); }
 .outcome { display: inline-flex; }
 .correct { color: var(--success); }
 .incorrect { color: var(--error); }
 .skipped { color: var(--text-tertiary); }
-
-.flag { display: inline-flex; color: var(--warning); }
-
-.chev { transition: transform var(--dur-fast) var(--ease-out); }
-.chevOpen { transform: rotate(180deg); }
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
+.flag { display: inline-flex; color: var(--accent); }
+.chev { color: var(--text-tertiary); transition: rotate var(--dur-spring) var(--spring); }
+.chevOpen { rotate: 180deg; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

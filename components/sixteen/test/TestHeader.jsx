@@ -5,9 +5,9 @@ import { cx } from '../core/cx';
 import s from './chrome.module.css';
 
 /**
- * TestHeader — the navy bar at the top of every practice / module screen.
+ * TestHeader — the bar at the top of every practice / module screen.
  * Mirrors Bluebook's layout: section name (left), timer above "Hide" (center),
- * tool buttons (right). Use `directions` for the gray bar below the header.
+ * tool buttons (right). Use `directions` for the bar below the header.
  */
 export function TestHeader({
   sectionLabel = 'Section 1, Module 1: Reading and Writing',
@@ -36,7 +36,7 @@ export function TestHeader({
 }
 
 /**
- * ToolButton — icon-over-label control in the navy header (Annotate,
+ * ToolButton — icon-over-label control in the header (Annotate,
  * Calculator, Exit…). `inert` renders a non-interactive replica, used by the
  * tutor's read-only mirror so its header matches the student's.
  */
@@ -59,14 +59,14 @@ export function ToolButton({ label, icon, active = false, inert = false, onClick
 
 /**
  * DirectionsBar — the thin bar Bluebook puts directly under the header.
- * Has a "Directions" button on the left and a horizontal divider.
+ * Has a "Directions" button on the left.
  */
 export function DirectionsBar({ onDirections, right = null, style: styleProp }) {
   return (
     <div className={s.directions} style={styleProp}>
       <button type="button" onClick={onDirections} className={s.directionsBtn}>
         Directions
-        <Icon name="chevron-down" size={14} />
+        <Icon name="chevron-down" size={15} />
       </button>
       <div className={s.directionsRight}>{right}</div>
     </div>

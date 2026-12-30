@@ -1,5 +1,5 @@
 'use client';
-import { Button, Card, EmptyState, Icon, List, Metric, Page, PageHeader, Section, Skeleton } from '@/components/sixteen';
+import { Button, Card, Cascade, EmptyState, List, Metric, Page, PageHeader, Section, Skeleton } from '@/components/sixteen';
 import { cx } from '@/components/sixteen/core/cx';
 import { usePracticeSession } from '@/components/sixteen/session/SessionContext';
 import { useReviewQueue } from '@/lib/data/hooks';
@@ -41,10 +41,10 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
     body = <ReviewSkeleton />;
   } else if (!queue) {
     body = (
-      <p className={s.error}>
-        Couldn’t load the review queue.{' '}
-        <Button variant="ghost" size="sm" onClick={reload}>Try again</Button>
-      </p>
+      <Card className={s.error} role="alert">
+        <span>Couldn’t load the review queue.</span>
+        <Button variant="secondary" size="sm" onClick={reload}>Try again</Button>
+      </Card>
     );
   } else if (count === 0) {
     body = (
@@ -56,7 +56,7 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
             ? `Nothing is due for ${firstName} right now. Missed questions show up here when it’s time to see them again.`
             : 'Nothing is due right now. Questions you miss in practice show up here when it’s time to see them again.'}
           action={!readOnly && (
-            <Button variant="secondary" onClick={() => go('practice')} icon={<Icon name="play" size={13} />}>Practice instead</Button>
+            <Button variant="secondary" onClick={() => go('practice')}>Practice instead</Button>
           )}
         />
       </List>
@@ -64,10 +64,10 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
   } else {
     body = (
       <Section
-        title="Due now"
+        title={`${count} due now`}
         description={readOnly ? `${firstName || 'Your student'} starts these from their own Review page.` : 'Review one section at a time.'}
       >
-        <div className={s.grid}>
+        <Cascade className={s.grid}>
           {SECTIONS.map((sec) => (
             <SectionQueue
               key={sec.id}
@@ -79,7 +79,7 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
               onStart={() => startReview(sec.id)}
             />
           ))}
-        </div>
+        </Cascade>
       </Section>
     );
   }
@@ -89,7 +89,6 @@ function Review({ go, studentId = null, readOnly = false, studentName = null }) 
       <PageHeader
         title="Review"
         subtitle={subtitle}
-        actions={count > 0 && <Metric size="sm" label="Due now" value={count} />}
       />
       {body}
     </Page>
@@ -103,7 +102,7 @@ function SectionQueue({ section, due, domains, primary, readOnly, onStart }) {
         <span className={cx(s.dot, s[section.id])} aria-hidden="true" />
         <h3 className={s.cardTitle}>{section.label}</h3>
       </div>
-      <Metric value={due} unit={due === 1 ? 'question due' : 'questions due'} />
+      <Metric size="lg" value={due} unit={due === 1 ? 'question due' : 'questions due'} />
       {domains.length > 0 && (
         <ul className={s.domains}>
           {domains.map((d) => (
@@ -119,7 +118,6 @@ function SectionQueue({ section, due, domains, primary, readOnly, onStart }) {
       ) : !readOnly && (
         <Button
           variant={primary ? 'primary' : 'secondary'}
-          icon={<Icon name="play" size={12} />}
           onClick={onStart}
           className={s.start}
         >
@@ -136,10 +134,10 @@ function ReviewSkeleton() {
       {[0, 1].map((i) => (
         <Card key={i} padding="lg" className={s.card}>
           <Skeleton width="40%" height={15} />
-          <Skeleton width={72} height={28} />
+          <Skeleton width={72} height={44} />
           <Skeleton width="80%" height={12} />
           <Skeleton width="65%" height={12} />
-          <Skeleton width={120} height={32} radius={8} />
+          <Skeleton width={120} height={36} radius="var(--radius-md)" />
         </Card>
       ))}
     </div>

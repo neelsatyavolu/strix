@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { Icon } from '../Icon';
+import { IconButton } from '../core/IconButton';
 import s from './dialogs.module.css';
 
 // Desmos API key. The public demo key works for development; set
@@ -27,12 +28,12 @@ const CALC_MIN_H = 280;
 // onClose: close handler. readOnly: tutor mirror (no input, state pushed in via
 // `state`). onStateChange(stateJson): student-side change callback. onGeometry:
 // reports {pos,size} so the tutor mirror can match position/size.
-export default function DesmosPanel({ onClose, readOnly = false, state = null, onStateChange, onGeometry, pos: posProp, size: sizeProp }) {
+export default function DesmosPanel({ onClose, leaving = false, readOnly = false, state = null, onStateChange, onGeometry, pos: posProp, size: sizeProp }) {
   const ref = React.useRef(null);
   const calcRef = React.useRef(null);
   const [failed, setFailed] = React.useState(false);
   const [sizeState, setSizeState] = React.useState(sizeProp || { w: 460, h: 360 });
-  const [posState, setPosState] = React.useState(posProp || { x: 18, y: 78 });
+  const [posState, setPosState] = React.useState(posProp || { x: 16, y: 76 });
   // The read-only tutor mirror follows the student's broadcast position until the
   // tutor drags the panel; after that the tutor controls position locally so they
   // can move it aside to see behind it while the student's work keeps streaming in.
@@ -103,40 +104,25 @@ export default function DesmosPanel({ onClose, readOnly = false, state = null, o
   };
 
   return (
-    <div className={s.calc} style={{
-      position: 'absolute', left: pos.x, top: pos.y, width: size.w, height: size.h,
-      background: 'var(--paper)', borderRadius: 8, boxShadow: 'var(--shadow-lg)',
-      zIndex: 25, display: 'flex', flexDirection: 'column', overflow: 'hidden',
-      border: '1px solid var(--border-2)',
-    }}>
-      <div onMouseDown={onHeaderDown} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', background: '#2E7D32', color: '#fff', cursor: 'move', userSelect: 'none' }}>
-        <span style={{ font: 'var(--role-label)', fontWeight: 600 }}>Desmos Graphing Calculator{readOnly ? ' (view only)' : ''}</span>
-        {!readOnly && (
-          <button type="button" onClick={onClose} aria-label="Close calculator" title="Close calculator" className={s.desmosClose}>
-            <Icon name="x" size={12} strokeWidth={2.5} />
-          </button>
-        )}
+    <div className={`pop ${s.calc}`} data-leaving={leaving || undefined} style={{ left: pos.x, top: pos.y, width: size.w, height: size.h }}>
+      <div onMouseDown={onHeaderDown} className={s.calcHead}>
+        <span>Desmos graphing calculator{readOnly ? ' (view only)' : ''}</span>
+        {!readOnly && <IconButton size="sm" label="Close calculator" onClick={onClose}><Icon name="x" size={16} /></IconButton>}
       </div>
       {failed ? (
-        <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: 16, textAlign: 'center', font: 'var(--role-caption)', color: 'var(--text-secondary)' }}>
-          Calculator couldn’t load. Check your connection.
-        </div>
+        <div className={s.calcFailed}>Calculator couldn’t load. Check your connection.</div>
       ) : (
-        <div style={{ flex: 1, position: 'relative' }}>
-          <div ref={ref} style={{ position: 'absolute', inset: 0 }} />
-          {readOnly && <div style={{ position: 'absolute', inset: 0, zIndex: 2, cursor: 'not-allowed' }} />}
+        <div className={s.calcBody}>
+          <div ref={ref} className={s.calcCanvas} />
+          {readOnly && <div className={s.calcShield} />}
         </div>
       )}
       {!readOnly && (
-        <div
-          onMouseDown={onResizeDown}
-          title="Drag to resize"
-          style={{
-            position: 'absolute', right: 0, bottom: 0, width: 18, height: 18,
-            cursor: 'nwse-resize', zIndex: 1,
-            background: 'linear-gradient(135deg, transparent 0 50%, var(--border-2) 50% 60%, transparent 60% 70%, var(--border-2) 70% 80%, transparent 80%)',
-          }}
-        />
+        <div onMouseDown={onResizeDown} title="Drag to resize" className={s.calcResize}>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M9 1 1 9M9 5.5 5.5 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </div>
       )}
     </div>
   );

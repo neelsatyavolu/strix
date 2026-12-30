@@ -1,13 +1,12 @@
 'use client';
 import React from 'react';
-import { Button, Icon, List, ListRow, Page, PageHeader, Section, SegmentedControl } from '@/components/sixteen';
+import { Button, Icon, List, ListRow, Page, PageHeader, Section, SegmentedControl, usePresence } from '@/components/sixteen';
 import ClearDataDialog from './ClearDataDialog';
 import AccountSection from './settings/AccountSection';
 import StudyGoalSection from './settings/StudyGoalSection';
 import AiSection from './settings/AiSection';
 import SoftwareUpdateRow from './settings/SoftwareUpdateRow';
 import PrivacySection from './settings/PrivacySection';
-import s from './settings/Settings.module.css';
 
 // Settings — Mac System Settings style: grouped rows for account, study goal,
 // appearance, AI connections, tutors, updates, privacy, and data.
@@ -30,6 +29,7 @@ function Settings({ go, theme, setTheme }) {
 
   // Clear-data dialog.
   const [clearOpen, setClearOpen] = React.useState(false);
+  const clearShown = usePresence(clearOpen);
   const [clearedMsg, setClearedMsg] = React.useState(null);
 
   const tutorSubtitle = tutorCount
@@ -47,7 +47,7 @@ function Settings({ go, theme, setTheme }) {
       <Section title="Appearance">
         <List>
           <ListRow
-            leading={<span className={s.iconWell}><Icon name="sun-moon" size={15} /></span>}
+            leading={<Icon name="sun-moon" size={18} />}
             title="Theme"
             subtitle="Light, dark, or match your system"
             trailing={<SegmentedControl size="sm" value={theme} onChange={setTheme} options={THEME_OPTIONS} label="Theme" />}
@@ -60,7 +60,7 @@ function Settings({ go, theme, setTheme }) {
       <Section title="Tutors">
         <List>
           <ListRow
-            leading={<span className={s.iconWell}><Icon name="users" size={15} /></span>}
+            leading={<Icon name="users" size={18} />}
             title="Manage tutors"
             subtitle={tutorSubtitle}
             onClick={() => go('tutor', { tab: 'tutors' })}
@@ -79,11 +79,11 @@ function Settings({ go, theme, setTheme }) {
       <Section title="Data">
         <List>
           <ListRow
-            leading={<span className={s.iconWell}><Icon name="trash-2" size={15} /></span>}
+            leading={<Icon name="trash-2" size={18} />}
             title="Clear practice data"
             subtitle={clearedMsg || 'Delete sessions, questions, and answers. This can’t be undone.'}
             trailing={(
-              <Button variant="destructive" size="sm" onClick={() => { setClearedMsg(null); setClearOpen(true); }}>
+              <Button variant="secondary" size="sm" onClick={() => { setClearedMsg(null); setClearOpen(true); }}>
                 Clear data…
               </Button>
             )}
@@ -91,8 +91,9 @@ function Settings({ go, theme, setTheme }) {
         </List>
       </Section>
 
-      {clearOpen && (
+      {clearShown && (
         <ClearDataDialog
+          leaving={!clearOpen}
           onClose={() => setClearOpen(false)}
           onCleared={(deleted) => setClearedMsg(`Deleted ${deleted} ${deleted === 1 ? 'session' : 'sessions'}.`)}
         />

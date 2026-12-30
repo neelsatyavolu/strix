@@ -3,9 +3,8 @@ import s from './Button.module.css';
 import { cx } from './cx';
 
 /**
- * Button — primary CTA. Variants: primary (filled brand blue), secondary
- * (filled gray), ghost (transparent), outline (bordered), destructive.
- * Sizes: sm (26), md (32), lg (40).
+ * Button — primary (ink, one per view), secondary (quiet fill), ghost (text
+ * only), destructive. Sizes: sm (32), md (36), lg (42).
  */
 export function Button({
   variant = 'primary',
@@ -24,6 +23,7 @@ export function Button({
 }) {
   return (
     <button
+      data-variant={variant}
       type={type}
       onClick={onClick}
       disabled={disabled || loading}

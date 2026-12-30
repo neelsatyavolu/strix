@@ -1,4 +1,5 @@
 import Image from "next/image";
+import OpeningEyes from "./OpeningEyes";
 import { Brand } from "./LandingNav";
 import { PrimaryCtas } from "./Hero";
 import { DOWNLOAD_URL, ENTER, GITHUB_URL, PRIVACY } from "./links";
@@ -6,19 +7,19 @@ import s from "./Landing.module.css";
 
 export function ScoringNote() {
   return (
-    <section id="scoring" className={s.scoring} aria-labelledby="scoring-title">
-      <div className={`${s.wrap} ${s.scoringInner}`}>
+    <section id="scoring" className={s.scoringWrap} aria-labelledby="scoring-title">
+      <div className={s.scoring}>
         <div className={s.scale}>
-          <span className={s.scaleNum}>400–1600</span>
-          <span className={s.scaleCaption}>200–800 per section, like the real SAT</span>
+          <OpeningEyes rw={710} math={700} size={176} />
+          <span className={s.scaleCaption}>A sample score of 1410 out of 1600</span>
         </div>
         <div>
           <h2 id="scoring-title" className={s.scoringTitle}>
             An honest estimate, not a promise.
           </h2>
           <p className={s.scoringBody}>
-            When you finish a module, Strix converts your result to the 200–800 section scale
-            using a representative curve and adds the sections into a 400–1600 total. It’s a
+            When you finish a module, Strix converts your result to the 200 to 800 section scale
+            using a representative curve and adds the sections into a 400 to 1600 total. It’s a
             calibrated estimate for tracking your progress, not an official College Board score.
           </p>
         </div>

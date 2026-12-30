@@ -18,7 +18,7 @@ function ago(iso) {
 }
 
 export function InsightCard({
-  title = 'Insights', accent = 'var(--brand-blue)',
+  title = 'Insights',
   status, insight, source, generatedAt, error, canAi, refresh,
   className, style,
 }) {
@@ -28,18 +28,15 @@ export function InsightCard({
     <Card padding="lg" className={className} style={style}>
       <div className={s.head}>
         <div className={s.titleRow}>
-          <span className={s.mark} style={{ color: accent }}>
-            <Icon name="sparkles" size={14} />
-          </span>
-          <h3 className={s.title}>{title}</h3>
-          {source === 'ai' && <Badge variant="brand" size="sm">AI</Badge>}
+          <h2 className={s.title}>{title}</h2>
+          {source === 'ai' && <Badge>AI</Badge>}
         </div>
         <div className={s.meta}>
           {loading && <span>Analyzing…</span>}
           {!loading && source === 'ai' && generatedAt && <span>Updated {ago(generatedAt)}</span>}
           {canAi && refresh && (
             <IconButton size="sm" label="Refresh insight" onClick={refresh} disabled={loading}>
-              <Icon name="refresh-cw" size={13} />
+              <Icon name="refresh-cw" size={15} />
             </IconButton>
           )}
         </div>
@@ -64,7 +61,7 @@ export function InsightCard({
                 <Pillar label="Strongest" color="var(--success)" icon="trending-up" text={insight.strength} />
               )}
               {insight.focus && (
-                <Pillar label="Study next" color="var(--warning)" icon="target" text={insight.focus} />
+                <Pillar label="Study next" icon="target" text={insight.focus} />
               )}
             </div>
           )}
@@ -75,7 +72,7 @@ export function InsightCard({
               <ul className={s.actions}>
                 {insight.actions.map((a, i) => (
                   <li key={i} className={s.action}>
-                    <Icon name="arrow-right" size={14} className={s.actionIcon} style={{ color: accent }} />
+                    <Icon name="arrow-right" size={14} className={s.actionIcon} />
                     <span>{a}</span>
                   </li>
                 ))}
@@ -98,7 +95,7 @@ export function InsightCard({
 function Pillar({ label, color, icon, text }) {
   return (
     <div className={s.pillar}>
-      <span className={s.pillarLabel} style={{ color }}>
+      <span className={s.pillarLabel} style={color ? { color } : undefined}>
         <Icon name={icon} size={14} />
         {label}
       </span>

@@ -1,64 +1,17 @@
-/* Settings — Mac System Settings style grouped rows. */
-
-.avatarBtn {
-  position: relative;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  line-height: 0;
-  cursor: pointer;
-}
+/* Settings — grouped rows. */
+.avatarBtn { position: relative; padding: 0; border-radius: 50%; line-height: 0; }
 .avatarBtn:disabled { cursor: default; opacity: 0.6; }
-.avatarBtn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
-.avatarEdit {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--overlay);
-  color: var(--text-on-brand);
-  opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
-}
-.avatarBtn:hover:not(:disabled) .avatarEdit,
-.avatarBtn:focus-visible .avatarEdit { opacity: 1; }
-
+.avatarEdit { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.5); color: #fff; opacity: 0; transition: opacity var(--dur-color) var(--ease); }
+.avatarBtn:hover:not(:disabled) .avatarEdit, .avatarBtn:focus-visible .avatarEdit { opacity: 1; }
+.nextList { margin-top: 12px; }
 .error { color: var(--error); }
-.textLink {
-  font: var(--role-body);
-  font-weight: var(--weight-medium);
-  color: var(--text-link);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.textLink:hover { text-decoration: underline; }
+.textLink { font: var(--role-label); color: var(--text-primary); white-space: nowrap; }
 .hidden { display: none; }
-
-.inlineForm { display: flex; align-items: center; gap: 6px; }
-.scoreInput { width: 96px; }
-.dateInput { width: 150px; }
-
+.inlineForm { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.scoreInput { width: 104px; }
+.dateInput { width: 156px; }
 /* Content that belongs to the row above it (e.g. the paste-code field). */
-.extra {
-  padding: 12px 16px 14px 60px;
-  border-top: 1px solid var(--border-1);
-  background: var(--surface-subtle);
-}
-
-.iconWell {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
-}
+.extra { padding: 4px 14px 14px 60px; }
 .appIcon { width: 32px; height: 32px; border-radius: 8px; display: block; }
 .titleWithBadge { display: inline-flex; align-items: center; gap: 8px; }
-
-@media (max-width: 720px) {
-  .extra { padding-left: 16px; }
-}
+@media (max-width: 720px) { .extra { padding-left: 12px; } .textLink { white-space: normal; } }

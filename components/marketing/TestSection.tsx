@@ -6,7 +6,7 @@ const POINTS = [
   {
     icon: GitBranch,
     title: "Adaptive modules",
-    body: "How you do on Module 1 decides whether Module 2 is easier or harder — just like test day.",
+    body: "How you do on Module 1 decides whether Module 2 is easier or harder, just like test day.",
   },
   {
     icon: Highlighter,
@@ -30,7 +30,6 @@ export default function TestSection() {
     <section id="test" className={s.section} aria-labelledby="test-title">
       <div className={s.wrap}>
         <div className={s.head}>
-          <p className={s.kicker}>Test day, every day</p>
           <h2 id="test-title" className={s.h2}>
             The real test, not a lookalike.
           </h2>
@@ -40,7 +39,7 @@ export default function TestSection() {
             Writing runs 27 questions in 32 minutes a module; Math, 22 in 35.
           </p>
         </div>
-        <div className={`${s.visual} reveal`}>
+        <div className={s.visual} data-rise>
           <TestMock />
         </div>
         <ul className={s.points}>

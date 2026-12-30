@@ -139,7 +139,7 @@ function TutorPanel({ onClose, allowAI = true, role = 'student', selfId, message
   const showComposer = liveMode || connectedNow;
   const placeholder = isTutor ? `Message ${peerFirst}` : (liveMode ? `Message ${tutorFirst}` : `Ask ${providerLabel}`);
   const empty = isTutor
-    ? { title: `No messages with ${peerFirst} yet`, body: 'Say hello — it shows up in their tutor pane.' }
+    ? { title: `No messages with ${peerFirst} yet`, body: 'Say hello. It shows up in their tutor pane.' }
     : { title: 'No messages yet', body: tutorName === 'your tutor' ? 'Messages with your tutor show up here.' : `Say hi to ${tutorFirst}. They'll see it right away.` };
 
   return (
@@ -165,7 +165,7 @@ function TutorPanel({ onClose, allowAI = true, role = 'student', selfId, message
             )}
           </div>
           <IconButton size="sm" label={isTutor ? 'Collapse chat' : 'Hide tutor'} onClick={onClose}>
-            <Icon name="x" size={14} />
+            <Icon name="x" size={17} />
           </IconButton>
         </div>
 
@@ -223,7 +223,7 @@ function TutorPanel({ onClose, allowAI = true, role = 'student', selfId, message
           ) : (
             <>
               <p className={s.connectText}>
-                Connect your own {providerLabel} account to get hints here. Strix uses your subscription — nothing extra to pay.
+                Connect your own {providerLabel} account to get hints here. Strix uses your subscription, so there’s nothing extra to pay.
               </p>
               <Button variant="primary" fullWidth loading={conn.busy} disabled={conn.busy} onClick={conn.connect}>
                 Connect {providerLabel}

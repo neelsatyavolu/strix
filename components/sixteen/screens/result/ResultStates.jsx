@@ -1,5 +1,5 @@
 'use client';
-import { Button, EmptyState, Skeleton } from '@/components/sixteen';
+import { Button, Card, EmptyState, List, Skeleton } from '@/components/sixteen';
 import s from './ResultStates.module.css';
 
 /** ResultSkeleton — loading shape matching ResultHeader + breakdown + question list. */
@@ -11,19 +11,24 @@ export function ResultSkeleton({ rows = 6 }) {
         <Skeleton width={280} height={28} style={{ marginTop: 10 }} />
         <Skeleton width={360} height={14} style={{ marginTop: 10 }} />
       </div>
-      <div className={s.band}>
-        <Skeleton width={150} height={48} radius={8} />
-        {[0, 1, 2].map((i) => <Skeleton key={i} width={72} height={36} radius={8} />)}
-      </div>
-      <Skeleton width={120} height={18} />
-      <div className={s.rows}>
+      <Card padding="lg" className={s.band}>
+        <Skeleton width={104} height={104} radius="50%" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={s.metric}>
+            <Skeleton width={56} height={13} />
+            <Skeleton width={44} height={28} />
+          </div>
+        ))}
+      </Card>
+      <Skeleton width={120} height={18} style={{ margin: 'var(--section-gap) 0 16px' }} />
+      <List>
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className={s.row}>
             <Skeleton width={36} height={16} />
             <Skeleton width={`${40 + ((i * 17) % 35)}%`} height={14} />
           </div>
         ))}
-      </div>
+      </List>
     </div>
   );
 }

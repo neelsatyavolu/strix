@@ -5,7 +5,7 @@ import { compositeScore, compositeRange } from '@/lib/scoring/curve';
 import { ResultHeader } from './result/ResultHeader';
 import { SectionResult } from './result/SectionResult';
 import { ResultError, ResultSkeleton } from './result/ResultStates';
-import { SECTION_COLOR, SECTION_LABEL, finiteRange, formatDate, outcomeStats, rangeHint, tally } from './result/format';
+import { finiteRange, formatDate, outcomeStats, rangeHint, tally } from './result/format';
 
 // TestReview — read-only review of a full SAT (both sections together), loaded
 // from the two persisted half-sessions. Composes the 400–1600 composite from
@@ -72,10 +72,8 @@ function TestReview({ rwId, mathId, readOnly = false, studentName }) {
         meta={['Full SAT', date]}
         title="Full SAT review"
         subtitle={`${whose} full-length test, section by section. Scores are calibrated estimates with a likely range.`}
-        score={{ value: total ?? '—', max: 1600, label: total != null ? 'Estimated score' : 'One section missing', hint: rangeHint(totalRange) }}
-        stats={outcomeStats(counts, {
-          extra: ordered.map((h) => ({ label: SECTION_LABEL[h.section], value: h.scaled ?? '—', color: SECTION_COLOR[h.section] })),
-        })}
+        score={{ value: total ?? '—', max: 1600, label: total != null ? 'Estimated score' : 'One section missing', hint: rangeHint(totalRange), eyes: { rw: rw?.scaled, math: math?.scaled } }}
+        stats={outcomeStats(counts)}
         actions={counts.incorrect > 0 && (
           <Button onClick={reviewMistakes}>Review mistakes</Button>
         )}

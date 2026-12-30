@@ -62,7 +62,7 @@ export default function QuestionBank({ initialId = '' }) {
             value={questionId}
             onChange={(event) => setQuestionId(event.target.value)}
             placeholder="e.g. 90748ee0-e643-48d5-b69f-c05398fbe6c2"
-            icon={<Icon name="search" size={14} />}
+            icon={<Icon name="search" size={16} />}
             invalid={!!error}
             inputStyle={{ fontFamily: 'var(--font-mono)' }}
             className={s.input}
@@ -71,7 +71,7 @@ export default function QuestionBank({ initialId = '' }) {
         </form>
         {error && (
           <p role="alert" className={s.error}>
-            <Icon name="alert-circle" size={14} /> {error}
+            <Icon name="alert-circle" size={16} /> {error}
           </p>
         )}
       </Section>
@@ -87,7 +87,6 @@ export default function QuestionBank({ initialId = '' }) {
           />
         ) : (
           <EmptyState
-            icon="database"
             title="No question loaded"
             body="Enter a question ID above and it will show up here."
           />

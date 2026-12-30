@@ -83,8 +83,8 @@ function SessionDetail({ id, readOnly = false, studentName }) {
         title={`${data.correct} of ${data.total} correct`}
         subtitle={`${whose} answers, question by question. Skipped questions aren’t saved.`}
         score={showScaled
-          ? { value: data.scaled, max: 800, label: 'Estimated score', hint: rangeHint(data.scaledRange), domain: section }
-          : { value: data.accuracy, label: 'Accuracy', domain: section }}
+          ? { value: data.scaled, max: 800, label: 'Estimated score', hint: rangeHint(data.scaledRange) }
+          : { value: data.accuracy, label: 'Accuracy' }}
         stats={outcomeStats(counts)}
         actions={counts.incorrect > 0 && (
           <Button onClick={reviewMistakes}>Review mistakes</Button>
@@ -97,7 +97,7 @@ function SessionDetail({ id, readOnly = false, studentName }) {
         </Section>
       )}
 
-      <div ref={listRef} style={{ marginTop: 36, scrollMarginTop: 16 }}>
+      <div ref={listRef} style={{ marginTop: 'var(--section-gap)', scrollMarginTop: 16 }}>
         <Section title="Questions" description="Open any question to see the answer and explanation.">
           <QuestionList
             review={data.review}
